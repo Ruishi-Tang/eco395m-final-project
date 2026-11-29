@@ -41,11 +41,6 @@ def create_tables(engine):
         connection.execute(create_price_series)
         connection.execute(create_monthly_prices)
 
-    print("Tables created successfully:")
-    print("- public.price_series")
-    print("- public.monthly_prices")
-
-
 def main():
     """Connect to the database and create the project tables."""
 

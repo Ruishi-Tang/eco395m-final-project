@@ -131,31 +131,6 @@ def load_data(engine, prices):
         connection.execute(insert_series, SERIES)
         connection.execute(insert_prices, prices)
 
-    print("Data import completed.")
-
-# Display the number and date range of imported records.
-def check_import(engine):    
-    query = text("""
-        SELECT
-            s.series_id,
-            s.series_name,
-            COUNT(p.month) AS months,
-            MIN(p.month) AS first_month,
-            MAX(p.month) AS last_month
-        FROM public.price_series AS s
-        LEFT JOIN public.monthly_prices AS p
-            ON s.series_id = p.series_id
-        GROUP BY
-            s.series_id,
-            s.series_name
-        ORDER BY s.series_id
-    """)
-    with engine.connect() as connection:
-        result = connection.execute(query)
-
-        for row in result:
-            print(row)
-
 def main():
     """Read the processed data, load it, and display a summary."""
 
@@ -163,8 +138,6 @@ def main():
     engine = create_database_engine()
 
     load_data(engine, prices)
-    check_import(engine)
-
-
+    
 if __name__ == "__main__":
     main()
