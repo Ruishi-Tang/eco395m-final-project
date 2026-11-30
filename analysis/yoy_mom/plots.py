@@ -35,12 +35,16 @@ def plot_changes(changes, metric, path, start_month, end_month):
         axis.spines[["top", "right"]].set_visible(False)
     for axis in list(axes.flat)[len(series_ids):]:
         axis.set_visible(False)
-    title = "Year-over-year price changes" if metric == "yoy_pct" else "Month-over-month price changes"
+    title = (
+        "Year-over-year price changes"
+        if metric == "yoy_pct" else "Month-over-month price changes"
+    )
     figure.suptitle(f"{title} | {start_month} to {end_month}", fontsize=16)
     figure.text(
         0.5, 0.015,
         "Source: project PostgreSQL; EIA Brent and BLS non-seasonally adjusted PPIs.\n"
-        "Panels use separate vertical scales. Dashed line: Feb 24, 2022 (context only; no causal inference).",
+        "Panels use separate vertical scales. Dashed line: Feb 24, 2022 "
+        "(context only; no causal inference).",
         ha="center", fontsize=9,
     )
     figure.tight_layout(rect=(0, 0.06, 1, 0.95))

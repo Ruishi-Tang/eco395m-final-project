@@ -29,6 +29,8 @@ def analyze_correlations(changes, benchmark="MCOILBRENTEU"):
     """Return same-month Pearson/Spearman coefficients and complete-pair counts."""
     if benchmark not in set(changes["series_id"]):
         raise ValueError("Include Brent in the requested series for correlations.")
+    if not set(changes["series_id"]) - {benchmark}:
+        raise ValueError("Include at least one downstream series for correlations.")
     metadata = changes.drop_duplicates("series_id").set_index("series_id")
     results = []
     for metric in ("mom_pct", "yoy_pct"):

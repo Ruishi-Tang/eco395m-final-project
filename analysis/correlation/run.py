@@ -18,7 +18,8 @@ def run_analysis(start_month, end_month, series_ids, output):
     correlations = analyze_correlations(changes)
     correlations.to_csv(output / "correlations.csv", index=False, date_format="%Y-%m-%d")
     plot_correlations(changes, correlations, output / "mom_correlations.png")
-    print(correlations[["series_id", "metric", "n_pairs", "pearson_r", "spearman_r"]].to_string(index=False))
+    columns = ["series_id", "metric", "n_pairs", "pearson_r", "spearman_r"]
+    print(correlations[columns].to_string(index=False))
     print(f"\nSaved correlation results to {output}")
 
 
@@ -36,6 +37,8 @@ def main():
         run_analysis(args.start, args.end, args.series, args.output)
     except SQLAlchemyError:
         raise SystemExit("PostgreSQL query failed. Check the local service and .env.") from None
+    except ValueError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":
