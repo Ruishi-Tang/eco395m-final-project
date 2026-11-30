@@ -108,4 +108,11 @@ def load_changes(series_ids, start_month, end_month):
         records = query_prices(series_ids, start_month, end_month, engine=engine)
     finally:
         engine.dispose()
+    returned_series = {row["series_id"] for row in records}
+    missing_series = sorted(set(series_ids) - returned_series)
+    if missing_series:
+        raise ValueError(
+            "No observations in the selected period for requested series: "
+            + ", ".join(missing_series)
+        )
     return calculate_changes(records)
