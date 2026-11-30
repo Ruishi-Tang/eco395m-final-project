@@ -40,6 +40,8 @@ def main():
         run_analysis(args.start, args.end, args.series, args.output)
     except SQLAlchemyError:
         raise SystemExit("PostgreSQL query failed. Check the local service and .env.") from None
+    except ValueError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":
