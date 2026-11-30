@@ -1,0 +1,8 @@
+series_id,expected_months,observed_months,missing_months,valid_mom,valid_yoy
+MCOILBRENTEU,36,36,,36,36
+PCU3241103241101,36,36,,36,36
+WPU02,36,36,,36,36
+WPU071201,36,36,,36,36
+PCU3256113256114,36,36,,36,36
+WPU06751501,36,36,,36,36
+WPU0614,36,36,,36,36
