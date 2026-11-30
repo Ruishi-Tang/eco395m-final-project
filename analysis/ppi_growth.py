@@ -1,8 +1,9 @@
 """Compare pre-event and post-event monthly PPI growth."""
 
-from collections import Counter
-
 from database.query_data import query_prices
+
+from math import isfinite
+
 
 
 PRODUCTS = {
@@ -19,7 +20,7 @@ WINDOWS = {
 
 
 def fetch_window_prices():
-    """Return database price records grouped by comparison window."""
+    """Return price records by window using the configured products and dates."""
     return {
         window: query_prices(
             series_ids=list(PRODUCTS),
@@ -30,17 +31,45 @@ def fetch_window_prices():
     }
 
 
-def main():
-    """Retrieve prices and display record counts for each product."""
-    window_prices = fetch_window_prices()
+def monthly_growth(current, previous):
+    """Calculate monthly growth (%) from two prices; return None if invalid."""
+    # Keep unavailable changes missing rather than replacing them with zero.
+    if current is None or previous is None:
+        return None
 
-    for window, records in window_prices.items():
+    current, previous = float(current), float(previous)
+    if not (isfinite(current) and isfinite(previous)) or previous == 0:
+        return None
+
+    growth = (current / previous - 1) * 100
+    return growth if isfinite(growth) else None
+
+
+def main():
+    """Take no arguments; print coverage and sample monthly growth calculations."""
+    for window, records in fetch_window_prices().items():
         print(f"\n{window}: {len(records)} records")
-        counts = Counter(record["series_id"] for record in records)
 
         for series_id, name in PRODUCTS.items():
-            print(f"  {name}: {counts[series_id]} months")
+            rows = [r for r in records if r["series_id"] == series_id]
+            growth = [
+                monthly_growth(r["value"], r["previous_month_value"])
+                for r in rows
+            ]
+            valid_count = sum(g is not None for g in growth)
+            print(f"  {name}: {len(rows)} months, {valid_count} valid changes")
 
+            if rows:
+                sample = rows[0]
+                example = (
+                    f"{growth[0]:.4f}%" if growth[0] is not None else "missing"
+                )
+                print(
+                    f"    {sample['month']:%Y-%m}: "
+                    f"current={sample['value']}, "
+                    f"previous={sample['previous_month_value']}, growth={example}"
+                )
+                
 
 if __name__ == "__main__":
     main()
