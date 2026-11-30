@@ -1,0 +1,9 @@
+series_id,product,window,average_monthly_growth_pct,valid_count,expected_count,missing_month_count
+WPU02,Processed foods and feeds,Pre-event,1.057025523245809,12,12,0
+WPU071201,Tires,Pre-event,0.8587237118170193,12,12,0
+PCU3256113256114,Household detergents,Pre-event,0.5015785077549259,12,12,0
+WPU06751501,Other cosmetics and toilet preparations,Pre-event,0.24331757945612875,12,12,0
+WPU02,Processed foods and feeds,Post-event,0.44866540815834505,12,12,0
+WPU071201,Tires,Post-event,1.0549395834228537,12,12,0
+PCU3256113256114,Household detergents,Post-event,1.2827890749552096,12,12,0
+WPU06751501,Other cosmetics and toilet preparations,Post-event,0.26752209510383373,12,12,0

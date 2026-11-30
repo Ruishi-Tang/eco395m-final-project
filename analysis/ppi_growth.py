@@ -6,6 +6,9 @@ from math import isfinite
 
 from statistics import mean
 
+import csv
+
+from pathlib import Path
 
 
 PRODUCTS = {
@@ -94,9 +97,22 @@ def summarize_growth(window_prices):
     return summary
 
 
+def save_summary(summary, output_path):
+    """Write summary records to a CSV at the supplied Path."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(summary[0]))
+        writer.writeheader()
+        writer.writerows(summary)
+
+
 def main():
     """Take no arguments; print product/window averages and coverage counts."""
     summary = summarize_growth(fetch_window_prices())
+    output_path = Path("outputs") / "ppi_growth_summary.csv"
+    save_summary(summary, output_path)
+    print(f"Saved: {output_path}")
 
     for row in summary:
         average = row["average_monthly_growth_pct"]
