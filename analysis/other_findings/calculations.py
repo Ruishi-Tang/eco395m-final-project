@@ -6,6 +6,10 @@ import pandas as pd
 def summarize_oil_direction(changes, benchmark="MCOILBRENTEU"):
     """Describe product MoM within oil-up/down/unchanged months, without causality."""
     wide = changes.pivot(index="month", columns="series_id", values="mom_pct")
+    if benchmark not in wide:
+        raise ValueError("Include Brent for the oil-direction comparison.")
+    if not set(wide.columns) - {benchmark}:
+        raise ValueError("Include at least one downstream series for the comparison.")
     names = changes.drop_duplicates("series_id").set_index("series_id")["series_name"]
     rows = []
     for series_id in sorted(set(wide.columns) - {benchmark}):

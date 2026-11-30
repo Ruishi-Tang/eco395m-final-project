@@ -16,7 +16,8 @@ def run_analysis(start_month, end_month, series_ids, output):
     output.mkdir(parents=True, exist_ok=True)
     direction = summarize_oil_direction(changes)
     direction.to_csv(output / "oil_direction.csv", index=False)
-    print(direction[["series_id", "oil_direction", "n_pairs", "product_up_months"]].to_string(index=False))
+    columns = ["series_id", "oil_direction", "n_pairs", "product_up_months"]
+    print(direction[columns].to_string(index=False))
     print(f"\nSaved other_findings results to {output}")
 
 
@@ -34,6 +35,8 @@ def main():
         run_analysis(args.start, args.end, args.series, args.output)
     except SQLAlchemyError:
         raise SystemExit("PostgreSQL query failed. Check the local service and .env.") from None
+    except ValueError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":
