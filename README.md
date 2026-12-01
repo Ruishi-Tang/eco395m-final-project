@@ -82,3 +82,25 @@ From the project root, run:
 The program connects to the existing database, creates the tables, and loads the
 series information and monthly prices. A successful import into an empty database
 should contain seven series and 336 monthly price observations.
+
+## 3. Fixed-Base Price Index
+
+Compare the monthly paths of Brent crude oil and the selected U.S. PPI
+series on a common reference scale. For each series, divide the monthly
+value by its January 2022 value and multiply by 100. The base remains fixed
+when the display range changes. A missing or zero base produces an error
+that names the affected series.
+
+The snapshot covers seven series. All seven equal 100 in January 2022.
+The January 2021 through December 2023 display has 252 indexed observations.
+Basic organic chemicals are a supplementary series.
+
+The Python function calculate_fixed_base takes records with series_id, month,
+and value from the repository CSV or the shared database query. Include
+January 2022 for every selected series, even when that month falls outside
+the display range. Pass each series-month once.
+
+Run the fixed-base tests from the repository root after installing the
+dependencies.
+
+    python -m unittest discover -s tests -p test_price_comparison.py -k FixedBaseTests
