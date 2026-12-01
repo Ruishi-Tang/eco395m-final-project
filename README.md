@@ -83,24 +83,86 @@ The program connects to the existing database, creates the tables, and loads the
 series information and monthly prices. A successful import into an empty database
 should contain seven series and 336 monthly price observations.
 
-## 3. Fixed-Base Price Index
+## 3. Fixed-Base Index and Window Changes
 
-Compare the monthly paths of Brent crude oil and the selected U.S. PPI
-series on a common reference scale. For each series, divide the monthly
-value by its January 2022 value and multiply by 100. The base remains fixed
-when the display range changes. A missing or zero base produces an error
-that names the affected series.
+This analysis asks how Brent crude oil and the selected U.S. producer price
+series moved during the 2022 rise and reversal in crude oil prices, and where
+they stood by the end of 2023.
 
-The snapshot covers seven series. All seven equal 100 in January 2022.
-The January 2021 through December 2023 display has 252 indexed observations.
-Basic organic chemicals are a supplementary series.
+### 3.1 Method
 
-The Python function calculate_fixed_base takes records with series_id, month,
-and value from the repository CSV or the shared database query. Include
-January 2022 for every selected series, even when that month falls outside
-the display range. Pass each series-month once.
+The analysis uses the seven monthly series in the repository's
+`data/processed/monthly_prices.csv` snapshot. The default display covers January
+2021 through December 2023. Basic organic chemicals are a supplementary series
+and are labeled separately in the output.
 
-Run the fixed-base tests from the repository root after installing the
-dependencies.
+- **Fixed-base index.** Divide each monthly value by the January 2022 value of
+  the same series and multiply by 100. January 2022 remains the base when the
+  display range changes. Its value is required for every selected series.
+  A missing or zero base produces an error that names the affected series.
+- **Window change.** Divide the ending month's value by the starting month's
+  value, subtract 1, and multiply by 100. Compare January to June 2022 and June
+  to December 2022 using common endpoints for all series. A missing endpoint
+  or zero starting value leaves the change blank and records the reason. The
+  display range and comparison window can be set independently.
 
-    python -m unittest discover -s tests -p test_price_comparison.py -k FixedBaseTests
+Both calculations take records with `series_id`, `month`, and `value`. For
+database-backed use, the shared query can supply display observations, January
+2022 base values, and both window endpoints for the selected series. Pass each
+series-month once, including required observations outside the display range.
+
+### 3.2 Findings
+
+| Series | Jan–Jun 2022 change | Jun–Dec 2022 change | Dec 2023 index |
+| --- | ---: | ---: | ---: |
+| Brent crude oil | +41.84% | −34.06% | 89.74 |
+| Gasoline PPI | +68.77% | −47.14% | 84.75 |
+| Processed foods and feeds PPI | +8.19% | −0.59% | 107.48 |
+| Tires PPI | +5.73% | +5.22% | 113.52 |
+| Household detergents PPI | +2.50% | +13.29% | 117.34 |
+| Other cosmetics and toiletries PPI | +4.14% | +0.35% | 109.50 |
+| Basic organic chemicals PPI (supplementary) | +12.72% | −15.24% | 86.48 |
+
+1. **Gasoline recorded the largest rise in the first window.** Gasoline PPI rose
+   68.77% from January to June 2022 and Brent rose 41.84%. All six PPI series
+   increased, with the other five gaining between 2.50% and 12.72%.
+2. **The second window showed divergent moves.** From June to December 2022,
+   Brent fell 34.06% and gasoline PPI fell 47.14%. Household detergents and tires
+   rose 13.29% and 5.22%, respectively.
+3. **Several differences were still visible at the end of 2023.** Brent and
+   gasoline stood below their January 2022 levels at 89.74 and 84.75. All four
+   core nonfuel PPI series stood above their own January 2022 levels, ranging
+   from 107.48 for processed foods and feeds to 117.34 for household detergents.
+
+### 3.3 Limitations and extensions
+
+Brent is a crude oil spot price. The U.S. PPIs measure domestic producer
+prices for selected categories. The fixed-base index aligns their starting
+levels for comparison. The PPI series are not seasonally adjusted, so seasonal
+patterns can affect both windows. Endpoint changes depend on the chosen months
+and can obscure moves within each window. These descriptive comparisons cannot
+establish how much of any change was caused by the war, oil prices, or other
+factors. A follow-up could test alternative windows, add a longer pre-2022
+period, and use sector-specific input-cost and demand measures to study
+possible price transmission.
+
+### 3.4 Reproduce the tables
+
+From the repository root, use the following commands after installing the
+dependencies described above. This demonstration reads the CSV snapshot
+directly and requires no running database.
+
+    python -m analysis.price_comparison.run --output ../price-comparison-rise
+    python -m analysis.price_comparison.run \
+      --window-start 2022-06 --window-end 2022-12 \
+      --output ../price-comparison-reversal
+
+Each run writes `fixed_base_index.csv` and `window_change.csv`. Use
+`--start`, `--end`, and `--series` to change the display and selected
+series, for example to show only 2023 for Brent and gasoline.
+
+    python -m analysis.price_comparison.run \
+      --start 2023-01 --end 2023-12 \
+      --series MCOILBRENTEU PCU3241103241101
+
+Run the tests with `python -m unittest discover -s tests`.
