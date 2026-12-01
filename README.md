@@ -1,9 +1,9 @@
 # eco395m-final-project
+This project explores how Brent crude oil prices and producer prices in selected U.S. industries changed around the start of the Russia–Ukraine war. Using monthly data from 2020 to 2023, we compare oil with gasoline, basic organic chemicals, household detergents, and cosmetics and toiletries.
+
+We use PostgreSQL and Python to store, query, and analyze the data, and a Streamlit dashboard to visualize price trends and changes across products.
+
 ## 1. Data Selection
-
-This project examines changes in Brent crude oil prices and U.S. producer prices
-from 2021 to 2023.
-
 The data snapshot covers January 2020 through December 2023 and contains seven
 series with 336 monthly observations. The 2020 observations can be used to
 calculate year-over-year changes for 2021.
