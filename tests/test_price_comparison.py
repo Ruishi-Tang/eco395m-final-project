@@ -1,4 +1,4 @@
-"""Check fixed-base indices with hand-calculable prices."""
+"""Check fixed-base indices and endpoint changes with hand-calculable prices."""
 
 from datetime import date
 from decimal import Decimal
@@ -6,7 +6,10 @@ import unittest
 
 import pandas as pd
 
-from analysis.price_comparison.calculations import calculate_fixed_base
+from analysis.price_comparison.calculations import (
+    calculate_fixed_base,
+    calculate_window_change,
+)
 
 
 def observation(series_id, month, value):
@@ -58,3 +61,45 @@ class FixedBaseTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "Duplicate series/month"):
             calculate_fixed_base(records, "2022-01", "2022-02")
+
+
+class WindowChangeTests(unittest.TestCase):
+    def test_exact_endpoints_measure_the_whole_window(self):
+        """Verify that intervening prices and other calendar months are ignored."""
+        records = [
+            observation("A", "2021/12/1", 75),
+            observation("A", "2022/1/1", 80),
+            observation("A", "2022/2/1", 200),
+            observation("A", "2022/4/1", 100),
+        ]
+        result = calculate_window_change(records, "2022-01", "2022-04").iloc[0]
+        self.assertEqual(result["status"], "ok")
+        self.assertAlmostEqual(result["change_pct"], 25)
+
+    def test_missing_or_zero_endpoints_stay_unavailable(self):
+        """Preserve a row for each series and describe unavailable rates."""
+        records = [
+            observation("NO_END", "2022/1/1", 20),
+            observation("NO_START", "2022/2/1", 10),
+            observation("ZERO_START", "2022/1/1", 0),
+            observation("ZERO_START", "2022/2/1", 10),
+            observation("ZERO_END", "2022/1/1", 10),
+            observation("ZERO_END", "2022/2/1", 0),
+        ]
+        result = calculate_window_change(records, "2022-01", "2022-02")
+        self.assertEqual(
+            result["status"].tolist(),
+            ["missing_end", "missing_start", "ok", "zero_start"],
+        )
+        self.assertEqual(
+            result["change_pct"].isna().tolist(), [True, True, False, True]
+        )
+        self.assertEqual(result.loc[2, "change_pct"], -100)
+
+    def test_one_month_window_and_reversed_range(self):
+        """An observed nonzero endpoint compared with itself gives zero percent."""
+        records = [observation("A", "2022/1/1", 80)]
+        result = calculate_window_change(records, "2022-01", "2022-01").iloc[0]
+        self.assertEqual(result["change_pct"], 0)
+        with self.assertRaisesRegex(ValueError, "Starting month must not be later"):
+            calculate_window_change(records, "2022-02", "2022-01")

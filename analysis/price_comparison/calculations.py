@@ -72,3 +72,40 @@ def calculate_fixed_base(records, start_month, end_month):
     result["base_value"] = result["series_id"].map(bases)
     result["index_value"] = result["value"].div(result["base_value"]).mul(100)
     return result.sort_values(["series_id", "month"], ignore_index=True)
+
+
+def calculate_window_change(records, start_month, end_month):
+    """Return each series' endpoint change in percent and its availability status.
+
+    The exact YYYY-MM endpoints are used. Interior months are not needed.
+    """
+    start, end = _month_range(start_month, end_month)
+    prices = _monthly_prices(records)
+    endpoints = pd.DatetimeIndex([start, end]).unique()
+    selected = prices.loc[prices["month"].isin(endpoints)]
+    values = selected.pivot(index="series_id", columns="month", values="value")
+    values = values.reindex(index=prices["series_id"].unique(), columns=endpoints)
+    start_values = values[start]
+    end_values = values[end]
+
+    status = (
+        pd.Series("ok", index=values.index)
+        .mask(end_values.isna(), "missing_end")
+        .mask(start_values.eq(0), "zero_start")
+        .mask(start_values.isna(), "missing_start")
+    )
+    change_pct = end_values.div(start_values.where(status.eq("ok"))).sub(1).mul(100)
+    return (
+        pd.DataFrame(
+            {
+                "start_month": start,
+                "end_month": end,
+                "start_value": start_values,
+                "end_value": end_values,
+                "change_pct": change_pct,
+                "status": status,
+            }
+        )
+        .sort_index()
+        .reset_index()
+    )
