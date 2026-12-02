@@ -256,12 +256,12 @@ def process_nz_oil(export_csv=False, run_id=None):
         for name, records in datasets.items():
             write_csv(name, records)
 
-    return (
-        data_sources,
-        price_series,
-        gasoline_grade_mapping,
-        price_observations,
-    )
+    return {
+    "data_sources": data_sources,
+    "price_series": price_series,
+    "gasoline_grade_mapping": gasoline_grade_mapping,
+    "price_observations": price_observations,
+    }
 
 
 if __name__ == "__main__":

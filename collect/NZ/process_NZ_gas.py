@@ -240,7 +240,12 @@ def process_nz_gas(export_csv=False, run_id=None):
         write_csv("price_series.csv", series)
         write_csv("price_observations.csv", observations)
 
-    return sources, series, observations
+    return {
+    "data_sources": sources,
+    "price_series": series,
+    "gasoline_grade_mapping": [],
+    "price_observations": observations,
+    }
 
 
 if __name__ == "__main__":
