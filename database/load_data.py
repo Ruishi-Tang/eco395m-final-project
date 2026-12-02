@@ -1,143 +1,202 @@
 import csv
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
-import os
+from pathlib import Path
 
 from sqlalchemy import text
 
-from initialize_database import create_database_engine
+
+TABLE_FIELDS = {
+    "data_sources": [
+        "source_id",
+        "source_name",
+        "source_url",
+        "access_method",
+    ],
+
+    "price_series": [
+        "series_id",
+        "series_name",
+        "source_id",
+        "source_series_id",
+        "country_code",
+        "market_name",
+        "market_scope",
+        "product_family",
+        "product",
+        "carbon_group",
+        "original_grade",
+        "octane_value",
+        "octane_system",
+        "ethanol_label",
+        "currency",
+        "unit",
+        "frequency",
+        "price_type",
+    ],
+
+    "gasoline_grade_mapping": [
+        "series_id",
+        "normalized_grade",
+        "classification_basis",
+        "reference_url",
+    ],
+
+    "price_observations": [
+        "series_id",
+        "month",
+        "value",
+        "source_updated_at",
+        "fetched_at",
+    ],
+
+    "exchange_rates": [
+        "currency",
+        "rate_date",
+        "exchange_rate_to_usd",
+        "source_id",
+        "fetched_at",
+    ],
+}
 
 
-# project root directory and the path to the processed CSV file
-DATA_DIR = os.path.join("data", "processed")
-DATA_FILE = os.path.join(
-    DATA_DIR,
-    "monthly_prices.csv"
-)
+PRIMARY_KEYS = {
+    "data_sources": ["source_id"],
+    "price_series": ["series_id"],
+    "gasoline_grade_mapping": ["series_id"],
+    "price_observations": ["series_id", "month"],
+    "exchange_rates": ["currency", "rate_date"],
+}
 
-# series information to be inserted into the price_series table
-SERIES = [
-    {
-        "series_id": "MCOILBRENTEU",
-        "series_name": "Brent crude oil spot price",
-        "source": "EIA",
-        "source_series_id": "RBRTE",
-        "unit": "USD per barrel",
-    },
-    {
-        "series_id": "PCU3241103241101",
-        "series_name": "Gasoline PPI",
-        "source": "BLS",
-        "source_series_id": "PCU3241103241101",
-        "unit": "Index, June 1985 = 100",
-    },
-    {
-        "series_id": "WPU0614",
-        "series_name": "Basic organic chemicals PPI",
-        "source": "BLS",
-        "source_series_id": "WPU0614",
-        "unit": "Index, 1982 = 100",
-    },
-    {
-        "series_id": "PCU3256113256114",
-        "series_name": "Household detergents PPI",
-        "source": "BLS",
-        "source_series_id": "PCU3256113256114",
-        "unit": "Index, June 1983 = 100",
-    },
-    {
-        "series_id": "WPU06751501",
-        "series_name": "Other cosmetics and toiletries PPI",
-        "source": "BLS",
-        "source_series_id": "WPU06751501",
-        "unit": "Index, June 1999 = 100",
-    },
-    {
-        "series_id": "WPU02",
-        "series_name": "Processed foods and feeds PPI",
-        "source": "BLS",
-        "source_series_id": "WPU02",
-        "unit": "Index, 1982 = 100",
-    },
-    {
-        "series_id": "WPU071201",
-        "series_name": "Tires PPI",
-        "source": "BLS",
-        "source_series_id": "WPU071201",
-        "unit": "Index, 1982 = 100",
-    },
-]
 
-# Read the processed CSV and prepare rows for PostgreSQL.
-def read_prices(file_path):
+def read_records(path, table):
+    """Read an agreed CSV and convert values to Python types."""
+    records = []
 
-    prices = []
-
-    with open(
-    file_path,
-    mode="r",
-    encoding="utf-8-sig",
-    newline="",
+    with Path(path).open(
+        encoding="utf-8-sig",
+        newline="",
     ) as file:
-        reader = csv.DictReader(file)
+        for row in csv.DictReader(file):
+            record = {
+                field: None if row[field] == "" else row[field]
+                for field in TABLE_FIELDS[table]
+            }
 
-        for row in reader:
-            prices.append(
-                {
-                    "series_id": row["series_id"],
-                    "month": datetime.strptime(
-                        row["month"],
-                        "%Y/%m/%d",
-                    ).date(),
-                    "value": Decimal(row["value"]),
-                }
-            )
+            for field in ("month", "rate_date"):
+                if field in record and record[field] is not None:
+                    record[field] = date.fromisoformat(
+                        record[field]
+                    )
 
-    return prices
+            for field in ("value", "exchange_rate_to_usd"):
+                if field in record and record[field] is not None:
+                    record[field] = Decimal(record[field])
 
-# Insert the series information and monthly prices.
-def load_data(engine, prices):
-    
-    insert_series = text("""
-        INSERT INTO public.price_series
-            (
-                series_id,
-                series_name,
-                source,
-                source_series_id,
-                unit
-            )
+            for field in ("source_updated_at", "fetched_at"):
+                if field in record and record[field] is not None:
+                    record[field] = datetime.fromisoformat(
+                        record[field]
+                    )
+
+            records.append(record)
+
+    return records
+
+
+def upsert_records(connection, table, records):
+    """Insert new rows or update existing rows."""
+    if not records:
+        return
+
+    fields = TABLE_FIELDS[table]
+    keys = PRIMARY_KEYS[table]
+
+    columns = ", ".join(fields)
+
+    parameters = ", ".join(
+        ":" + field
+        for field in fields
+    )
+
+    conflict_columns = ", ".join(keys)
+
+    updates = ", ".join(
+        f"{field} = EXCLUDED.{field}"
+        for field in fields
+        if field not in keys
+    )
+
+    # Compare collection times so an older snapshot cannot
+    # overwrite a newer price or exchange-rate record.
+    revision_condition = ""
+
+    if table in ("price_observations", "exchange_rates"):
+        revision_condition = """
+            WHERE EXCLUDED.fetched_at >= current_record.fetched_at
+        """
+
+    query = text(
+        f"""
+        INSERT INTO energy.{table} AS current_record
+            ({columns})
+
         VALUES
-            (
-                :series_id,
-                :series_name,
-                :source,
-                :source_series_id,
-                :unit
-            )
-        ON CONFLICT (series_id) DO NOTHING
-    """)
+            ({parameters})
 
-    insert_prices = text("""
-        INSERT INTO public.monthly_prices
-            (series_id, month, value)
-        VALUES
-            (:series_id, :month, :value)
-        ON CONFLICT (series_id, month) DO NOTHING
-    """)
+        ON CONFLICT ({conflict_columns})
+        DO UPDATE SET
+            {updates}
 
-    # Insert series information first, then monthly prices.    
+        {revision_condition}
+        """
+    )
+
+    connection.execute(query, records)
+
+
+def load_data(
+    engine,
+    data_sources,
+    price_series,
+    price_observations,
+    gasoline_grade_mapping=None,
+    exchange_rates=None,
+):
+    """Load processor-returned records without CSV files."""
+    datasets = {
+        "data_sources": data_sources,
+        "price_series": price_series,
+        "gasoline_grade_mapping": gasoline_grade_mapping or [],
+        "price_observations": price_observations,
+        "exchange_rates": exchange_rates or [],
+    }
+
     with engine.begin() as connection:
-        connection.execute(insert_series, SERIES)
-        connection.execute(insert_prices, prices)
+        for table, records in datasets.items():
+            upsert_records(connection, table, records)
 
-def main():
-    """Read the processed data, load it, and display a summary."""
 
-    prices = read_prices(DATA_FILE)
-    engine = create_database_engine()
+def load_processed_directory(engine, directory):
+    """Load agreed CSV files recursively in foreign-key order."""
+    directory = Path(directory)
+    counts = {}
 
-    load_data(engine, prices)
-    
-if __name__ == "__main__":
-    main()
+    with engine.begin() as connection:
+        for table in TABLE_FIELDS:
+            counts[table] = 0
+
+            for path in sorted(
+                directory.rglob(f"{table}.csv")
+            ):
+                records = read_records(path, table)
+
+                upsert_records(
+                    connection,
+                    table,
+                    records,
+                )
+
+                counts[table] += len(records)
+
+    return counts

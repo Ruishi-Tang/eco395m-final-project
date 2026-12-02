@@ -1,22 +1,57 @@
-from initialize_database import create_database_engine
-from create_tables import create_tables
-from load_data import DATA_FILE, read_prices, load_data
+import argparse
+from pathlib import Path
 
-def main():
-    """Create tables and load the processed price data."""
+from database.initialize_database import create_database_engine
+from database.create_tables import create_tables
+from database.create_views import create_views
+from database.load_data import load_processed_directory
 
-    # 1. create a database engine
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def setup_database(processed_dir=None):
+    """Create tables, load saved CSVs, and create the integrated view."""
+    if processed_dir is None:
+        directory = PROJECT_ROOT / "data" / "processed"
+    else:
+        directory = Path(processed_dir)
+
     engine = create_database_engine()
 
-    # 2. create the price series and monthly prices tables
-    create_tables(engine)
+    try:
+        create_tables(engine)
 
-    # 3. read the processed CSV and prepare rows for PostgreSQL
-    prices = read_prices(DATA_FILE)
+        counts = load_processed_directory(
+            engine,
+            directory,
+        )
 
-    # 4. load the series information and monthly prices into the database
-    load_data(engine, prices)
+        create_views(engine)
+
+        for table, count in counts.items():
+            print(
+                f"energy.{table}: "
+                f"{count} input records loaded"
+            )
+
+        print("Created energy.v_monthly_prices")
+
+    finally:
+        engine.dispose()
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--processed-dir",
+        type=Path,
+        default=None,
+    )
+
+    args = parser.parse_args()
+
+    setup_database(
+        processed_dir=args.processed_dir
+    )
