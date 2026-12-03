@@ -240,29 +240,27 @@ def process_nz_gas(export_csv=False, run_id=None):
         write_csv("price_series.csv", series)
         write_csv("price_observations.csv", observations)
 
-    return sources, series, observations
+    return {
+    "data_sources": sources,
+    "price_series": series,
+    "gasoline_grade_mapping": [],
+    "price_observations": observations,
+    }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--export-csv",
-        action="store_true",
-    )
-
+    parser.add_argument("--export-csv", action="store_true")
     parser.add_argument("--run-id", default=None)
-
     args = parser.parse_args()
 
-    sources, series, observations = process_nz_gas(
+    result = process_nz_gas(
         export_csv=args.export_csv,
         run_id=args.run_id,
     )
 
-    print(f"Sources: {len(sources)}")
-    print(f"Series: {len(series)}")
-    print(f"Observations: {len(observations)}")
+    for table, records in result.items():
+        print(f"{table}: {len(records)} records")
 
     if args.export_csv:
         print(f"CSV directory: {OUTPUT_DIR}")

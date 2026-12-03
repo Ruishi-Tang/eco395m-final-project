@@ -256,12 +256,12 @@ def process_nz_oil(export_csv=False, run_id=None):
         for name, records in datasets.items():
             write_csv(name, records)
 
-    return (
-        data_sources,
-        price_series,
-        gasoline_grade_mapping,
-        price_observations,
-    )
+    return {
+    "data_sources": data_sources,
+    "price_series": price_series,
+    "gasoline_grade_mapping": gasoline_grade_mapping,
+    "price_observations": price_observations,
+    }
 
 
 if __name__ == "__main__":
@@ -270,15 +270,13 @@ if __name__ == "__main__":
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
 
-    sources, series, mapping, observations = process_nz_oil(
+    result = process_nz_oil(
         export_csv=args.export_csv,
         run_id=args.run_id,
     )
 
-    print(f"Sources: {len(sources)}")
-    print(f"Series: {len(series)}")
-    print(f"Grade mappings: {len(mapping)}")
-    print(f"Monthly observations: {len(observations)}")
+    for table, records in result.items():
+        print(f"{table}: {len(records)} records")
 
     if args.export_csv:
-        print(f"CSV files saved to: {OUTPUT_DIR}")
+        print(f"CSV directory: {OUTPUT_DIR}")
