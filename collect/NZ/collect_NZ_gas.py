@@ -55,7 +55,7 @@ def save_json(path, content):
     )
 
 
-def fetch_month(period, refresh=False, delay=6):
+def fetch_month(period, refresh=False, delay=10):
     """Download one month or reuse its latest saved snapshot."""
 
     month_dir = RAW_DIR / "snapshots" / period
@@ -109,7 +109,7 @@ def collect_nz_gas(
     end_month=None,
     refresh_all=False,
     refresh_months=12,
-    delay=6,
+    delay=10,
 ):
     """Collect raw NZ propane and butanes import data."""
 
