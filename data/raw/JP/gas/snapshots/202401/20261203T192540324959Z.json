@@ -1,0 +1,16 @@
+{
+  "period": "202401",
+  "fetched_at": "2026-12-03T19:25:40.324959+00:00",
+  "parameters": {
+    "period": "202401",
+    "reporterCode": "392",
+    "cmdCode": "271112,271113",
+    "flowCode": "M",
+    "partnerCode": "0",
+    "partner2Code": "0",
+    "customsCode": "C00",
+    "motCode": "0",
+    "maxRecords": "20"
+  },
+  "response_text": "{\"elapsedTime\":\"1.78 secs\",\"count\":2,\"data\":[{\"typeCode\":\"C\",\"freqCode\":\"M\",\"refPeriodId\":20240101,\"refYear\":2024,\"refMonth\":1,\"period\":\"202401\",\"reporterCode\":392,\"reporterISO\":null,\"reporterDesc\":null,\"flowCode\":\"M\",\"flowDesc\":null,\"partnerCode\":0,\"partnerISO\":null,\"partnerDesc\":null,\"partner2Code\":0,\"partner2ISO\":null,\"partner2Desc\":null,\"classificationCode\":\"H6\",\"classificationSearchCode\":\"HS\",\"isOriginalClassification\":true,\"cmdCode\":\"271112\",\"cmdDesc\":null,\"aggrLevel\":null,\"isLeaf\":null,\"customsCode\":\"C00\",\"customsDesc\":null,\"mosCode\":\"0\",\"motCode\":0,\"motDesc\":null,\"qtyUnitCode\":8,\"qtyUnitAbbr\":null,\"qty\":1018868000.0,\"isQtyEstimated\":false,\"altQtyUnitCode\":21,\"altQtyUnitAbbr\":null,\"altQty\":1018868.0,\"isAltQtyEstimated\":false,\"netWgt\":1018868000.0,\"isNetWgtEstimated\":false,\"grossWgt\":0.0,\"isGrossWgtEstimated\":false,\"cifvalue\":592604332.597,\"fobvalue\":null,\"primaryValue\":592604332.597,\"legacyEstimationFlag\":0,\"isReported\":false,\"isAggregate\":true},{\"typeCode\":\"C\",\"freqCode\":\"M\",\"refPeriodId\":20240101,\"refYear\":2024,\"refMonth\":1,\"period\":\"202401\",\"reporterCode\":392,\"reporterISO\":null,\"reporterDesc\":null,\"flowCode\":\"M\",\"flowDesc\":null,\"partnerCode\":0,\"partnerISO\":null,\"partnerDesc\":null,\"partner2Code\":0,\"partner2ISO\":null,\"partner2Desc\":null,\"classificationCode\":\"H6\",\"classificationSearchCode\":\"HS\",\"isOriginalClassification\":true,\"cmdCode\":\"271113\",\"cmdDesc\":null,\"aggrLevel\":null,\"isLeaf\":null,\"customsCode\":\"C00\",\"customsDesc\":null,\"mosCode\":\"0\",\"motCode\":0,\"motDesc\":null,\"qtyUnitCode\":8,\"qtyUnitAbbr\":null,\"qty\":173069449.63,\"isQtyEstimated\":true,\"altQtyUnitCode\":21,\"altQtyUnitAbbr\":null,\"altQty\":173004.0,\"isAltQtyEstimated\":false,\"netWgt\":173069449.63,\"isNetWgtEstimated\":true,\"grossWgt\":0.0,\"isGrossWgtEstimated\":false,\"cifvalue\":115400451.961,\"fobvalue\":null,\"primaryValue\":115400451.961,\"legacyEstimationFlag\":6,\"isReported\":false,\"isAggregate\":true}],\"error\":\"\"}"
+}
