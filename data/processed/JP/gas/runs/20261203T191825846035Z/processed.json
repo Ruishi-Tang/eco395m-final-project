@@ -1,0 +1,1022 @@
+{
+  "run_id": "20261203T191825846035Z",
+  "data_sources": [
+    {
+      "source_id": "un_comtrade",
+      "source_name": "United Nations Comtrade",
+      "source_url": "https://comtrade.un.org/en/api-docs",
+      "access_method": "api"
+    }
+  ],
+  "price_series": [
+    {
+      "series_id": "JP_propane",
+      "series_name": "JP_propane",
+      "source_id": "un_comtrade",
+      "source_series_id": "271112",
+      "country_code": "JP",
+      "market_name": "Japan",
+      "market_scope": "national",
+      "product_family": "GAS",
+      "product": "propane",
+      "carbon_group": "C3",
+      "original_grade": null,
+      "octane_value": null,
+      "octane_system": null,
+      "ethanol_label": null,
+      "currency": "USD",
+      "unit": "kg",
+      "frequency": "monthly",
+      "price_type": "import_unit_value"
+    },
+    {
+      "series_id": "JP_butanes",
+      "series_name": "JP_butanes",
+      "source_id": "un_comtrade",
+      "source_series_id": "271113",
+      "country_code": "JP",
+      "market_name": "Japan",
+      "market_scope": "national",
+      "product_family": "GAS",
+      "product": "butanes",
+      "carbon_group": "C4",
+      "original_grade": null,
+      "octane_value": null,
+      "octane_system": null,
+      "ethanol_label": null,
+      "currency": "USD",
+      "unit": "kg",
+      "frequency": "monthly",
+      "price_type": "import_unit_value"
+    }
+  ],
+  "gasoline_grade_mapping": [],
+  "price_observations": [
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-01-01",
+      "value": "0.5209568511655435945615743064",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:14:55.511102+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-02-01",
+      "value": "0.6047958084270810186962697446",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:29.220250+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-03-01",
+      "value": "0.6244931251040188827257001630",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:40.585839+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-04-01",
+      "value": "0.5818566020887207266311447760",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:52.327709+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-05-01",
+      "value": "0.5620780009525703806851333573",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:04.238885+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-06-01",
+      "value": "0.5939209907383496205213409250",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:15.769070+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-07-01",
+      "value": "0.6259927865846754790681876079",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:30.760902+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-08-01",
+      "value": "0.6911622169872932495421344579",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:45.304173+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-09-01",
+      "value": "0.7058909774626961706690896490",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:56.697440+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-10-01",
+      "value": "0.7991501311501855137925471850",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:07.931167+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-11-01",
+      "value": "0.8269632023651388913750236243",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:19.235400+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2021-12-01",
+      "value": "0.8267127907907317998226465997",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:30.423538+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-01-01",
+      "value": "0.7804105869990894322225105570",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:42.763906+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-02-01",
+      "value": "0.7953278049442234032255106411",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:55.266600+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-03-01",
+      "value": "0.8650952620470571815301137502",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:07.120262+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-04-01",
+      "value": "0.8942095801621861635416098652",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:19.178997+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-05-01",
+      "value": "0.9533449158214348915402311697",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:31.460863+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-06-01",
+      "value": "0.8721800700365292165026816194",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:43.370407+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-07-01",
+      "value": "0.8067836986068131410920971399",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:54.695637+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-08-01",
+      "value": "0.7784165321976976075111786811",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:05.962342+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-09-01",
+      "value": "0.6845721805603192263612712169",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:19.210984+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-10-01",
+      "value": "0.6720929871626529831804873979",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:30.370433+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-11-01",
+      "value": "0.6801284216535328961286228052",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:42.754090+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2022-12-01",
+      "value": "0.6727640711422143726231233350",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:54.645845+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-01-01",
+      "value": "0.6785611301267590700007649625",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:10.513492+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-02-01",
+      "value": "0.7730960594648615173928797668",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:22.596571+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-03-01",
+      "value": "0.7289047020194425296662178810",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:33.858928+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-04-01",
+      "value": "0.6714631548483824647351972295",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:45.192637+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-05-01",
+      "value": "0.6044413412634860300847428750",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:58.231632+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-06-01",
+      "value": "0.5779596340503238975546673324",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:09.435464+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-07-01",
+      "value": "0.5390571387622909342353433373",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:23.071983+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-08-01",
+      "value": "0.5537760437761223943747166556",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:35.713104+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-09-01",
+      "value": "0.6617158429672153904695362071",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:47.403879+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-10-01",
+      "value": "0.6442949375117363839242148705",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:02.641865+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-11-01",
+      "value": "0.6523715570142426329431200461",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:13.904720+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2023-12-01",
+      "value": "0.6769148585767014181182412744",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:26.092383+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-01-01",
+      "value": "0.6667869586903475726965596869",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:40.324959+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-02-01",
+      "value": "0.7077504199426128763527545208",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:51.590799+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-03-01",
+      "value": "0.7045394263027249223747767323",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:02.873479+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-04-01",
+      "value": "0.6822119731467258356927612277",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:15.346959+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-05-01",
+      "value": "0.6333573668433694176245878172",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:30.504659+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-06-01",
+      "value": "0.6379520893119935747800845089",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:41.709058+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-07-01",
+      "value": "0.6491832286147120096667829783",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:52.805424+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-08-01",
+      "value": "0.6738942089618264603698668566",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:04.087416+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-09-01",
+      "value": "0.6702757980283991093108348532",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:15.829963+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-10-01",
+      "value": "0.6888808960453257378054324703",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:28.360088+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-11-01",
+      "value": "0.7277825332666373389740629203",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:40.778400+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2024-12-01",
+      "value": "0.6829815969044746848391215706",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:52.319800+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-01-01",
+      "value": "0.6771807289401252542981371415",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:04.607561+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-02-01",
+      "value": "0.6906821958374370592849933591",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:15.771879+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-03-01",
+      "value": "0.6610862652100846294782125303",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:27.238992+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-04-01",
+      "value": "0.6589438182603070070491991472",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:39.557655+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-05-01",
+      "value": "0.5742797635890227430269445331",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:51.507056+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-06-01",
+      "value": "0.6126491695578857175005446458",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:05.434032+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-07-01",
+      "value": "0.5709306358348232555372845897",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:17.415541+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-08-01",
+      "value": "0.5622687489518790216632834584",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:31.830982+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-09-01",
+      "value": "0.5596933984570859734076919278",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:46.703256+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-10-01",
+      "value": "0.5643212227366778883881115461",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:58.583936+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-11-01",
+      "value": "0.5702208867067579982377878962",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:10.431285+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2025-12-01",
+      "value": "0.5883617251678171176191029209",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:21.625549+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-01-01",
+      "value": "0.6023997596074420905648423574",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:33.088648+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-02-01",
+      "value": "0.5794372429324875018517173553",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:44.248380+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-03-01",
+      "value": "0.5816676552180545585068198134",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:55.616873+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-04-01",
+      "value": "0.7570256097966164751768789177",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:07.496999+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-05-01",
+      "value": "0.7641277134257865857893640173",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:21.164851+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-06-01",
+      "value": "0.8516474668410448947934823783",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:32.583998+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-07-01",
+      "value": "0.8779211628566709866300473509",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:43.846019+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-08-01",
+      "value": "0.7655785145642101255123324626",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:59.207503+00:00"
+    },
+    {
+      "series_id": "JP_butanes",
+      "month": "2026-09-01",
+      "value": "0.7813800382993990611580954060",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:32:10.406298+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-01-01",
+      "value": "0.5401253785362468510233789058",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:14:55.511102+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-02-01",
+      "value": "0.5920483574796202327861791831",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:29.220250+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-03-01",
+      "value": "0.6052069106529858622306258346",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:40.585839+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-04-01",
+      "value": "0.5983916489287651166561369570",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:18:52.327709+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-05-01",
+      "value": "0.5758463602020174755913044913",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:04.238885+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-06-01",
+      "value": "0.5770318454885336003323285366",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:15.769070+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-07-01",
+      "value": "0.6263959786246140341420970362",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:30.760902+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-08-01",
+      "value": "0.6775050052622809956961992141",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:45.304173+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-09-01",
+      "value": "0.7049575344915009264392980860",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:19:56.697440+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-10-01",
+      "value": "0.7806287193463977110980115883",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:07.931167+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-11-01",
+      "value": "0.8447952079968790171462193258",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:19.235400+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2021-12-01",
+      "value": "0.8120150538398888158288002869",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:30.423538+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-01-01",
+      "value": "0.7726909058421187612775584601",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:42.763906+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-02-01",
+      "value": "0.7733216170352304864412461499",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:20:55.266600+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-03-01",
+      "value": "0.8337404792790996477085798169",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:07.120262+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-04-01",
+      "value": "0.8572475737592442907348760238",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:19.178997+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-05-01",
+      "value": "0.8803010037243040678705091871",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:31.460863+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-06-01",
+      "value": "0.7941475376029563384034382494",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:43.370407+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-07-01",
+      "value": "0.7810488587432241796312653195",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:21:54.695637+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-08-01",
+      "value": "0.7223982002955020599115405571",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:05.962342+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-09-01",
+      "value": "0.6959466001857620240211518699",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:19.210984+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-10-01",
+      "value": "0.6440074327027679349099800267",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:30.370433+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-11-01",
+      "value": "0.6681305239397855471342251406",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:42.754090+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2022-12-01",
+      "value": "0.6575137501905749901338074248",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:22:54.645845+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-01-01",
+      "value": "0.6466764879343473529090142209",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:10.513492+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-02-01",
+      "value": "0.6796279923083150121491616372",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:22.596571+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-03-01",
+      "value": "0.6964865494007919590146758098",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:33.858928+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-04-01",
+      "value": "0.6294664184686628201451959126",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:45.192637+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-05-01",
+      "value": "0.5800354658511072558424329013",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:23:58.231632+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-06-01",
+      "value": "0.5400824260184295137392687858",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:09.435464+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-07-01",
+      "value": "0.5084951300623614310550124117",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:23.071983+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-08-01",
+      "value": "0.5160561867604656805464794854",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:35.713104+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-09-01",
+      "value": "0.5865393927737388907685071338",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:24:47.403879+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-10-01",
+      "value": "0.6220087613543561670158172526",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:02.641865+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-11-01",
+      "value": "0.6262940845718957727854082951",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:13.904720+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2023-12-01",
+      "value": "0.6373596148052705899122904704",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:26.092383+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-01-01",
+      "value": "0.5816301352059344291900422822",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:40.324959+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-02-01",
+      "value": "0.6212301868455159676344955053",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:25:51.590799+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-03-01",
+      "value": "0.6191786605910622281722026998",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:02.873479+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-04-01",
+      "value": "0.6156405793822653592653966435",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:15.346959+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-05-01",
+      "value": "0.6229214140702082545031377393",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:30.504659+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-06-01",
+      "value": "0.5987636448631995251222700904",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:41.709058+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-07-01",
+      "value": "0.6220941551062917161945492158",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:26:52.805424+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-08-01",
+      "value": "0.6216087451043795694660524898",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:04.087416+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-09-01",
+      "value": "0.6179496703279968762202264740",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:15.829963+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-10-01",
+      "value": "0.5880414780669726276944246812",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:28.360088+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-11-01",
+      "value": "0.6152551823154134789589826812",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:40.778400+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2024-12-01",
+      "value": "0.6210178623008750521889217446",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:27:52.319800+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-01-01",
+      "value": "0.6133994826123143076810814069",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:04.607561+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-02-01",
+      "value": "0.6447944766711609172798512794",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:15.771879+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-03-01",
+      "value": "0.6442569119919632011112796962",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:27.238992+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-04-01",
+      "value": "0.6203525937816702212944895706",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:39.557655+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-05-01",
+      "value": "0.5746259308127959004503603029",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:28:51.507056+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-06-01",
+      "value": "0.5632212056199262620620939656",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:05.434032+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-07-01",
+      "value": "0.5481257760877046610192612674",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:17.415541+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-08-01",
+      "value": "0.5261277628678904369903661186",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:31.830982+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-09-01",
+      "value": "0.5297290301464017387275074194",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:46.703256+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-10-01",
+      "value": "0.5074436844369321901183459207",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:29:58.583936+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-11-01",
+      "value": "0.4828955916096267104130132810",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:10.431285+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2025-12-01",
+      "value": "0.5112141690734243191334858058",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:21.625549+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-01-01",
+      "value": "0.5353487677778390986877450412",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:33.088648+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-02-01",
+      "value": "0.5548777206070865682096783609",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:44.248380+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-03-01",
+      "value": "0.6056894174356039049401681848",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:30:55.616873+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-04-01",
+      "value": "0.7155259441853700708725143112",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:07.496999+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-05-01",
+      "value": "0.8013472037428613960538068043",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:21.164851+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-06-01",
+      "value": "0.7710982263262060880229502942",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:32.583998+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-07-01",
+      "value": "0.7328856085265093631018674402",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:43.846019+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-08-01",
+      "value": "0.6809454712716117814106409312",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:31:59.207503+00:00"
+    },
+    {
+      "series_id": "JP_propane",
+      "month": "2026-09-01",
+      "value": "0.6742253647878453296425600075",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-03 19:32:10.406298+00:00"
+    }
+  ]
+}
