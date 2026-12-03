@@ -1,57 +1,77 @@
 import argparse
-from pathlib import Path
 
+from collect.process_all import process_all
+from collect.collect_exchange_rates import get_nzd_monthly_rates
 from database.initialize_database import create_database_engine
 from database.create_tables import create_tables
 from database.create_views import create_views
-from database.load_data import load_processed_directory
+from database.load_data import load_data
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+def setup_database(fx_run_id=None):
+    """Process saved prices, obtain monthly FX, and load PostgreSQL."""
+    result = process_all()
+    sources = result["data_sources"]
+    series = result["price_series"]
+    mapping = result["gasoline_grade_mapping"]
+    observations = result["price_observations"]
 
-
-def setup_database(processed_dir=None):
-    """Create tables, load saved CSVs, and create the integrated view."""
-    if processed_dir is None:
-        directory = PROJECT_ROOT / "data" / "processed"
-    else:
-        directory = Path(processed_dir)
-
-    engine = create_database_engine()
-
-    try:
-        create_tables(engine)
-
-        counts = load_processed_directory(
-            engine,
-            directory,
+    currency_by_series = {
+        row["series_id"]: row["currency"] for row in series
+    }
+    # Report currencies whose FX collector is not configured yet.
+    unsupported = set(currency_by_series.values()) - {"NZD", "USD"}
+    if unsupported:
+        raise ValueError(
+            "FX collection is not yet configured for: "
+            + ", ".join(sorted(unsupported))
         )
 
+    nzd_months = sorted({
+        row["month"] for row in observations
+        if currency_by_series[row["series_id"]] == "NZD"
+    })
+    fx_sources, exchange_rates = get_nzd_monthly_rates(
+        months=nzd_months, run_id=fx_run_id,
+    )
+
+    sources_by_id = {row["source_id"]: row for row in sources}
+    for source in fx_sources:
+        source_id = source["source_id"]
+        existing = sources_by_id.get(source_id)
+        # Do not silently overwrite conflicting source metadata.
+        if existing is not None and existing != source:
+            raise ValueError(f"Conflicting source metadata: {source_id}")
+        sources_by_id[source_id] = source
+
+    engine = create_database_engine()
+    try:
+        create_tables(engine)
+        load_data(
+            engine=engine,
+            data_sources=list(sources_by_id.values()),
+            price_series=series,
+            price_observations=observations,
+            gasoline_grade_mapping=mapping,
+            exchange_rates=exchange_rates,
+        )
         create_views(engine)
-
-        for table, count in counts.items():
-            print(
-                f"energy.{table}: "
-                f"{count} input records loaded"
-            )
-
-        print("Created energy.v_monthly_prices")
-
+        print("Database setup completed.")
+        print(f"Data sources: {len(sources_by_id)}")
+        print(f"Price series: {len(series)}")
+        print(f"Gasoline grade mappings: {len(mapping)}")
+        print(f"Monthly prices: {len(observations)}")
+        print(f"Monthly NZD/USD rates: {len(exchange_rates)}")
+        print("View: energy.v_monthly_prices")
     finally:
         engine.dispose()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-
     parser.add_argument(
-        "--processed-dir",
-        type=Path,
-        default=None,
+        "--fx-run-id", default=None,
+        help="Reuse a saved FX snapshot instead of calling the API.",
     )
-
     args = parser.parse_args()
-
-    setup_database(
-        processed_dir=args.processed_dir
-    )
+    setup_database(fx_run_id=args.fx_run_id)
