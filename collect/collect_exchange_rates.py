@@ -75,13 +75,13 @@ def month_ranges(months):
 
 
 def get_nzd_monthly_rates(
-    months, run_id=None, refresh_recent_months=2,
-    max_age_hours=24, force_refresh=False,
+    months, run_id=None,
 ):
-    """Reuse history; refresh missing or expired recent months only.
+    """Add the latest completed month once; never auto-refresh cached history.
 
-    Explicit run_id is strictly offline. Cache hits preserve fetched_at.
-    force_refresh permits deliberate historical revision retrieval.
+    Missing requested historical months are backfilled on first use.
+    Explicit run_id is strictly offline and uses only the requested months.
+    This is a run-time cache policy, not an operating-system scheduler.
     """
     months = sorted(set(months))
     if not months:
@@ -90,6 +90,14 @@ def get_nzd_monthly_rates(
     current_month = now.date().replace(day=1)
     if any(m.day != 1 or m >= current_month for m in months):
         raise ValueError("FX months must be first-of-month completed months.")
+
+    if run_id is None:
+        # On the first run of a new month, fetch the previous complete month.
+        # A successful cached month is not requested again during later runs.
+        latest_complete_month = (
+            current_month - timedelta(days=1)
+        ).replace(day=1)
+        months = sorted(set(months) | {latest_complete_month})
 
     if run_id is not None:
         snapshot = read_fx_snapshot(run_id)
@@ -114,18 +122,8 @@ def get_nzd_monthly_rates(
                         month.isoformat(), previous["fetched_at"]
                     )
 
-        cutoff = current_month.year * 12 + current_month.month - 1
-        cutoff -= refresh_recent_months
-        pending = []
-        for month in months:
-            recent = month.year * 12 + month.month - 1 >= cutoff
-            expired = (
-                month in fetched
-                and now - datetime.fromisoformat(fetched[month])
-                >= timedelta(hours=max_age_hours)
-            )
-            if force_refresh or not cached.get(month) or (recent and expired):
-                pending.append(month)
+        # Cached months never expire. Only absent months need API requests.
+        pending = [month for month in months if not cached.get(month)]
 
         requests = []
         for group in month_ranges(pending):
