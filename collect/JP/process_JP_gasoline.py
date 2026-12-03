@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
-from .collect_JP_oil import (
+from .collect_JP_gasoline import (
     PRODUCTS,
     PROJECT_ROOT,
     RAW_DIR,
@@ -14,7 +14,7 @@ from .collect_JP_oil import (
 )
 
 
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "oil"
+OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "gasoline"
 
 
 CSV_FIELDS = {
@@ -219,7 +219,7 @@ def write_csv(output_dir, table, rows):
         writer.writerows(rows)
 
 
-def process_jp_oil(export_csv=False, run_id=None, export_json=False):
+def process_jp_gasoline(export_csv=False, run_id=None, export_json=False):
     """Return database-ready records and optionally export results."""
 
     manifest, rows = read_raw_snapshot(run_id)
@@ -280,7 +280,7 @@ if __name__ == "__main__":
     parser.add_argument("--export-json", action="store_true")
     args = parser.parse_args()
 
-    result = process_jp_oil(
+    result = process_jp_gasoline(
         export_csv=args.export_csv,
         run_id=args.run_id,
         export_json=args.export_json,

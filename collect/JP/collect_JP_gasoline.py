@@ -8,7 +8,7 @@ from urllib.request import urlopen
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-RAW_DIR = PROJECT_ROOT / "data" / "raw" / "JP" / "oil"
+RAW_DIR = PROJECT_ROOT / "data" / "raw" / "JP" / "gasoline"
 
 SOURCE_ID = "jp_gasoline_kakaku"
 SOURCE_URL = "https://gasoline-kakaku.com/data/"
@@ -98,7 +98,7 @@ def fetch_snapshot(refresh=False):
     return snapshot_path
 
 
-def collect_jp_oil(refresh=False):
+def collect_jp_gasoline(refresh=False):
     """Collect a snapshot and record it in a completed run manifest."""
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -136,5 +136,5 @@ if __name__ == "__main__":
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
 
-    run_id = collect_jp_oil(refresh=args.refresh)
+    run_id = collect_jp_gasoline(refresh=args.refresh)
     print(f"Collection completed. Run ID: {run_id}")
