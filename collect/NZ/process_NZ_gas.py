@@ -12,10 +12,7 @@ from .collect_NZ_gas import (
     SOURCE_URL,
 )
 
-
-OUTPUT_DIR = (
-    PROJECT_ROOT / "data" / "processed" / "NZ" / "gas"
-)
+OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "NZ" / "gas"
 
 CSV_FIELDS = {
     "data_sources.csv": [
@@ -55,37 +52,28 @@ CSV_FIELDS = {
 
 
 def read_raw_snapshots(run_id=None):
-    """Read original responses from a completed collection run."""
+    """Read run_id (or the latest run) and return saved gas responses."""
 
     if run_id is None:
         latest_run = json.loads(
-            (RAW_DIR / "latest_run.json").read_text(
-                encoding="utf-8"
-            )
+            (RAW_DIR / "latest_run.json").read_text(encoding="utf-8")
         )
         run_id = latest_run["run_id"]
 
     manifest = json.loads(
-        (
-            RAW_DIR / "runs" / run_id / "manifest.json"
-        ).read_text(encoding="utf-8")
+        (RAW_DIR / "runs" / run_id / "manifest.json").read_text(encoding="utf-8")
     )
 
     # Operational protection against processing an interrupted download.
     if manifest["status"] != "complete":
         raise RuntimeError(
-            "Collection is incomplete. "
-            "Finish collection before processing."
+            "Collection is incomplete. " "Finish collection before processing."
         )
 
     snapshots = []
 
     for item in manifest["snapshots"]:
-        snapshot = json.loads(
-            (RAW_DIR / item["path"]).read_text(
-                encoding="utf-8"
-            )
-        )
+        snapshot = json.loads((RAW_DIR / item["path"]).read_text(encoding="utf-8"))
 
         payload = json.loads(
             snapshot["response_text"],
@@ -104,7 +92,7 @@ def read_raw_snapshots(run_id=None):
 
 
 def prepare_metadata():
-    """Prepare source and series records."""
+    """Return source and product metadata for the configured gas series."""
 
     sources = [
         {
@@ -121,9 +109,7 @@ def prepare_metadata():
         series.append(
             {
                 "series_id": settings["series_id"],
-                "series_name": (
-                    f"NZ_{settings['product']}"
-                ),
+                "series_name": (f"NZ_{settings['product']}"),
                 "source_id": SOURCE_ID,
                 "source_series_id": hs_code,
                 "country_code": "NZ",
@@ -147,18 +133,14 @@ def prepare_metadata():
 
 
 def prepare_observations(snapshots):
-    """Calculate monthly CIF import unit values in USD/kg."""
+    """Convert saved snapshots into monthly CIF unit-value records in USD/kg."""
 
     observations = []
 
     for snapshot in snapshots:
-        month = datetime.strptime(
-            snapshot["period"], "%Y%m"
-        ).date()
+        month = datetime.strptime(snapshot["period"], "%Y%m").date()
 
-        fetched_at = datetime.fromisoformat(
-            snapshot["fetched_at"]
-        )
+        fetched_at = datetime.fromisoformat(snapshot["fetched_at"])
 
         for record in snapshot["records"]:
             code = str(record["cmdCode"])
@@ -177,10 +159,7 @@ def prepare_observations(snapshots):
             net_weight = Decimal(str(net_weight))
 
             # Necessary handling before division.
-            if (
-                not cif_value.is_finite()
-                or not net_weight.is_finite()
-            ):
+            if not cif_value.is_finite() or not net_weight.is_finite():
                 continue
 
             if cif_value <= 0 or net_weight <= 0:
@@ -206,7 +185,7 @@ def prepare_observations(snapshots):
 
 
 def write_csv(filename, rows):
-    """Export the specified fields and column order."""
+    """Write rows to filename using the agreed CSV fields."""
 
     with (OUTPUT_DIR / filename).open(
         "w",
@@ -223,7 +202,7 @@ def write_csv(filename, rows):
 
 
 def process_nz_gas(export_csv=False, run_id=None):
-    """Return database-ready data and optionally export CSV files."""
+    """Read run_id and return three record lists; export CSVs if requested."""
 
     snapshots = read_raw_snapshots(run_id=run_id)
 
@@ -241,10 +220,9 @@ def process_nz_gas(export_csv=False, run_id=None):
         write_csv("price_observations.csv", observations)
 
     return {
-    "data_sources": sources,
-    "price_series": series,
-    "gasoline_grade_mapping": [],
-    "price_observations": observations,
+        "data_sources": sources,
+        "price_series": series,
+        "price_observations": observations,
     }
 
 
