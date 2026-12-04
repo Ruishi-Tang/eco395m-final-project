@@ -1,168 +1,271 @@
-# eco395m-final-project
-This project explores how Brent crude oil prices and producer prices in selected U.S. industries changed around the start of the Russia–Ukraine war. Using monthly data from 2020 to 2023, we compare oil with gasoline, basic organic chemicals, household detergents, and cosmetics and toiletries.
+# Multi-Country Energy Price Dashboard
 
-We use PostgreSQL and Python to store, query, and analyze the data, and a Streamlit dashboard to visualize price trends and changes across products.
+## Project Goal
 
-## 1. Data Selection
-The data snapshot covers January 2020 through December 2023 and contains seven
-series with 336 monthly observations. The 2020 observations can be used to
-calculate year-over-year changes for 2021.
+Build an updateable energy price dashboard using Python, PostgreSQL, and
+Streamlit. Collect prices from multiple sources, standardize their metadata,
+and make source coverage and update dates visible to users.
 
-| Series | Series ID | Original source |
-|---|---|---|
-| Brent crude oil spot price | MCOILBRENTEU | EIA |
-| Gasoline PPI | PCU3241103241101 | BLS |
-| Basic organic chemicals PPI | WPU0614 | BLS |
-| Household detergents PPI | PCU3256113256114 | BLS |
-| Other cosmetics and toiletries PPI | WPU06751501 | BLS |
-| Processed foods and feeds PPI | WPU02 | BLS |
-| Tires PPI | WPU071201 | BLS |
+Current integration includes US, France, Japan, Chile and New Zealand price
+pipelines, plus a separately labeled Dubai crude benchmark. Product coverage
+and source-specific limitations are documented below; not every country has
+every planned product.
 
-Crude oil data come from the U.S. Energy Information Administration (EIA), and
-Producer Price Index (PPI) data come from the U.S. Bureau of Labor Statistics
-(BLS). The basic organic chemicals series was retrieved through FRED. The
-processed foods series includes animal feeds, and the cosmetics series covers a
-specific subset of cosmetics and toiletries.
+## Table of Contents
 
-The fixed data snapshot is located at:
+1. [Project Scope and Platform Modules](#1-project-scope-and-platform-modules)
+2. [Data Sources](#2-data-sources)
+3. [Methodology](#3-methodology)
+4. [Platform Results and Dashboard](#4-platform-results-and-dashboard)
+5. [Limitations](#5-limitations)
+6. [Extensions](#6-extensions)
+7. [Reproducing the Project](#7-reproducing-the-project)
 
-`data/processed/monthly_prices.csv`
+## 1. Project Scope and Platform Modules
 
-Brent prices are measured in U.S. dollars per barrel. The other series are
-non-seasonally adjusted PPIs with different original base periods. Comparisons
-across series require growth rates or a common base period.
+- Countries and products: final coverage table to be added.
+- Modules: collection, processing, database loading, querying, and dashboard.
+- Scope: a data platform; no causal or regression analysis is currently included.
 
-## 2. Database Structure
+## 2. Data Sources
 
-The project uses PostgreSQL with two tables:
+### 2.1 Crude Oil
 
-- `price_series` stores each series ID, name, source, original source ID, and unit.
-- `monthly_prices` stores the series ID, month, and original value.
+To add: providers, benchmark definitions, coverage, units, and access methods.
 
-The tables are linked by `series_id`. The `monthly_prices` table uses
-`(series_id, month)` as a composite primary key to prevent duplicate observations
-for the same series and month.
+### 2.2 Gasoline
 
-### 2.1 Reproducing the Database
+- New Zealand: [MBIE weekly fuel monitoring](https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-statistics/weekly-fuel-price-monitoring), obtained through [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp).
+- To add: other countries, original grades, classification references, and coverage.
 
-#### 2.1.1. Prepare PostgreSQL
+### 2.3 Gas Products
 
-Create an empty database in a local or cloud PostgreSQL instance. You will need
-the database host, port, database name, username, and password. 
+- New Zealand: [UN Comtrade](https://comtrade.un.org/en/api-docs), propane and butanes CIF import unit values.
+- To add: other countries, product definitions, missing months, and estimation flags.
 
-#### 2.1.2. Set Up the Python Environment
+### 2.4 Exchange Rates
 
-From the project root, run:
+- [Frankfurter](https://frankfurter.dev/): NZD, EUR and JPY use ECB rates; CLP
+  support uses Banco Central de Chile rates when required by price data.
+- Monthly means use unique published daily USD-per-currency rates. Missing
+  history is fetched once; the current month refreshes at most once per UTC day.
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -r requirements.txt
+For each dataset, document the original collection method, relevant fields,
+price basis, licence, latest observation, and what the data do not cover.
+
+## 3. Methodology
+
+### 3.1 Data Collection and Updates
+
+Document API/file access, request intervals, raw snapshots, and source delays.
+
+### 3.2 Processing and Standardization
+
+Document monthly aggregation, preservation of source-native gasoline grades,
+missing-value handling, CIF value/net-weight calculations, units, and monthly
+mean exchange rates. Do not map gasoline grades into common cross-country
+Regular/Premium categories.
+
+### 3.3 PostgreSQL Structure
+
+Tables in the `energy` schema:
+
+- `data_sources`
+- `price_series`
+- `price_observations`
+- `exchange_rates`
+
+Integrated query view: `energy.v_monthly_prices`.
+
+To add: relationship diagram, keys, update logic, and conversion formulas.
+
+### 3.4 Python Query Interface
+
+To add: examples using `query_prices()` and `list_series()` for Streamlit.
+
+## 4. Platform Results and Dashboard
+
+### 4.1 Implemented Pipeline
+
+To add: verified coverage, record counts, missing data, and update results.
+
+### 4.2 Streamlit Interface
+
+Planned: country/product/grade/date filters, original and USD price displays,
+price history, source information, latest observation dates, and data downloads.
+
+To add: screenshots, launch command, and deployment link when available.
+
+## 5. Limitations
+
+- Figure.NZ may lag behind MBIE publication.
+- Gas import unit values differ from gasoline retail prices.
+- **L01 — Gasoline grade comparability:** Preserve each country's original
+  gasoline grades rather than assigning common Regular/Premium or RON groups.
+  Octane rating systems (AKI/RON), octane specifications, and ethanol content
+  differ across countries. Prices can be displayed together, but cross-country
+  differences must not be interpreted as prices for identical fuel specifications.
+  Currency and unit conversion do not remove these specification differences.
+- Missing observations, estimated weights, and source revisions affect coverage.
+- Automated downloads depend on source availability and access restrictions.
+
+## 6. Extensions
+
+To add: additional countries/currencies, improved source freshness, scheduled
+updates, failure reporting, and a unified reproduction entry point.
+
+## 7. Reproducing the Project
+
+### 7.1 Environment and Database Configuration
+
+To add: tested Python version, dependency installation, an existing local/cloud
+PostgreSQL database, and `.env.example` instructions. Never commit `.env`.
+
+### 7.2 Required Online Reproduction
+
+The required reproduction path is fresh online collection, processing and loading
+into the reviewer's own PostgreSQL database. It must not depend on the author's
+Cloud SQL instance. A unified online runner remains to be implemented. Saved raw
+runs support provenance and optional replay, but do not replace online reproduction.
+
+### 7.3 Refreshing from Online Sources
+
+Document collector commands, then run from the repository root:
+
+```bash
+python -m database.setup_database
+```
+
+Setup processes saved price snapshots; it does not run the price collectors.
+Document FX snapshot reuse with `--fx-run-id` and source-dependent update delays.
+
+### 7.4 Verification and Dashboard Launch
+
+To add: standalone verification instructions, expected outputs, and the Streamlit
+launch command. Verify reproduction on a fresh PostgreSQL database before submission.
 
 
-#### 2.1.3. Configure the Database Connection
+### Japan crude oil and natural gas: source fallback
 
-Copy the configuration template:
+Japan crude oil uses [Japan Customs monthly imports](https://www.customs.go.jp/toukei/suii/html/data/d61ma.csv)
+(quantity in kL, value in thousand JPY, processed to JPY/kL). Japan LNG uses the
+[World Bank Pink Sheet](https://www.worldbank.org/en/research/commodity-markets)
+in USD/MMBtu; the collector discovers the current monthly workbook link.
+These are automatic HTTP file downloads, rather than JSON APIs.
 
-    cp .env.example .env
+If an official download fails, the collector waits 10 seconds and tries one
+verified third-party source: [Sankyo Chemical](https://www.sankyo-chem.com/news/post-9275/)
+for crude oil, or [Eco3min CSV](https://eco3min.fr/dataset/lng-japan-price.csv) for LNG.
+On December 3, 2026, all 71 overlapping LNG months matched exactly; the maximum
+relative crude-oil difference across 70 months was 0.1105%. The crude backup
+uses a more detailed commodity code and is an approximation, not the identical
+Customs series. Historical comparison limits are 0.2% for crude and 0.01% for LNG.
+A backup must also overlap at least 12 reference months, reach the latest
+verified official month, and lag the requested ending month by no more than
+one month. These checks do not independently verify future observations.
 
-Edit `.env` with your own database connection details:
+Source switches issue a warning and are recorded in raw-run manifests and
+returned source metadata. Failed runs do not replace the last successful
+pointer, and no old snapshot is silently presented as a successful new download.
+If both sources fail or the backup fails validation, collection raises an error.
+Reproduction therefore still depends on source availability. The latest two
+LNG months may be World Bank estimates and can subsequently be revised.
+`collect/JP/fallback_reference.json` contains official values for comparison only;
+it is never used to produce price observations. CSV export remains optional.
 
-    DB_HOST=your_database_host
-    DB_PORT=5432
-    DB_NAME=your_database_name
-    DB_USER=your_database_user
-    DB_PASSWORD=your_database_password
+The shared setup discovers `collect/XX/process_XX_product.py` modules automatically;
+each must expose `process_xx_product(export_csv=False)` returning the three record
+lists. All five country codes now have processed observations. Run
+`python -m database.setup_database` to process saved raw data, obtain the required
+monthly FX means, and load it. To select a subset explicitly, use
+`python -m database.setup_database --countries US FR JP NZ`.
 
-#### 2.1.4. Create Tables and Load Data
+Setup obtains monthly USD exchange-rate means for NZD, EUR and JPY from ECB rates
+and CLP from Banco Central de Chile rates, through Frankfurter. Currency caches
+are isolated; daily/current-month refresh behavior is retained. USD needs no FX
+request. The view supports crude kL to barrel and natural-gas MMBtu, GJ and MWh
+energy-unit conversion; volume-to-energy conversion is not inferred. Current
+code and available sources have been tested. Five-country processing has passed;
+this does not mean every planned product module is present or that a fresh
+PostgreSQL database has been rebuilt and verified.
 
-From the project root, run:
 
-    python database/setup_database.py
+### France crude oil and natural gas
 
-The program connects to the existing database, creates the tables, and loads the
-series information and monthly prices. A successful import into an empty database
-should contain seven series and 336 monthly price observations.
+The [SDES DiDo API](https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8d77c639-f1a7-4a72-b8fc-49d0a834c77e)
+provides both monthly series. `collect_FR_crude_oil_and_gas.py` discovers the latest
+release metadata, waits 10 seconds, and downloads a JSON export pinned to that
+release. No API key is required. Processing returns the agreed three lists;
+CSV export is optional, and source timestamps refer to datafile updates.
 
-## 3. Fixed-Base Index and Window Changes
+As checked on December 3, 2026, `PMI_BRUT_DB` covers January 2021–August 2026
+(68 observations, USD/barrel); `PRIXG_GAZ_PEG` covers January 2021–September 2026
+(69 observations, EUR/MWh). These are French crude import averages and a French
+wholesale gas hub benchmark, respectively. They are not Brent or UK NBP, and
+are not the same market basis as Japan's LNG import price. Different publication
+lags and missing months remain visible; no values are filled or extrapolated.
+The API's latest release is discovered on each collection, with no hardcoded
+release month. Download failures raise an error and preserve the successful
+run pointer; no unverified third-party replacement is configured for France.
 
-This analysis asks how Brent crude oil and the selected U.S. producer price
-series moved during the 2022 rise and reversal in crude oil prices, and where
-they stood by the end of 2023.
 
-### 3.1 Method
+### Chile crude oil and LNG imports
 
-The analysis uses the seven monthly series in the repository's
-`data/processed/monthly_prices.csv` snapshot. The default display covers January
-2021 through December 2023. Basic organic chemicals are a supplementary series
-and are labeled separately in the output.
+The [CNE hydrocarbons statistics page](https://www.cne.cl/estadisticas/hidrocarburo/)
+links to the current national import workbook. The collector discovers this link
+on every online run instead of fixing the upload year/month. It saves the page,
+original XLSX and a manifest, with a 10-second interval between requests. This is
+an automatic official file download, not a JSON API. A failed download raises
+an error and leaves the last successful raw-run pointer unchanged.
 
-- **Fixed-base index.** Divide each monthly value by the January 2022 value of
-  the same series and multiply by 100. January 2022 remains the base when the
-  display range changes. Its value is required for every selected series.
-  A missing or zero base produces an error that names the affected series.
-- **Window change.** Divide the ending month's value by the starting month's
-  value, subtract 1, and multiply by 100. Compare January to June 2022 and June
-  to December 2022 using common endpoints for all series. A missing endpoint
-  or zero starting value leaves the change blank and records the reason. The
-  display range and comparison window can be set independently.
+As checked on December 3, 2026, both the `CRUDO` and `GAS NATURAL LICUADO` sheets
+provide 68 valid monthly prices from January 2021 through August 2026. Crude oil
+is USD/barrel; LNG is USD/tonne. National totals are used, not a simple average
+of regional prices. Annual totals and zero-volume placeholder months are
+excluded. LNG refers to liquefied imports and excludes pipeline gas. File-level
+HTTP update timestamps, when available, do not identify each price's revision date.
 
-Both calculations take records with `series_id`, `month`, and `value`. For
-database-backed use, the shared query can supply display observations, January
-2022 base values, and both window endpoints for the selected series. Pass each
-series-month once, including required observations outside the display range.
+Processing returns the three agreed record lists, with no CSV export by default.
+Original mass-based LNG prices are retained. The project adopts a fixed heating
+value of **52.54 MMBtu/tonne** for `CL_natural_gas_LNG_import_CIF` only. The database
+view calculates the estimated energy-based price as:
 
-### 3.2 Findings
+```text
+USD/MMBtu = USD/tonne / 52.54
+```
 
-| Series | Jan–Jun 2022 change | Jun–Dec 2022 change | Dec 2023 index |
-| --- | ---: | ---: | ---: |
-| Brent crude oil | +41.84% | −34.06% | 89.74 |
-| Gasoline PPI | +68.77% | −47.14% | 84.75 |
-| Processed foods and feeds PPI | +8.19% | −0.59% | 107.48 |
-| Tires PPI | +5.73% | +5.22% | 113.52 |
-| Household detergents PPI | +2.50% | +13.29% | 117.34 |
-| Other cosmetics and toiletries PPI | +4.14% | +0.35% | 109.50 |
-| Basic organic chemicals PPI (supplementary) | +12.72% | −15.24% | 86.48 |
+`value` and `value_usd` retain USD/tonne; `unit` remains `tonne`.
+`standard_unit` is `MMBtu`, `unit_conversion_factor` is `52.54`, and
+`value_usd_standard_unit` contains the estimated USD/MMBtu price. For example,
+525.40 USD/tonne corresponds to 10.00 USD/MMBtu under this assumption.
 
-1. **Gasoline recorded the largest rise in the first window.** Gasoline PPI rose
-   68.77% from January to June 2022 and Brent rose 41.84%. All six PPI series
-   increased, with the other five gaining between 2.50% and 12.72%.
-2. **The second window showed divergent moves.** From June to December 2022,
-   Brent fell 34.06% and gasoline PPI fell 47.14%. Household detergents and tires
-   rose 13.29% and 5.22%, respectively.
-3. **Several differences were still visible at the end of 2023.** Brent and
-   gasoline stood below their January 2022 levels at 89.74 and 84.75. All four
-   core nonfuel PPI series stood above their own January 2022 levels, ranging
-   from 107.48 for processed foods and feeds to 117.34 for household detergents.
+This is a documented project assumption, not a measured monthly heating value
+provided by CNE. Actual LNG composition can differ, so these converted prices
+must be identified as estimates in the dashboard and cross-country comparisons.
+The factor is not applied to pipeline gas, other countries' LNG, propane or
+butanes. No price observations are overwritten or added by this view conversion.
+Data collection does not guarantee the latest calendar month's price is published.
 
-### 3.3 Limitations and extensions
 
-Brent is a crude oil spot price. The U.S. PPIs measure domestic producer
-prices for selected categories. The fixed-base index aligns their starting
-levels for comparison. The PPI series are not seasonally adjusted, so seasonal
-patterns can affect both windows. Endpoint changes depend on the chosen months
-and can obscure moves within each window. These descriptive comparisons cannot
-establish how much of any change was caused by the war, oil prices, or other
-factors. A follow-up could test alternative windows, add a longer pre-2022
-period, and use sector-specific input-cost and demand measures to study
-possible price transmission.
+### Dubai crude benchmark in the NZ workflow
 
-### 3.4 Reproduce the tables
+Per the project decision, the NZ workflow collects the World Bank Pink Sheet's
+`Crude oil, Dubai` monthly series in USD/barrel. It does not collect the proposed
+US/Europe/Japan natural-gas average. Existing NZ propane/butanes data are unchanged.
 
-From the repository root, use the following commands after installing the
-dependencies described above. This demonstration reads the CSV snapshot
-directly and requires no running database.
+Dubai is an international crude benchmark, not a New Zealand import or production
+price. Its series ID is `BENCHMARK_crude_oil_Dubai_spot`; `market_scope` is
+`benchmark` and `country_code` is NULL. The `collect/NZ/` directory denotes the
+workflow assignment, not source geography. Dashboards must identify this as a
+reference series rather than label it a New Zealand national price.
+The collector discovers the current official workbook link, waits 10 seconds
+between requests, and raises an error if a download fails. No unverified backup
+is substituted. CSV export is optional, and processing does not call a check file.
 
-    python -m analysis.price_comparison.run --output ../price-comparison-rise
-    python -m analysis.price_comparison.run \
-      --window-start 2022-06 --window-end 2022-12 \
-      --output ../price-comparison-reversal
 
-Each run writes `fixed_base_index.csv` and `window_change.csv`. Use
-`--start`, `--end`, and `--series` to change the display and selected
-series, for example to show only 2023 for Brent and gasoline.
+### US EIA API key
 
-    python -m analysis.price_comparison.run \
-      --start 2023-01 --end 2023-12 \
-      --series MCOILBRENTEU PCU3241103241101
-
-Run the tests with `python -m unittest discover -s tests`.
+The US collector uses `EIA_API_KEY` from the local `.env` when configured;
+otherwise it uses EIA's public `DEMO_KEY`. A personal key is optional, and there
+is no separate `--demo` option. The shared public key can be rate-limited;
+a reviewer may supply a personal key when needed. Never commit `.env` or a real key.
