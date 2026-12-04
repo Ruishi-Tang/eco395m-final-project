@@ -4,7 +4,6 @@ from sqlalchemy import bindparam, text
 
 from database.initialize_database import create_database_engine
 
-
 PRICE_QUERY = text("""
     SELECT *
     FROM energy.v_monthly_prices
@@ -13,9 +12,7 @@ PRICE_QUERY = text("""
       AND month BETWEEN :start_month AND :end_month
 
     ORDER BY series_id, month
-""").bindparams(
-    bindparam("series_ids", expanding=True)
-)
+""").bindparams(bindparam("series_ids", expanding=True))
 
 
 def parse_month(month_text):
@@ -32,7 +29,7 @@ def query_prices(
     end_month,
     engine=None,
 ):
-    """Return integrated monthly prices for selected series."""
+    """Return price dictionaries for series_ids between YYYY-MM bounds."""
     if isinstance(series_ids, str):
         series_ids = [series_ids]
 
@@ -45,9 +42,7 @@ def query_prices(
 
     # Check that the requested time range is not reversed.
     if start_date > end_date:
-        raise ValueError(
-            "Starting month must not be later than ending month."
-        )
+        raise ValueError("Starting month must not be later than ending month.")
 
     owns_engine = engine is None
 
@@ -65,10 +60,7 @@ def query_prices(
                 },
             )
 
-            return [
-                dict(row)
-                for row in result.mappings()
-            ]
+            return [dict(row) for row in result.mappings()]
 
     finally:
         if owns_engine:
@@ -76,7 +68,7 @@ def query_prices(
 
 
 def list_series(engine=None):
-    """Return series metadata for analysis or dashboard selectors."""
+    """Return original series metadata using engine or the configured database."""
     owns_engine = engine is None
 
     if owns_engine:
@@ -84,13 +76,9 @@ def list_series(engine=None):
 
     query = text("""
         SELECT
-            s.*,
-            g.normalized_grade
+            s.*
 
         FROM energy.price_series AS s
-
-        LEFT JOIN energy.gasoline_grade_mapping AS g
-            ON g.series_id = s.series_id
 
         ORDER BY
             s.country_code,
@@ -102,10 +90,7 @@ def list_series(engine=None):
         with engine.connect() as connection:
             result = connection.execute(query)
 
-            return [
-                dict(row)
-                for row in result.mappings()
-            ]
+            return [dict(row) for row in result.mappings()]
 
     finally:
         if owns_engine:

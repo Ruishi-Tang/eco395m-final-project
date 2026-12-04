@@ -13,26 +13,26 @@ def setup_database(fx_run_id=None):
     result = process_all()
     sources = result["data_sources"]
     series = result["price_series"]
-    mapping = result["gasoline_grade_mapping"]
     observations = result["price_observations"]
 
-    currency_by_series = {
-        row["series_id"]: row["currency"] for row in series
-    }
+    currency_by_series = {row["series_id"]: row["currency"] for row in series}
     # Report currencies whose FX collector is not configured yet.
     unsupported = set(currency_by_series.values()) - {"NZD", "USD"}
     if unsupported:
         raise ValueError(
-            "FX collection is not yet configured for: "
-            + ", ".join(sorted(unsupported))
+            "FX collection is not yet configured for: " + ", ".join(sorted(unsupported))
         )
 
-    nzd_months = sorted({
-        row["month"] for row in observations
-        if currency_by_series[row["series_id"]] == "NZD"
-    })
+    nzd_months = sorted(
+        {
+            row["month"]
+            for row in observations
+            if currency_by_series[row["series_id"]] == "NZD"
+        }
+    )
     fx_sources, exchange_rates = get_nzd_monthly_rates(
-        months=nzd_months, run_id=fx_run_id,
+        months=nzd_months,
+        run_id=fx_run_id,
     )
 
     sources_by_id = {row["source_id"]: row for row in sources}
@@ -52,14 +52,12 @@ def setup_database(fx_run_id=None):
             data_sources=list(sources_by_id.values()),
             price_series=series,
             price_observations=observations,
-            gasoline_grade_mapping=mapping,
             exchange_rates=exchange_rates,
         )
         create_views(engine)
         print("Database setup completed.")
         print(f"Data sources: {len(sources_by_id)}")
         print(f"Price series: {len(series)}")
-        print(f"Gasoline grade mappings: {len(mapping)}")
         print(f"Monthly prices: {len(observations)}")
         print(f"Monthly NZD/USD rates: {len(exchange_rates)}")
         print("View: energy.v_monthly_prices")
@@ -70,7 +68,8 @@ def setup_database(fx_run_id=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--fx-run-id", default=None,
+        "--fx-run-id",
+        default=None,
         help="Reuse a saved FX snapshot instead of calling the API.",
     )
     args = parser.parse_args()

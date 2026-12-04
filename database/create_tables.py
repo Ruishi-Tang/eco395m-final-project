@@ -1,6 +1,5 @@
 from sqlalchemy import text
 
-
 CREATE_TABLES_SQL = """
 CREATE SCHEMA IF NOT EXISTS energy;
 
@@ -34,14 +33,6 @@ CREATE TABLE IF NOT EXISTS energy.price_series (
     price_type TEXT
 );
 
-CREATE TABLE IF NOT EXISTS energy.gasoline_grade_mapping (
-    series_id TEXT PRIMARY KEY
-        REFERENCES energy.price_series(series_id),
-    normalized_grade TEXT NOT NULL,
-    classification_basis TEXT NOT NULL,
-    reference_url TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS energy.price_observations (
     series_id TEXT NOT NULL
         REFERENCES energy.price_series(series_id),
@@ -70,6 +61,6 @@ CREATE TABLE IF NOT EXISTS energy.exchange_rates (
 
 
 def create_tables(engine):
-    """Create the five energy tables."""
+    """Create the four energy tables using the supplied engine."""
     with engine.begin() as connection:
         connection.execute(text(CREATE_TABLES_SQL))
