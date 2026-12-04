@@ -146,7 +146,10 @@ class OriginalGradeTests(unittest.TestCase):
     def test_processor_merge_accepts_three_tables(self):
         """Minimal processors can merge without a mapping key."""
         result = {"data_sources": [], "price_series": [], "price_observations": []}
-        with patch("collect.process_all.PROCESSORS", [lambda **kwargs: result]):
+        with patch(
+            "collect.process_all.discover_processors",
+            return_value=[lambda **kwargs: result],
+        ):
             self.assertEqual(process_all(), result)
 
     def test_schema_and_view_preserve_original_grade(self):

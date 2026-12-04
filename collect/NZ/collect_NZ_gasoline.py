@@ -4,7 +4,6 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import urlopen
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "NZ" / "oil"
 
@@ -18,10 +17,7 @@ SOURCE_URL = (
 )
 
 # Figure.NZ hosts a copy of the original MBIE CSV.
-DOWNLOAD_URL = (
-    "https://figure.nz/table/iojOhrNyYOwt9Syp/"
-    "download-source-dataset"
-)
+DOWNLOAD_URL = "https://figure.nz/table/iojOhrNyYOwt9Syp/" "download-source-dataset"
 
 
 def save_json(path, content):
@@ -32,17 +28,13 @@ def save_json(path, content):
     )
 
 
-def collect_nz_oil(start_month="2021-01", end_month=None):
+def collect_nz_gasoline(start_month="2021-01", end_month=None):
     """Download an MBIE CSV snapshot via Figure.NZ."""
     if end_month is None:
-        last_complete_month = (
-            date.today().replace(day=1) - timedelta(days=1)
-        )
+        last_complete_month = date.today().replace(day=1) - timedelta(days=1)
         end_month = last_complete_month.strftime("%Y-%m")
 
-    run_id = datetime.now(timezone.utc).strftime(
-        "%Y%m%dT%H%M%S%fZ"
-    )
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
     run_dir = RAW_DIR / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -73,9 +65,7 @@ def collect_nz_oil(start_month="2021-01", end_month=None):
     raw_path = run_dir / manifest["raw_file"]
     raw_path.write_bytes(csv_content)
 
-    manifest["fetched_at"] = datetime.now(
-        timezone.utc
-    ).isoformat()
+    manifest["fetched_at"] = datetime.now(timezone.utc).isoformat()
     manifest["status"] = "complete"
 
     save_json(run_dir / "manifest.json", manifest)
@@ -107,7 +97,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    collect_nz_oil(
+    collect_nz_gasoline(
         start_month=args.start,
         end_month=args.end,
     )

@@ -12,6 +12,7 @@ WITH joined AS (
            CASE
                WHEN s.product = 'gasoline' THEN 'litre'
                WHEN s.product = 'crude_oil' THEN 'barrel'
+               WHEN s.product = 'natural_gas' THEN 'MMBtu'
                WHEN s.product IN ('propane', 'butanes', 'n_butane',
                                   'isobutane', 'ethane') THEN 'kg'
                ELSE NULL
@@ -27,6 +28,17 @@ WITH joined AS (
                WHEN unit = standard_unit THEN 1::NUMERIC
                WHEN standard_unit = 'litre' AND unit = 'US_gallon'
                    THEN 3.785411784::NUMERIC
+               WHEN standard_unit = 'barrel' AND unit = 'kL'
+                   THEN 1000::NUMERIC / 158.987294928::NUMERIC
+               WHEN standard_unit = 'MMBtu' AND unit = 'GJ'
+                   THEN 1::NUMERIC / 1.05505585262::NUMERIC
+               WHEN standard_unit = 'MMBtu' AND unit = 'MWh'
+                   THEN 3.6::NUMERIC / 1.05505585262::NUMERIC
+               -- Project assumption for Chile LNG, not measured monthly heat content.
+               WHEN series_id = 'CL_natural_gas_LNG_import_CIF'
+                    AND country_code = 'CL'
+                    AND standard_unit = 'MMBtu' AND unit = 'tonne'
+                   THEN 52.54::NUMERIC
                WHEN standard_unit = 'kg' AND unit = 'tonne'
                    THEN 1000::NUMERIC
                ELSE NULL

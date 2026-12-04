@@ -1,5 +1,6 @@
 import calendar
 import json
+import time
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -9,9 +10,14 @@ from urllib.request import urlopen
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "exchange_rates"
-SOURCE_ID = "frankfurter_ecb"
 SOURCE_URL = "https://frankfurter.dev/"
 API_URL = "https://api.frankfurter.dev/v2/providers/ecb/rates"
+FX_PROVIDERS = {
+    "NZD": "ecb",
+    "EUR": "ecb",
+    "JPY": "ecb",
+    "CLP": "bcch",
+}
 
 
 def save_json(path, content):
@@ -22,14 +28,20 @@ def save_json(path, content):
     )
 
 
-def read_fx_snapshot(run_id=None):
+def currency_raw_dir(currency):
+    """Return the isolated currency cache, preserving the existing NZD directory."""
+    return RAW_DIR if currency == "NZD" else RAW_DIR / currency
+
+
+def read_fx_snapshot(run_id=None, currency="NZD"):
     """Return the saved run_id snapshot, or the latest, without API access."""
+    folder = currency_raw_dir(currency)
     if run_id is None:
-        run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))[
+        run_id = json.loads((folder / "latest_run.json").read_text(encoding="utf-8"))[
             "run_id"
         ]
     return json.loads(
-        (RAW_DIR / "runs" / run_id / "response.json").read_text(encoding="utf-8")
+        (folder / "runs" / run_id / "response.json").read_text(encoding="utf-8")
     )
 
 
@@ -53,8 +65,8 @@ def daily_cache(snapshot):
     return cached, fetched
 
 
-def calculate_monthly_rates(snapshot, months):
-    """Return one USD-per-NZD mean per requested month, counting each day once."""
+def calculate_monthly_rates(snapshot, months, currency="NZD"):
+    """Return USD per currency unit, averaged over unique published dates."""
     cached, fetched = daily_cache(snapshot)
     records = []
     for month in sorted(set(months)):
@@ -62,10 +74,10 @@ def calculate_monthly_rates(snapshot, months):
         if rates:
             records.append(
                 {
-                    "currency": "NZD",
+                    "currency": currency,
                     "rate_date": month,
                     "exchange_rate_to_usd": sum(rates, Decimal("0")) / len(rates),
-                    "source_id": SOURCE_ID,
+                    "source_id": "frankfurter_" + FX_PROVIDERS[currency],
                     "fetched_at": datetime.fromisoformat(fetched[month]),
                 }
             )
@@ -110,21 +122,29 @@ def months_to_refresh(months, cached, fetched, today):
     return pending
 
 
-def refresh_months(cached, fetched, months, today):
+def refresh_months(cached, fetched, months, today, currency="NZD"):
     """Replace selected months with API observations through today; return requests."""
     requests = []
     current_month = today.replace(day=1)
+    provider = FX_PROVIDERS[currency]
+    endpoint = (
+        API_URL
+        if provider == "ecb"
+        else (f"https://api.frankfurter.dev/v2/providers/{provider}/rates")
+    )
     for group in month_ranges(months):
+        if requests:
+            time.sleep(10)
         last = group[-1]
         end = min(
             last.replace(day=calendar.monthrange(last.year, last.month)[1]), today
         )
         url = (
-            API_URL
+            endpoint
             + "?"
             + urlencode(
                 {
-                    "base": "NZD",
+                    "base": currency,
                     "quotes": "USD",
                     "from": group[0].isoformat(),
                     "to": end.isoformat(),
@@ -136,6 +156,11 @@ def refresh_months(cached, fetched, months, today):
         collected_at = datetime.now(timezone.utc).isoformat()
         received = defaultdict(dict)
         for row in json.loads(response_text, parse_float=Decimal):
+            if row["base"] != currency or row["quote"] != "USD":
+                raise ValueError(f"Unexpected FX currency pair for {currency}.")
+            rate = Decimal(str(row["rate"]))
+            if not rate.is_finite() or rate <= 0:
+                raise ValueError(f"Invalid daily exchange rate for {currency}.")
             day = date.fromisoformat(row["date"])
             month = day.replace(day=1)
             if month in group and day <= today:
@@ -158,7 +183,7 @@ def refresh_months(cached, fetched, months, today):
     return requests
 
 
-def save_cache(previous, cached, fetched, months, requests):
+def save_cache(previous, cached, fetched, months, requests, currency="NZD"):
     """Save a replayable daily cache and return its snapshot dictionary."""
     now = datetime.now(timezone.utc)
     run_id = now.strftime("%Y%m%dT%H%M%S%fZ")
@@ -168,6 +193,8 @@ def save_cache(previous, cached, fetched, months, requests):
     snapshot = {
         "run_id": run_id,
         "snapshot_kind": "assembled_daily_cache",
+        "currency": currency,
+        "provider": FX_PROVIDERS[currency],
         "parent_run_id": previous["run_id"] if previous else None,
         "saved_at": now.isoformat(),
         "fetched_at": max(fetched.values()),
@@ -179,14 +206,52 @@ def save_cache(previous, cached, fetched, months, requests):
         "response_text": json.dumps(daily_rows, default=str),
         "requests": requests,
     }
-    folder = RAW_DIR / "runs" / run_id
+    base = currency_raw_dir(currency)
+    folder = base / "runs" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     save_json(folder / "response.json", snapshot)
-    save_json(RAW_DIR / "latest_run.json", {"run_id": run_id})
+    save_json(base / "latest_run.json", {"run_id": run_id})
     return snapshot
 
 
-def get_nzd_monthly_rates(months, run_id=None):
+def refresh_currency_cache(currency, requested, today):
+    """Refresh missing/current months and return the snapshot plus selected months."""
+    required = set(requested)
+    current_month = today.replace(day=1)
+    months = sorted(required | {current_month})
+    previous = (
+        read_fx_snapshot(currency=currency)
+        if (currency_raw_dir(currency) / "latest_run.json").exists()
+        else None
+    )
+    cached, fetched = daily_cache(previous)
+    # Finalize even a cached partial month no longer used by a price series.
+    partial = {
+        month
+        for month, timestamp in fetched.items()
+        if month < current_month
+        and datetime.fromisoformat(timestamp).date().replace(day=1) <= month
+    }
+    pending = months_to_refresh(sorted(set(months) | partial), cached, fetched, today)
+    requests = refresh_months(cached, fetched, pending, today, currency)
+    if (
+        previous is not None
+        and not pending
+        and (
+            set(previous["requested_months"]) == {month.isoformat() for month in months}
+        )
+    ):
+        snapshot = previous
+    else:
+        snapshot = save_cache(previous, cached, fetched, months, requests, currency)
+    print(
+        f"FX {currency}: {len(pending)} refreshed months; "
+        f"{len(requests)} API requests."
+    )
+    return snapshot, months
+
+
+def get_currency_monthly_rates(currency, months, run_id=None):
     """Return FX sources and monthly means; run_id replays offline.
 
     Online runs refresh the current month at most once per UTC day, backfill
@@ -194,6 +259,8 @@ def get_nzd_monthly_rates(months, run_id=None):
     use published observations only; running this function requires a caller
     or an external scheduler.
     """
+    if currency not in FX_PROVIDERS:
+        raise ValueError(f"No configured FX provider for {currency}.")
     months = sorted(set(months))
     if not months:
         return [], []
@@ -203,46 +270,55 @@ def get_nzd_monthly_rates(months, run_id=None):
         raise ValueError("FX months must be first-of-month dates, not future months.")
     required = set(months)
     if run_id is not None:
-        snapshot = read_fx_snapshot(run_id)
-        print(f"FX: using saved snapshot {run_id}; no API request.")
+        snapshot = read_fx_snapshot(run_id, currency)
+        print(f"FX {currency}: using saved snapshot {run_id}; no API request.")
     else:
-        months = sorted(required | {current_month})
-        previous = (
-            read_fx_snapshot() if (RAW_DIR / "latest_run.json").exists() else None
-        )
-        cached, fetched = daily_cache(previous)
-        # Finalize even a cached partial month no longer used by a price series.
-        partial = {
-            month
-            for month, timestamp in fetched.items()
-            if month < current_month
-            and datetime.fromisoformat(timestamp).date().replace(day=1) <= month
-        }
-        pending = months_to_refresh(
-            sorted(set(months) | partial), cached, fetched, today
-        )
-        requests = refresh_months(cached, fetched, pending, today)
-        if (
-            previous is not None
-            and not pending
-            and (
-                set(previous["requested_months"])
-                == {month.isoformat() for month in months}
-            )
-        ):
-            snapshot = previous
-        else:
-            snapshot = save_cache(previous, cached, fetched, months, requests)
-        print(f"FX: {len(pending)} refreshed months; {len(requests)} API requests.")
-    records = calculate_monthly_rates(snapshot, months)
+        snapshot, months = refresh_currency_cache(currency, months, today)
+    records = calculate_monthly_rates(snapshot, months, currency)
     if not required.issubset({record["rate_date"] for record in records}):
         raise ValueError("The FX snapshot does not cover every requested price month.")
     sources = [
         {
-            "source_id": SOURCE_ID,
-            "source_name": "Frankfurter API - ECB reference rates",
+            "source_id": "frankfurter_" + FX_PROVIDERS[currency],
+            "source_name": (
+                "Frankfurter API - ECB reference rates"
+                if FX_PROVIDERS[currency] == "ecb"
+                else "Frankfurter API - Banco Central de Chile reference rates"
+            ),
             "source_url": SOURCE_URL,
             "access_method": "api",
         }
     ]
     return sources, records
+
+
+def get_nzd_monthly_rates(months, run_id=None):
+    """Return NZD/USD monthly means using the existing cache and calling interface."""
+    return get_currency_monthly_rates("NZD", months, run_id)
+
+
+def get_monthly_rates(months_by_currency, run_ids=None):
+    """Return merged source/FX lists for non-USD currencies and requested months."""
+    run_ids = run_ids or {}
+    currencies = sorted(
+        currency
+        for currency, months in months_by_currency.items()
+        if currency != "USD" and months
+    )
+    unsupported = set(currencies) - FX_PROVIDERS.keys()
+    if unsupported:
+        raise ValueError(
+            "No configured FX provider for: " + ", ".join(sorted(unsupported))
+        )
+    sources = {}
+    rates = []
+    for index, currency in enumerate(currencies):
+        if index:
+            time.sleep(10)
+        currency_sources, currency_rates = get_currency_monthly_rates(
+            currency, months_by_currency[currency], run_ids.get(currency)
+        )
+        for source in currency_sources:
+            sources[source["source_id"]] = source
+        rates.extend(currency_rates)
+    return list(sources.values()), rates

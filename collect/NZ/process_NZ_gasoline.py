@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
-from .collect_NZ_oil import (
+from .collect_NZ_gasoline import (
     PROJECT_ROOT,
     RAW_DIR,
     SOURCE_ID,
@@ -200,7 +200,7 @@ def write_csv(name, records):
         writer.writerows(records)
 
 
-def process_nz_oil(export_csv=False, run_id=None):
+def process_nz_gasoline(export_csv=False, run_id=None):
     """Read run_id and return three record lists; export CSVs if requested."""
     manifest, rows = read_raw_data(run_id=run_id)
 
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
 
-    result = process_nz_oil(
+    result = process_nz_gasoline(
         export_csv=args.export_csv,
         run_id=args.run_id,
     )
