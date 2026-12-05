@@ -1,3 +1,5 @@
+"""Transform local Japan gas snapshots into database records."""
+
 import argparse
 import csv
 import json
@@ -12,39 +14,62 @@ from .collect_JP_gas import (
     SOURCE_URL,
 )
 
-
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "gas"
 
 
 CSV_FIELDS = {
     "data_sources": [
-        "source_id", "source_name", "source_url", "access_method",
+        "source_id",
+        "source_name",
+        "source_url",
+        "access_method",
     ],
     "price_series": [
-        "series_id", "series_name", "source_id", "source_series_id",
-        "country_code", "market_name", "market_scope",
-        "product_family", "product", "carbon_group",
-        "original_grade", "octane_value", "octane_system",
-        "ethanol_label", "currency", "unit", "frequency", "price_type",
+        "series_id",
+        "series_name",
+        "source_id",
+        "source_series_id",
+        "country_code",
+        "market_name",
+        "market_scope",
+        "product_family",
+        "product",
+        "carbon_group",
+        "original_grade",
+        "octane_value",
+        "octane_system",
+        "ethanol_label",
+        "currency",
+        "unit",
+        "frequency",
+        "price_type",
     ],
     "price_observations": [
-        "series_id", "month", "value", "source_updated_at", "fetched_at",
+        "series_id",
+        "month",
+        "value",
+        "source_updated_at",
+        "fetched_at",
     ],
 }
 
 
 def read_raw_snapshots(run_id=None):
-    """Read snapshots from a completed collection run."""
+    """Return parsed monthly snapshot dictionaries for a local run_id.
+
+    A missing run_id uses latest_run.json. Require a complete manifest,
+    then read its referenced snapshots and parse decimal JSON numbers as
+    Decimal. Each result contains period, fetched_at, and trade records;
+    no network requests are made.
+    """
 
     if run_id is None:
-        run_id = json.loads(
-            (RAW_DIR / "latest_run.json").read_text(encoding="utf-8")
-        )["run_id"]
+        run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))[
+            "run_id"
+        ]
 
     manifest = json.loads(
-        (RAW_DIR / "runs" / run_id / "manifest.json").read_text(
-            encoding="utf-8"
-        )
+        (RAW_DIR / "runs" / run_id / "manifest.json").read_text(encoding="utf-8")
     )
 
     if manifest["status"] != "complete":
@@ -53,12 +78,8 @@ def read_raw_snapshots(run_id=None):
     snapshots = []
 
     for item in manifest["snapshots"]:
-        snapshot = json.loads(
-            (RAW_DIR / item["path"]).read_text(encoding="utf-8")
-        )
-        payload = json.loads(
-            snapshot["response_text"], parse_float=Decimal
-        )
+        snapshot = json.loads((RAW_DIR / item["path"]).read_text(encoding="utf-8"))
+        payload = json.loads(snapshot["response_text"], parse_float=Decimal)
 
         snapshots.append(
             {
@@ -72,7 +93,11 @@ def read_raw_snapshots(run_id=None):
 
 
 def prepare_metadata():
-    """Prepare source and price-series records."""
+    """Return source and price-series record lists from the module constants.
+
+    No inputs are required. Records describe the source, products, units,
+    and price measures used by the shared database interface.
+    """
 
     sources = [
         {
@@ -113,7 +138,13 @@ def prepare_metadata():
 
 
 def prepare_observations(snapshots):
-    """Calculate monthly CIF import unit values in USD/kg."""
+    """Convert parsed monthly snapshot dictionaries to observation records.
+
+    Select the configured HS products and skip missing, non-finite, or
+    nonpositive CIF values and net weights. Divide CIF USD by net kg using
+    Decimal, assign the first day of the month, and retain fetched_at.
+    Return records sorted by series_id and month without filling gaps.
+    """
 
     observations = []
 
@@ -156,7 +187,11 @@ def prepare_observations(snapshots):
 
 
 def write_csv(output_dir, table, rows):
-    """Export records using the database column order."""
+    """Write a list of row dictionaries for table to output_dir; return None.
+
+    output_dir must be an existing Path. Use CSV_FIELDS[table] for column
+    order and UTF-8 with a byte-order mark for spreadsheet compatibility.
+    """
 
     with (output_dir / f"{table}.csv").open(
         "w", encoding="utf-8-sig", newline=""
@@ -167,12 +202,19 @@ def write_csv(output_dir, table, rows):
 
 
 def process_jp_gas(export_csv=False, run_id=None, export_json=False):
-    """Return database-ready records and optionally export files."""
+    """Return source, series, and monthly price records for a local run_id.
+
+    A missing run_id selects the latest completed run. Read raw snapshots,
+    prepare metadata, and calculate import unit values without network or
+    database access. Return a dictionary containing data_sources,
+    price_series, and price_observations. Write files under that run ID
+    only when export_csv or export_json is True.
+    """
 
     if run_id is None:
-        run_id = json.loads(
-            (RAW_DIR / "latest_run.json").read_text(encoding="utf-8")
-        )["run_id"]
+        run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))[
+            "run_id"
+        ]
 
     snapshots = read_raw_snapshots(run_id)
     sources, series = prepare_metadata()
@@ -180,7 +222,6 @@ def process_jp_gas(export_csv=False, run_id=None, export_json=False):
     result = {
         "data_sources": sources,
         "price_series": series,
-        "gasoline_grade_mapping": [],
         "price_observations": prepare_observations(snapshots),
     }
 
@@ -223,6 +264,3 @@ if __name__ == "__main__":
 
     for table, records in result.items():
         print(f"{table}: {len(records)} records")
-
-
-
