@@ -1,3 +1,5 @@
+"""Transform local Japan gasoline snapshots into monthly database records."""
+
 import argparse
 import csv
 import json
@@ -13,47 +15,68 @@ from .collect_JP_gasoline import (
     SOURCE_URL,
 )
 
-
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "gasoline"
 
 
 CSV_FIELDS = {
     "data_sources": [
-        "source_id", "source_name", "source_url", "access_method",
+        "source_id",
+        "source_name",
+        "source_url",
+        "access_method",
     ],
     "price_series": [
-        "series_id", "series_name", "source_id", "source_series_id",
-        "country_code", "market_name", "market_scope",
-        "product_family", "product", "carbon_group",
-        "original_grade", "octane_value", "octane_system",
-        "ethanol_label", "currency", "unit", "frequency", "price_type",
-    ],
-    "gasoline_grade_mapping": [
-        "series_id", "normalized_grade",
-        "classification_basis", "reference_url",
+        "series_id",
+        "series_name",
+        "source_id",
+        "source_series_id",
+        "country_code",
+        "market_name",
+        "market_scope",
+        "product_family",
+        "product",
+        "carbon_group",
+        "original_grade",
+        "octane_value",
+        "octane_system",
+        "ethanol_label",
+        "currency",
+        "unit",
+        "frequency",
+        "price_type",
     ],
     "price_observations": [
-        "series_id", "month", "value", "source_updated_at", "fetched_at",
+        "series_id",
+        "month",
+        "value",
+        "source_updated_at",
+        "fetched_at",
     ],
     "monthly_coverage": [
-        "series_id", "month", "weekly_observation_count",
-        "last_survey_date", "coverage_status",
+        "series_id",
+        "month",
+        "weekly_observation_count",
+        "last_survey_date",
+        "coverage_status",
     ],
 }
 
 
 def read_raw_snapshot(run_id=None):
-    """Return a completed run's manifest and weekly CSV records."""
+    """Return a local run's manifest dictionary and weekly CSV row list.
+
+    A missing run_id uses latest_run.json. Require a complete manifest
+    and read its referenced CSV using UTF-8 with optional byte-order mark
+    handling. No network requests are made.
+    """
 
     if run_id is None:
-        run_id = json.loads(
-            (RAW_DIR / "latest_run.json").read_text(encoding="utf-8")
-        )["run_id"]
+        run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))[
+            "run_id"
+        ]
 
     manifest = json.loads(
-        (RAW_DIR / "runs" / run_id / "manifest.json").read_text(
-            encoding="utf-8"
-        )
+        (RAW_DIR / "runs" / run_id / "manifest.json").read_text(encoding="utf-8")
     )
 
     if manifest["status"] != "complete":
@@ -68,7 +91,11 @@ def read_raw_snapshot(run_id=None):
 
 
 def prepare_metadata():
-    """Return source, series, and gasoline-grade mapping records."""
+    """Return source and price-series record lists from the module constants.
+
+    No inputs are required. Records describe the source, products, units,
+    and price measures used by the shared database interface.
+    """
 
     sources = [
         {
@@ -80,7 +107,6 @@ def prepare_metadata():
     ]
 
     series = []
-    grade_mapping = []
 
     for grade, settings in PRODUCTS.items():
         original_grade = settings["column_name"]
@@ -108,42 +134,40 @@ def prepare_metadata():
             }
         )
 
-        grade_mapping.append(
-            {
-                "series_id": settings["series_id"],
-                "normalized_grade": grade,
-                "classification_basis": (
-                    f"Mapped from the published category: {original_grade}. "
-                    "Grade labels do not establish identical fuel "
-                    "specifications across countries."
-                ),
-                "reference_url": SOURCE_URL,
-            }
-        )
-
-    return sources, series, grade_mapping
+    return sources, series
 
 
 def adjust_tax(price, survey_date):
-    """Approximate JPY/litre after removing consumption and gasoline taxes."""
+    """Return an approximate pretax Decimal price in JPY per litre.
+
+    price is a tax-inclusive Decimal; survey_date is a date. Divide price
+    by 1.10, then deduct 53.8 before 2025-12-31 or 28.7 from that date.
+    These configured tax parameters require official-source verification.
+    """
 
     gasoline_tax = (
-        Decimal("53.8")
-        if survey_date < date(2025, 12, 31)
-        else Decimal("28.7")
+        Decimal("53.8") if survey_date < date(2025, 12, 31) else Decimal("28.7")
     )
 
     return price / Decimal("1.10") - gasoline_tax
 
 
 def prepare_observations(manifest, rows):
-    """Return monthly prices and survey-coverage records."""
+    """Convert a raw manifest and weekly row list to prices and coverage.
+
+    Use survey months from January 2021 through the month before fetched_at.
+    Reject duplicate survey dates in that period. Skip missing, non-finite,
+    or nonpositive prices. Adjust each valid weekly price for tax, then
+    calculate an unweighted Decimal mean for each grade and month.
+    Return observation and coverage lists; flag the latest source month
+    as unverified and do not fill missing months.
+    """
 
     fetched_at = datetime.fromisoformat(manifest["fetched_at"])
     cutoff_month = fetched_at.date().replace(day=1)
-    latest_source_month = date.fromisoformat(
-        manifest["latest_survey_date"]
-    ).replace(day=1)
+    latest_source_month = date.fromisoformat(manifest["latest_survey_date"]).replace(
+        day=1
+    )
 
     monthly_values = defaultdict(list)
     seen_dates = set()
@@ -176,9 +200,8 @@ def prepare_observations(manifest, rows):
     coverage = []
 
     for (series_id, month), entries in sorted(monthly_values.items()):
-        mean_price = (
-            sum((value for _, value in entries), Decimal("0"))
-            / Decimal(len(entries))
+        mean_price = sum((value for _, value in entries), Decimal("0")) / Decimal(
+            len(entries)
         )
 
         observations.append(
@@ -209,7 +232,11 @@ def prepare_observations(manifest, rows):
 
 
 def write_csv(output_dir, table, rows):
-    """Export records using the specified column order."""
+    """Write a list of row dictionaries for table to output_dir; return None.
+
+    output_dir must be an existing Path. Use CSV_FIELDS[table] for column
+    order and UTF-8 with a byte-order mark for spreadsheet compatibility.
+    """
 
     with (output_dir / f"{table}.csv").open(
         "w", encoding="utf-8-sig", newline=""
@@ -220,24 +247,32 @@ def write_csv(output_dir, table, rows):
 
 
 def process_jp_gasoline(export_csv=False, run_id=None, export_json=False):
-    """Return database-ready records and optionally export results."""
+    """Return source, series, and monthly price records for a local run_id.
+
+    A missing run_id selects the latest completed run. Read the raw CSV,
+    prepare metadata, and aggregate adjusted weekly prices without network
+    or database access. Return a dictionary containing data_sources,
+    price_series, and price_observations. When export_csv or export_json
+    is True, also export monthly coverage under that run ID.
+    """
 
     manifest, rows = read_raw_snapshot(run_id)
-    sources, series, grade_mapping = prepare_metadata()
+    sources, series = prepare_metadata()
     observations, coverage = prepare_observations(manifest, rows)
 
     result = {
         "data_sources": sources,
         "price_series": series,
-        "gasoline_grade_mapping": grade_mapping,
         "price_observations": observations,
     }
 
-    uncertain_months = sorted({
-        str(row["month"])[:7]
-        for row in coverage
-        if row["coverage_status"] == "latest_source_month_unverified"
-    })
+    uncertain_months = sorted(
+        {
+            str(row["month"])[:7]
+            for row in coverage
+            if row["coverage_status"] == "latest_source_month_unverified"
+        }
+    )
     if uncertain_months:
         print(
             "Coverage note: latest source month may be incomplete: "
