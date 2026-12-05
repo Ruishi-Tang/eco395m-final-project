@@ -1,0 +1,2046 @@
+{
+  "run_id": "20261205T003613075466Z",
+  "latest_survey_date": "2026-11-30",
+  "data_sources": [
+    {
+      "source_id": "jp_gasoline_kakaku",
+      "source_name": "Gasoline-kakaku.com, based on ANRE survey",
+      "source_url": "https://gasoline-kakaku.com/data/",
+      "access_method": "csv_download"
+    }
+  ],
+  "price_series": [
+    {
+      "series_id": "JP_regular",
+      "series_name": "JP_gasoline_regular",
+      "source_id": "jp_gasoline_kakaku",
+      "source_series_id": null,
+      "country_code": "JP",
+      "market_name": "Japan",
+      "market_scope": "national",
+      "product_family": "OIL",
+      "product": "gasoline",
+      "carbon_group": null,
+      "original_grade": "レギュラー",
+      "octane_value": null,
+      "octane_system": null,
+      "ethanol_label": null,
+      "currency": "JPY",
+      "unit": "litre",
+      "frequency": "monthly",
+      "price_type": "retail"
+    },
+    {
+      "series_id": "JP_premium",
+      "series_name": "JP_gasoline_premium",
+      "source_id": "jp_gasoline_kakaku",
+      "source_series_id": null,
+      "country_code": "JP",
+      "market_name": "Japan",
+      "market_scope": "national",
+      "product_family": "OIL",
+      "product": "gasoline",
+      "carbon_group": null,
+      "original_grade": "ハイオク",
+      "octane_value": null,
+      "octane_system": null,
+      "ethanol_label": null,
+      "currency": "JPY",
+      "unit": "litre",
+      "frequency": "monthly",
+      "price_type": "retail"
+    }
+  ],
+  "price_observations": [
+    {
+      "series_id": "JP_premium",
+      "month": "2021-01-01",
+      "value": "80.88181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-02-01",
+      "value": "84.15454545454545454545454545",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-03-01",
+      "value": "90.25454545454545454545454544",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-04-01",
+      "value": "92.72272727272727272727272728",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-05-01",
+      "value": "94.08636363636363636363636362",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-06-01",
+      "value": "96.7909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-07-01",
+      "value": "99.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-08-01",
+      "value": "99.89090909090909090909090908",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-09-01",
+      "value": "100.0181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-10-01",
+      "value": "104.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-11-01",
+      "value": "109.4909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-12-01",
+      "value": "107.2303030303030303030303030",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-01-01",
+      "value": "108.8545454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-02-01",
+      "value": "112.2681818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-03-01",
+      "value": "114.7454545454545454545454545",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-04-01",
+      "value": "113.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-05-01",
+      "value": "110.2000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-06-01",
+      "value": "112.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-07-01",
+      "value": "112.3818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-08-01",
+      "value": "110.0363636363636363636363637",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-09-01",
+      "value": "110.3136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-10-01",
+      "value": "109.6909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-11-01",
+      "value": "108.5636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-12-01",
+      "value": "108.8136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-01-01",
+      "value": "108.8818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-02-01",
+      "value": "108.2227272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-03-01",
+      "value": "108.3363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-04-01",
+      "value": "108.9045454545454545454545454",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-05-01",
+      "value": "108.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-06-01",
+      "value": "110.3363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-07-01",
+      "value": "114.4363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-08-01",
+      "value": "122.3363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-09-01",
+      "value": "122.8136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-10-01",
+      "value": "115.6181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-11-01",
+      "value": "113.9272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-12-01",
+      "value": "115.1090909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-01-01",
+      "value": "115.3136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-02-01",
+      "value": "114.6545454545454545454545454",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-03-01",
+      "value": "114.5409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-04-01",
+      "value": "114.9636363636363636363636363",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-05-01",
+      "value": "114.8590909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-06-01",
+      "value": "114.8590909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-07-01",
+      "value": "115.6181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-08-01",
+      "value": "114.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-09-01",
+      "value": "114.6909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-10-01",
+      "value": "114.9500000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-11-01",
+      "value": "114.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-12-01",
+      "value": "116.7909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-01-01",
+      "value": "122.2227272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-02-01",
+      "value": "123.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-03-01",
+      "value": "123.6545454545454545454545454",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-04-01",
+      "value": "124.7454545454545454545454546",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-05-01",
+      "value": "120.3515151515151515151515152",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-06-01",
+      "value": "113.1818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-07-01",
+      "value": "113.7909090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-08-01",
+      "value": "114.5863636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-09-01",
+      "value": "114.9818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-10-01",
+      "value": "114.6318181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-11-01",
+      "value": "111.8136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-12-01",
+      "value": "102.8590909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-01-01",
+      "value": "122.2772727272727272727272728",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-02-01",
+      "value": "123.1409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-03-01",
+      "value": "137.3000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-04-01",
+      "value": "134.3454545454545454545454546",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-05-01",
+      "value": "135.0272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-06-01",
+      "value": "135.3363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-07-01",
+      "value": "135.6636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-08-01",
+      "value": "135.6636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-09-01",
+      "value": "135.7545454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-10-01",
+      "value": "135.8454545454545454545454545",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-11-01",
+      "value": "135.7000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-01-01",
+      "value": "70.99545454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-02-01",
+      "value": "74.24545454545454545454545452",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-03-01",
+      "value": "80.38181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-04-01",
+      "value": "82.9272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-05-01",
+      "value": "84.2681818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-06-01",
+      "value": "86.95000000000000000000000002",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-07-01",
+      "value": "89.88181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-08-01",
+      "value": "90.07272727272727272727272728",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-09-01",
+      "value": "90.17727272727272727272727272",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-10-01",
+      "value": "94.83636363636363636363636365",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-11-01",
+      "value": "99.63636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-12-01",
+      "value": "97.4121212121212121212121212",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-01-01",
+      "value": "99.05454545454545454545454546",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-02-01",
+      "value": "102.4272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-03-01",
+      "value": "104.9272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-04-01",
+      "value": "104.0181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-05-01",
+      "value": "100.4045454545454545454545454",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-06-01",
+      "value": "102.9727272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-07-01",
+      "value": "102.5863636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-08-01",
+      "value": "100.2545454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-09-01",
+      "value": "100.4954545454545454545454546",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-10-01",
+      "value": "99.87272727272727272727272726",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-11-01",
+      "value": "98.72272727272727272727272728",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-12-01",
+      "value": "98.99545454545454545454545452",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-01-01",
+      "value": "99.06363636363636363636363635",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-02-01",
+      "value": "98.42727272727272727272727275",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-03-01",
+      "value": "98.5409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-04-01",
+      "value": "99.08636363636363636363636362",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-05-01",
+      "value": "98.94999999999999999999999998",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-06-01",
+      "value": "100.5409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-07-01",
+      "value": "104.6181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-08-01",
+      "value": "112.4500000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-09-01",
+      "value": "112.9727272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-10-01",
+      "value": "105.7818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-11-01",
+      "value": "104.0636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-12-01",
+      "value": "105.2681818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-01-01",
+      "value": "105.5181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-02-01",
+      "value": "104.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-03-01",
+      "value": "104.7227272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-04-01",
+      "value": "105.1454545454545454545454545",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-05-01",
+      "value": "105.0636363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-06-01",
+      "value": "105.0863636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-07-01",
+      "value": "105.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-08-01",
+      "value": "104.8818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-09-01",
+      "value": "104.9272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-10-01",
+      "value": "105.2000000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-11-01",
+      "value": "105.0409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-12-01",
+      "value": "106.9954545454545454545454546",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-01-01",
+      "value": "112.4500000000000000000000000",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-02-01",
+      "value": "113.8818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-03-01",
+      "value": "113.8727272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-04-01",
+      "value": "114.9272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-05-01",
+      "value": "110.6545454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-06-01",
+      "value": "103.4181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-07-01",
+      "value": "104.0181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-08-01",
+      "value": "104.8363636363636363636363636",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-09-01",
+      "value": "105.2181818181818181818181818",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-10-01",
+      "value": "104.8590909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-11-01",
+      "value": "102.0409090909090909090909091",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-12-01",
+      "value": "93.06363636363636363636363635",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-01-01",
+      "value": "112.4136363636363636363636364",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-02-01",
+      "value": "113.3227272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-03-01",
+      "value": "127.4818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-04-01",
+      "value": "124.5045454545454545454545455",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-05-01",
+      "value": "125.1787878787878787878787879",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-06-01",
+      "value": "125.5363636363636363636363637",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-07-01",
+      "value": "125.8227272727272727272727273",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-08-01",
+      "value": "125.8272727272727272727272727",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-09-01",
+      "value": "125.8757575757575757575757576",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-10-01",
+      "value": "125.9818181818181818181818182",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-11-01",
+      "value": "125.8090909090909090909090909",
+      "source_updated_at": null,
+      "fetched_at": "2026-12-05 00:36:13.357858+00:00"
+    }
+  ],
+  "monthly_coverage": [
+    {
+      "series_id": "JP_premium",
+      "month": "2021-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-01-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-02-22",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-03-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-04-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-05-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-06-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-07-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-08-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-09-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-10-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-11-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-11-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2021-12-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2021-12-20",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-01-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-01-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-02-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-03-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-04-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-05-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-06-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-07-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-08-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-09-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-10-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-10-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-11-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2022-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-12-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-01-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-02-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-03-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-04-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-05-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-06-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-07-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2023-07-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-08-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-09-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-10-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2023-10-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-11-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2023-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-12-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-01-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-02-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-03-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-04-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-04-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-05-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-06-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-07-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-07-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-08-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-09-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-09-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-10-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-11-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2024-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-12-23",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-01-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-02-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-03-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-04-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-05-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2025-05-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-06-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-06-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-07-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-08-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-09-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-09-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-10-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-11-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2025-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-12-22",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-01-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-02-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-03-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-04-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-05-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2026-05-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-06-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-06-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-07-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-08-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-09-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2026-09-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-10-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_premium",
+      "month": "2026-11-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-11-30",
+      "coverage_status": "latest_source_month_unverified"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-01-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-02-22",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-03-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-04-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-05-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-06-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-07-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-08-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-09-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2021-10-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-11-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2021-11-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2021-12-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2021-12-20",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-01-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-01-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-02-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-03-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-04-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-05-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-06-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-07-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-08-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-09-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-10-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2022-10-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-11-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2022-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2022-12-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-01-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-02-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-03-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-04-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-05-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-06-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-07-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2023-07-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-08-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-09-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-09-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-10-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2023-10-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-11-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2023-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2023-12-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-01-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-02-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-03-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-03-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-04-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-04-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-05-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-05-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-06-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-06-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-07-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-07-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-08-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-09-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2024-09-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-10-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-11-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2024-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2024-12-23",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-01-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-02-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-03-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-04-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-05-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2025-05-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-06-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-06-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-07-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-08-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-08-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-09-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2025-09-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-10-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-11-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-11-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2025-12-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2025-12-22",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-01-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-01-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-02-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-02-24",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-03-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-03-30",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-04-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-04-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-05-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2026-05-25",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-06-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-06-29",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-07-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-07-27",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-08-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-08-31",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-09-01",
+      "weekly_observation_count": 3,
+      "last_survey_date": "2026-09-28",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-10-01",
+      "weekly_observation_count": 4,
+      "last_survey_date": "2026-10-26",
+      "coverage_status": "historical"
+    },
+    {
+      "series_id": "JP_regular",
+      "month": "2026-11-01",
+      "weekly_observation_count": 5,
+      "last_survey_date": "2026-11-30",
+      "coverage_status": "latest_source_month_unverified"
+    }
+  ]
+}

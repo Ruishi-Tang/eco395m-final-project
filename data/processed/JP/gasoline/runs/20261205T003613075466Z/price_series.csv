@@ -1,0 +1,3 @@
+﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
+JP_regular,JP_gasoline_regular,jp_gasoline_kakaku,,JP,Japan,national,OIL,gasoline,,レギュラー,,,,JPY,litre,monthly,retail
+JP_premium,JP_gasoline_premium,jp_gasoline_kakaku,,JP,Japan,national,OIL,gasoline,,ハイオク,,,,JPY,litre,monthly,retail
