@@ -1,3 +1,5 @@
+"""Download Japan propane and butanes import data from UN Comtrade."""
+
 import argparse
 import json
 import time
@@ -5,7 +7,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,7 +32,11 @@ PRODUCTS = {
 
 
 def month_sequence(start_month, end_month):
-    """Generate inclusive YYYYMM month identifiers."""
+    """Yield YYYYMM strings for an inclusive pair of YYYY-MM month strings.
+
+    Reject a start_month later than end_month. Advance by calendar month
+    so the sequence also handles year boundaries.
+    """
 
     start = datetime.strptime(start_month, "%Y-%m").date()
     end = datetime.strptime(end_month, "%Y-%m").date()
@@ -48,7 +53,10 @@ def month_sequence(start_month, end_month):
 
 
 def save_json(path, content):
-    """Save JSON data or metadata to a file."""
+    """Write JSON-serializable content to the supplied Path; return None.
+
+    Use UTF-8 and preserve non-ASCII characters in raw data and metadata.
+    """
 
     path.write_text(
         json.dumps(content, ensure_ascii=False, indent=2),
@@ -56,15 +64,20 @@ def save_json(path, content):
     )
 
 
-def fetch_month(period, refresh=False, delay=10):
-    """Download one month or reuse its latest saved snapshot."""
+def fetch_month(period, delay=10):
+    """Fetch a YYYYMM period from Comtrade; return the new raw JSON Path.
+
+    Request Japan's total propane and butanes imports and validate the
+    response data list. Save the original response with request metadata,
+    then pause for delay seconds. Never reuse a local snapshot; download
+    and validation errors propagate to the caller.
+    """
+
+    if delay < 0:
+        raise ValueError("delay must be nonnegative.")
 
     month_dir = RAW_DIR / "snapshots" / period
     month_dir.mkdir(parents=True, exist_ok=True)
-
-    snapshots = sorted(month_dir.glob("*.json"))
-    if snapshots and not refresh:
-        return snapshots[-1]
 
     parameters = {
         "period": period,
@@ -83,6 +96,12 @@ def fetch_month(period, refresh=False, delay=10):
     with urlopen(request_url, timeout=30) as response:
         response_text = response.read().decode("utf-8")
 
+    payload = json.loads(response_text)
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        raise ValueError(f"Invalid Comtrade response for {period}: missing data list.")
+    if payload.get("error"):
+        raise ValueError(f"Comtrade returned an error for {period}.")
+
     timestamp = datetime.now(timezone.utc)
     snapshot_path = month_dir / f"{timestamp:%Y%m%dT%H%M%S%fZ}.json"
 
@@ -92,6 +111,7 @@ def fetch_month(period, refresh=False, delay=10):
             "period": period,
             "fetched_at": timestamp.isoformat(),
             "parameters": parameters,
+            "request_url": request_url,
             "response_text": response_text,
         },
     )
@@ -103,11 +123,19 @@ def fetch_month(period, refresh=False, delay=10):
 def collect_jp_gas(
     start_month="2021-01",
     end_month=None,
-    refresh_all=False,
-    refresh_months=12,
     delay=10,
 ):
-    """Collect monthly Japan propane and butanes import data."""
+    """Collect a YYYY-MM month range and return the completed run ID string.
+
+    end_month defaults to the previous complete UTC month; delay is the
+    pause in seconds after each successful monthly request. Fetch every
+    month anew and record its snapshot path in the run manifest. Mark
+    download or validation failures as failed and re-raise the error.
+    Update latest_run.json only after all selected months succeed.
+    """
+
+    if delay < 0:
+        raise ValueError("delay must be nonnegative.")
 
     timestamp = datetime.now(timezone.utc)
     run_id = timestamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -129,28 +157,22 @@ def collect_jp_gas(
     }
     save_json(manifest_path, manifest)
 
-    refresh_from = (
-        last_complete_month.year * 12
-        + last_complete_month.month
-        - refresh_months
-    )
-
-    for period in periods:
-        month_number = int(period[:4]) * 12 + int(period[4:]) - 1
-        snapshot_path = fetch_month(
-            period,
-            refresh=refresh_all or month_number >= refresh_from,
-            delay=delay,
-        )
-
-        manifest["snapshots"].append(
-            {
-                "period": period,
-                "path": str(snapshot_path.relative_to(RAW_DIR)),
-            }
-        )
+    try:
+        for period in periods:
+            snapshot_path = fetch_month(period, delay=delay)
+            manifest["snapshots"].append(
+                {
+                    "period": period,
+                    "path": str(snapshot_path.relative_to(RAW_DIR)),
+                }
+            )
+            save_json(manifest_path, manifest)
+            print(f"Downloaded raw snapshot: {period}", flush=True)
+    except Exception as error:
+        manifest["status"] = "failed"
+        manifest["error"] = str(error)
         save_json(manifest_path, manifest)
-        print(f"Raw snapshot ready: {period}", flush=True)
+        raise
 
     manifest["status"] = "complete"
     save_json(manifest_path, manifest)
@@ -165,12 +187,12 @@ if __name__ == "__main__":
     )
     parser.add_argument("--start", default="2021-01")
     parser.add_argument("--end", default=None)
-    parser.add_argument("--refresh-all", action="store_true")
+    parser.add_argument("--delay", type=float, default=10)
     args = parser.parse_args()
 
     run_id = collect_jp_gas(
         start_month=args.start,
         end_month=args.end,
-        refresh_all=args.refresh_all,
+        delay=args.delay,
     )
-    print(f"Collection completed. Run ID: {run_id}") 
+    print(f"Collection completed. Run ID: {run_id}")
