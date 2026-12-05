@@ -5,13 +5,12 @@ from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
-from .collect_NZ_oil import (
+from .collect_NZ_gasoline import (
     PROJECT_ROOT,
     RAW_DIR,
     SOURCE_ID,
     SOURCE_URL,
 )
-
 
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "NZ" / "oil"
 
@@ -20,13 +19,11 @@ PRICE_VARIABLE = "Price excluding tax"
 PRODUCTS = {
     "Regular Petrol": {
         "series_id": "NZ_gasoline_Regular_Petrol",
-        "normalized_grade": "regular",
         "octane_value": None,
         "octane_system": None,
     },
     "Premium Petrol 95R": {
         "series_id": "NZ_gasoline_Premium_Petrol_95R",
-        "normalized_grade": "premium",
         "octane_value": 95,
         "octane_system": "RON",
     },
@@ -59,12 +56,6 @@ CSV_FIELDS = {
         "frequency",
         "price_type",
     ],
-    "gasoline_grade_mapping": [
-        "series_id",
-        "normalized_grade",
-        "classification_basis",
-        "reference_url",
-    ],
     "price_observations": [
         "series_id",
         "month",
@@ -76,18 +67,14 @@ CSV_FIELDS = {
 
 
 def read_raw_data(run_id=None):
-    """Read one saved collection run without making network requests."""
+    """Read run_id (or the latest run) and return its manifest and CSV rows."""
     if run_id is None:
-        latest = json.loads(
-            (RAW_DIR / "latest_run.json").read_text(encoding="utf-8")
-        )
+        latest = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))
         run_id = latest["run_id"]
 
     run_dir = RAW_DIR / "runs" / run_id
 
-    manifest = json.loads(
-        (run_dir / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
 
     # Check that collection finished before reading its downloaded file.
     if manifest["status"] != "complete":
@@ -105,28 +92,23 @@ def read_raw_data(run_id=None):
 
 
 def prepare_metadata():
-    """Prepare source, series, and gasoline classification records."""
+    """Return source and series metadata with the original MBIE fuel names."""
     data_sources = [
         {
             "source_id": SOURCE_ID,
-            "source_name": (
-                "Ministry of Business, Innovation and Employment"
-            ),
+            "source_name": ("Ministry of Business, Innovation and Employment"),
             "source_url": SOURCE_URL,
             "access_method": "csv_download",
         }
     ]
 
     price_series = []
-    gasoline_grade_mapping = []
 
     for fuel, settings in PRODUCTS.items():
         price_series.append(
             {
                 "series_id": settings["series_id"],
-                "series_name": (
-                    f"NZ_gasoline_{settings['normalized_grade']}"
-                ),
+                "series_name": (f"New Zealand gasoline - {fuel}"),
                 "source_id": SOURCE_ID,
                 "source_series_id": None,
                 "country_code": "NZ",
@@ -146,25 +128,11 @@ def prepare_metadata():
             }
         )
 
-        gasoline_grade_mapping.append(
-            {
-                "series_id": settings["series_id"],
-                "normalized_grade": settings["normalized_grade"],
-                "classification_basis": (
-                    f"Mapped from MBIE's published fuel category: {fuel}. "
-                    "Regular and premium describe the source categories; "
-                    "they do not establish identical specifications "
-                    "across countries."
-                ),
-                "reference_url": SOURCE_URL,
-            }
-        )
-
-    return data_sources, price_series, gasoline_grade_mapping
+    return data_sources, price_series
 
 
 def prepare_observations(manifest, rows):
-    """Convert weekly NZ cents/litre to monthly mean NZ dollars/litre."""
+    """Convert manifest-selected weekly rows into monthly NZD/litre records."""
     start_month = date.fromisoformat(manifest["start_month"] + "-01")
     end_month = date.fromisoformat(manifest["end_month"] + "-01")
     fetched_at = datetime.fromisoformat(manifest["fetched_at"])
@@ -216,7 +184,7 @@ def prepare_observations(manifest, rows):
 
 
 def write_csv(name, records):
-    """Export records using the agreed field order."""
+    """Write records to the named CSV using the agreed field order."""
     path = OUTPUT_DIR / f"{name}.csv"
 
     with path.open(
@@ -232,11 +200,11 @@ def write_csv(name, records):
         writer.writerows(records)
 
 
-def process_nz_oil(export_csv=False, run_id=None):
-    """Return database-ready records, optionally exporting four CSVs."""
+def process_nz_gasoline(export_csv=False, run_id=None):
+    """Read run_id and return three record lists; export CSVs if requested."""
     manifest, rows = read_raw_data(run_id=run_id)
 
-    data_sources, price_series, gasoline_grade_mapping = prepare_metadata()
+    data_sources, price_series = prepare_metadata()
 
     price_observations = prepare_observations(
         manifest,
@@ -249,7 +217,6 @@ def process_nz_oil(export_csv=False, run_id=None):
         datasets = {
             "data_sources": data_sources,
             "price_series": price_series,
-            "gasoline_grade_mapping": gasoline_grade_mapping,
             "price_observations": price_observations,
         }
 
@@ -257,10 +224,9 @@ def process_nz_oil(export_csv=False, run_id=None):
             write_csv(name, records)
 
     return {
-    "data_sources": data_sources,
-    "price_series": price_series,
-    "gasoline_grade_mapping": gasoline_grade_mapping,
-    "price_observations": price_observations,
+        "data_sources": data_sources,
+        "price_series": price_series,
+        "price_observations": price_observations,
     }
 
 
@@ -270,7 +236,7 @@ if __name__ == "__main__":
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
 
-    result = process_nz_oil(
+    result = process_nz_gasoline(
         export_csv=args.export_csv,
         run_id=args.run_id,
     )
