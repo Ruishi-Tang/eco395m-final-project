@@ -10,11 +10,9 @@ from openpyxl import load_workbook
 from .collect_FR_gasoline import PROJECT_ROOT, RAW_DIR, SOURCE_ID, SOURCE_URL
 
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "FR" / "gasoline"
-GRADES = [
-    ("Super SP95-E5", "FR_gasoline_Super_SP95_E5", 95, "E5"),
-    ("Super SP95-E10", "FR_gasoline_Super_SP95_E10", 95, "E10"),
-    ("Super SP98", "FR_gasoline_Super_SP98", 98, "E5"),
-]
+SOURCE_GRADES = ("Super SP95-E5", "Super SP95-E10", "Super SP98")
+REGULAR_SERIES_ID = "FR_gasoline_SP95_composite"
+PREMIUM_SERIES_ID = "FR_gasoline_Super_SP98"
 CSV_FIELDS = {
     "data_sources": ["source_id", "source_name", "source_url", "access_method"],
     "price_series": [
@@ -120,7 +118,7 @@ def export_tables(output_dir, result, manifest, quality_flags=()):
 
 
 def prepare_metadata():
-    """Return source and series records for the configured DGEC gasoline grades."""
+    """Return DGEC source and Regular/Premium series metadata."""
     sources = [
         {
             "source_id": SOURCE_ID,
@@ -129,44 +127,57 @@ def prepare_metadata():
             "access_method": "xlsx_download",
         }
     ]
-    series = []
-    for grade, series_id, octane, ethanol in GRADES:
-        series.append(
-            {
-                "series_id": series_id,
-                "series_name": f"France gasoline - {grade}",
-                "source_id": SOURCE_ID,
-                "source_series_id": (
-                    f"Carburants routiers|HTT|{grade}|MOYENNES MENSUELLES"
-                ),
-                "country_code": "FR",
-                "market_name": "France metropolitaine hors Corse",
-                "market_scope": "national",
-                "product_family": "OIL",
-                "product": "gasoline",
-                "carbon_group": None,
-                "original_grade": grade,
-                "octane_value": octane,
-                "octane_system": "RON",
-                "ethanol_label": ethanol,
-                "currency": "EUR",
-                "unit": "litre",
-                "frequency": "monthly",
-                "price_type": "retail",
-            }
-        )
+    common = {
+        "source_id": SOURCE_ID,
+        "country_code": "FR",
+        "market_name": "France metropolitaine hors Corse",
+        "market_scope": "national",
+        "product_family": "OIL",
+        "product": "gasoline",
+        "carbon_group": None,
+        "octane_system": "RON",
+        "currency": "EUR",
+        "unit": "litre",
+        "frequency": "monthly",
+        "price_type": "retail",
+    }
+    series = [
+        {
+            **common,
+            "series_id": REGULAR_SERIES_ID,
+            "series_name": "France gasoline - Regular (SP95 composite)",
+            "source_series_id": (
+                "Carburants routiers|HTT|"
+                "mean_available(Super SP95-E5,Super SP95-E10)|MOYENNES MENSUELLES"
+            ),
+            "original_grade": "Super SP95-E5 / Super SP95-E10 (composite)",
+            "octane_value": 95,
+            "ethanol_label": None,
+        },
+        {
+            **common,
+            "series_id": PREMIUM_SERIES_ID,
+            "series_name": "France gasoline - Premium (Super SP98)",
+            "source_series_id": (
+                "Carburants routiers|HTT|Super SP98|MOYENNES MENSUELLES"
+            ),
+            "original_grade": "Super SP98",
+            "octane_value": 98,
+            "ethanol_label": "E5",
+        },
+    ]
     return sources, series
 
 
 def parse_gasoline(path, meta, start, end):
-    """Read an XLSX and its metadata into EUR/litre records between two dates."""
+
     book = load_workbook(path, read_only=True, data_only=True)
     try:
         rows = list(book["Carburants routiers"].values)
         header = str(rows[0][1])
         if "H.T.T." not in header or "euro par litre" not in header:
             raise ValueError("Expected DGEC HTT EUR/litre columns")
-        if tuple(rows[1][2:5]) != tuple(grade[0] for grade in GRADES):
+        if tuple(rows[1][2:5]) != SOURCE_GRADES:
             raise ValueError("DGEC gasoline product columns changed")
 
         labels = [row[0] for row in rows]
@@ -178,7 +189,7 @@ def parse_gasoline(path, meta, start, end):
             if meta.get("source_updated_at")
             else None
         )
-        observations = []
+        observations, quality = [], []
         seen = set()
         for row in rows[first:last]:
             if not isinstance(row[0], datetime):
@@ -189,12 +200,51 @@ def parse_gasoline(path, meta, start, end):
             if month in seen:
                 raise ValueError(f"Duplicate DGEC month: {month}")
             seen.add(month)
-            for column, (_, series_id, _, _) in enumerate(GRADES, 2):
+            prices = {}
+            for column, grade in enumerate(SOURCE_GRADES, 2):
                 if row[column] in (None, "", "..", "NA", "N/A"):
                     continue
                 value = Decimal(str(row[column]))
                 if not value.is_finite() or value <= 0:
                     raise ValueError(f"Invalid gasoline price: {month}")
+                prices[grade] = value
+
+            components = {
+                grade: prices[grade] for grade in SOURCE_GRADES[:2] if grade in prices
+            }
+            if len(components) == 2:
+                flag = "equal_weight_mean"
+            elif components:
+                flag = "single_grade_fallback"
+            else:
+                flag = "both_grades_missing"
+            weight = Decimal("1") / len(components) if components else Decimal("0")
+            regular = (
+                sum(components.values(), Decimal("0")) * weight
+                if components
+                else None
+            )
+            quality.append(
+                {
+                    "series_id": REGULAR_SERIES_ID,
+                    "month": month,
+                    "quality_flag": flag,
+                    "component_prices": {
+                        grade: prices.get(grade) for grade in SOURCE_GRADES[:2]
+                    },
+                    "weights": {
+                        grade: weight if grade in components else Decimal("0")
+                        for grade in SOURCE_GRADES[:2]
+                    },
+                }
+            )
+            monthly_prices = {
+                REGULAR_SERIES_ID: regular,
+                PREMIUM_SERIES_ID: prices.get("Super SP98"),
+            }
+            for series_id, value in monthly_prices.items():
+                if value is None:
+                    continue
                 observations.append(
                     {
                         "series_id": series_id,
@@ -204,7 +254,8 @@ def parse_gasoline(path, meta, start, end):
                         "fetched_at": fetched_at,
                     }
                 )
-        return sorted(observations, key=lambda row: (row["series_id"], row["month"]))
+        observations.sort(key=lambda row: (row["series_id"], row["month"]))
+        return observations, quality
     finally:
         book.close()
 
@@ -215,7 +266,7 @@ def process_fr_gasoline(export_csv=False, run_id=None):
     start = date.fromisoformat(manifest["start_month"] + "-01")
     end = date.fromisoformat(manifest["end_month"] + "-01")
     sources, series = prepare_metadata()
-    observations = parse_gasoline(
+    observations, quality = parse_gasoline(
         run_dir / "gasoline.xlsx",
         manifest["files"]["gasoline.xlsx"],
         start,
@@ -227,7 +278,7 @@ def process_fr_gasoline(export_csv=False, run_id=None):
         "price_observations": observations,
     }
     if export_csv:
-        export_tables(OUTPUT_DIR, result, manifest)
+        export_tables(OUTPUT_DIR, result, manifest, quality)
     return result
 
 
