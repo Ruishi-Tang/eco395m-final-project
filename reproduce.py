@@ -1,7 +1,7 @@
-"""Reproduce online energy data in one run or through separate stages."""
+"""Collect, process, and load online energy data in one reproduction run."""
 
-import argparse
 import json
+import sys
 import time
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -178,62 +178,14 @@ def run_project(
     return load_prepared(output)
 
 
-def add_collection_arguments(parser):
-    """Add the shared date, country, and request options to a command parser."""
-    parser.add_argument("--start", default="2021-01", help="First month: YYYY-MM.")
-    parser.add_argument("--end", default=None, help="Last month: YYYY-MM.")
-    parser.add_argument("--countries", nargs="+", choices=COUNTRIES, default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--retries", type=int, default=2)
-    parser.add_argument("--output", type=Path, default=PREPARED_PATH)
-
-
 def main():
-    """Run the full reproduction or an individual prepare/database stage."""
-    parser = argparse.ArgumentParser(
-        description="Run all discovered collectors and processors, including monthly FX."
-    )
-    commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser(
-        "run", help="Check PostgreSQL, collect and process online data, then load it."
-    )
-    add_collection_arguments(run)
-    prepare = commands.add_parser("prepare", help="Collect and process online data.")
-    add_collection_arguments(prepare)
-    database = commands.add_parser("database", help="Load the prepared data.")
-    database.add_argument("--input", type=Path, default=PREPARED_PATH)
-    from update_project import add_update_arguments, update_project
-
-    update = commands.add_parser(
-        "update", help="Append new monthly prices and update FX."
-    )
-    add_update_arguments(update)
-    args = parser.parse_args()
+    """Reproduce all five countries from January 2021 using the configured database."""
+    if len(sys.argv) != 1:
+        raise SystemExit("Run this program without arguments: python reproduce.py")
     try:
-        if args.command in {"prepare", "run"}:
-            action = run_project if args.command == "run" else prepare_data
-            action(
-                start_month=args.start,
-                end_month=args.end,
-                countries=args.countries,
-                interval=args.interval,
-                retries=args.retries,
-                output=args.output,
-            )
-        elif args.command == "update":
-            result = update_project(
-                args.countries,
-                args.end,
-                args.interval,
-                args.retries,
-                dry_run=args.dry_run,
-            )
-            if result["failures"]:
-                parser.exit(1, "Update finished with source failures.\n")
-        else:
-            load_prepared(args.input)
+        run_project()
     except Exception as error:
-        parser.exit(1, f"{args.command} failed: {error}\n")
+        raise SystemExit(f"Reproduction failed: {error}") from error
 
 
 if __name__ == "__main__":

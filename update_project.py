@@ -1,8 +1,8 @@
 """Append new monthly energy prices and refresh monthly FX for a daily scheduler."""
 
-import argparse
 import importlib
 import inspect
+import sys
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -68,7 +68,7 @@ def read_database_state(connection, series_ids):
         text("SELECT to_regclass('energy.price_series')")
     ).scalar_one()
     if exists is None:
-        raise ValueError("Initialize the database with python reproduce.py run first.")
+        raise ValueError("Initialize the database with python reproduce.py first.")
     query = text("""
         SELECT s.series_id, s.currency, MAX(p.month) AS latest_month
         FROM energy.price_series AS s
@@ -100,7 +100,7 @@ def pending_months(series_ids, stored, target):
     )
     if uninitialized:
         raise ValueError(
-            "Initialize these series with python reproduce.py run first: "
+            "Initialize these series with python reproduce.py first: "
             + ", ".join(uninitialized)
         )
     return {
@@ -352,34 +352,16 @@ def update_project(
     return summary
 
 
-def add_update_arguments(parser):
-    """Add daily update options shared by the standalone and unified entries."""
-    parser.add_argument("--countries", nargs="+", choices=COUNTRIES, default=None)
-    parser.add_argument("--end", default=None, help="Last complete month: YYYY-MM.")
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--retries", type=int, default=2)
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Show pending ranges without collecting or writing data.",
-    )
-
-
 def main():
-    """Run one incremental update; a daily scheduler can invoke this command."""
-    parser = argparse.ArgumentParser(
-        description="Append new energy prices and update FX."
-    )
-    add_update_arguments(parser)
-    args = parser.parse_args()
+    """Update all configured countries once using the deployment database."""
+    if len(sys.argv) != 1:
+        raise SystemExit("Run this program without arguments: python update_project.py")
     try:
-        result = update_project(
-            args.countries, args.end, args.interval, args.retries, dry_run=args.dry_run
-        )
+        result = update_project()
     except Exception as error:
-        parser.exit(1, f"Update failed: {error}\n")
+        raise SystemExit(f"Update failed: {error}") from error
     if result["failures"]:
-        parser.exit(1, "Update finished with source failures.\n")
+        raise SystemExit("Update finished with source failures.")
 
 
 if __name__ == "__main__":
