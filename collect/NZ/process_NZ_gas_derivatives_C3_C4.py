@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from decimal import Decimal
 
-from .collect_NZ_gas import (
+from .collect_NZ_gas_derivatives_C3_C4 import (
     PRODUCTS,
     PROJECT_ROOT,
     RAW_DIR,
@@ -201,7 +201,7 @@ def write_csv(filename, rows):
         writer.writerows(rows)
 
 
-def process_nz_gas(export_csv=False, run_id=None):
+def process_nz_gas_derivatives_c3_c4(export_csv=False, run_id=None):
     """Read run_id and return three record lists; export CSVs if requested."""
 
     snapshots = read_raw_snapshots(run_id=run_id)
@@ -232,7 +232,7 @@ if __name__ == "__main__":
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
 
-    result = process_nz_gas(
+    result = process_nz_gas_derivatives_c3_c4(
         export_csv=args.export_csv,
         run_id=args.run_id,
     )

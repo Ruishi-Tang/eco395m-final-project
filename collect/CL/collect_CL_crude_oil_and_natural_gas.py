@@ -164,7 +164,7 @@ def collect_workbook(folder, manifest, interval):
     )
 
 
-def collect_cl_crude_oil_and_gas(start_month="2021-01", end_month=None, interval=10):
+def collect_cl_crude_oil_and_natural_gas(start_month="2021-01", end_month=None, interval=10):
     """Fetch the official current import workbook and return the raw run ID."""
     if interval < 0:
         raise ValueError("Request interval cannot be negative.")
@@ -193,15 +193,15 @@ def main():
     args = parser.parse_args()
     if args.export_csv and not args.process:
         parser.error("--export-csv requires --process")
-    run_id = collect_cl_crude_oil_and_gas(args.start, args.end, args.interval)
+    run_id = collect_cl_crude_oil_and_natural_gas(args.start, args.end, args.interval)
     print(f"Raw run: {run_id}")
     if args.process:
-        from .process_CL_crude_oil_and_gas import (
+        from .process_CL_crude_oil_and_natural_gas import (
             print_coverage,
-            process_cl_crude_oil_and_gas,
+            process_cl_crude_oil_and_natural_gas,
         )
 
-        result = process_cl_crude_oil_and_gas(export_csv=args.export_csv, run_id=run_id)
+        result = process_cl_crude_oil_and_natural_gas(export_csv=args.export_csv, run_id=run_id)
         print_coverage(result)
 
 

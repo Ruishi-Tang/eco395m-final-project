@@ -125,7 +125,7 @@ def fetch_month(period):
     return path
 
 
-def collect_cl_gas(
+def collect_cl_gas_derivatives_c3_c4(
     start_month="2021-01",
     end_month=None,
     refresh_all=False,
@@ -206,5 +206,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(
         "Completed run:",
-        collect_cl_gas(args.start, args.end, args.refresh_all, verbose=True),
+        collect_cl_gas_derivatives_c3_c4(args.start, args.end, args.refresh_all, verbose=True),
     )

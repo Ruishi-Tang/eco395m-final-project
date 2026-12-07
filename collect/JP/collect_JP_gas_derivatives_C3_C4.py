@@ -120,7 +120,7 @@ def fetch_month(period, delay=10):
     return snapshot_path
 
 
-def collect_jp_gas(
+def collect_jp_gas_derivatives_c3_c4(
     start_month="2021-01",
     end_month=None,
     delay=10,
@@ -190,7 +190,7 @@ if __name__ == "__main__":
     parser.add_argument("--delay", type=float, default=10)
     args = parser.parse_args()
 
-    run_id = collect_jp_gas(
+    run_id = collect_jp_gas_derivatives_c3_c4(
         start_month=args.start,
         end_month=args.end,
         delay=args.delay,

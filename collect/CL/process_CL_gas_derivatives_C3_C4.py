@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
-from .collect_CL_gas import (
+from .collect_CL_gas_derivatives_C3_C4 import (
     PRODUCTS,
     PROJECT_ROOT,
     RAW_DIR,
@@ -144,7 +144,7 @@ def prepare_observations(snapshots):
     return sorted(observations, key=lambda row: (row["series_id"], row["month"]))
 
 
-def process_cl_gas(export_csv=False, run_id=None):
+def process_cl_gas_derivatives_c3_c4(export_csv=False, run_id=None):
     """Return a dictionary of source, series, and observation lists for a saved run.
 
     Use the latest successful run when run_id is None. If export_csv is True,
@@ -167,5 +167,5 @@ if __name__ == "__main__":
     parser.add_argument("--run-id")
     parser.add_argument("--export-csv", action="store_true")
     args = parser.parse_args()
-    for name, rows in process_cl_gas(args.export_csv, args.run_id).items():
+    for name, rows in process_cl_gas_derivatives_c3_c4(args.export_csv, args.run_id).items():
         print(f"{name}: {len(rows)} records")

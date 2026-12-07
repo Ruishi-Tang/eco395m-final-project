@@ -49,7 +49,7 @@ def discover_monthly_url(content):
     return parser.links[0]
 
 
-def collect_jp_crude_gas(start_month="2021-01", end_month=None, interval=10):
+def collect_jp_natural_gas(start_month="2021-01", end_month=None, interval=10):
     """Fetch the current Pink Sheet Japan LNG workbook and return the raw run ID."""
     if interval < 0:
         raise ValueError("Request interval cannot be negative.")
@@ -97,12 +97,12 @@ def main():
     args = parser.parse_args()
     if args.export_csv and not args.process:
         parser.error("--export-csv requires --process")
-    run_id = collect_jp_crude_gas(args.start, args.end, args.interval)
+    run_id = collect_jp_natural_gas(args.start, args.end, args.interval)
     print(f"Raw run: {run_id}")
     if args.process:
-        from .process_JP_crude_gas import process_jp_crude_gas
+        from .process_JP_natural_gas import process_jp_natural_gas
 
-        print_coverage(process_jp_crude_gas(run_id=run_id, export_csv=args.export_csv))
+        print_coverage(process_jp_natural_gas(run_id=run_id, export_csv=args.export_csv))
 
 
 if __name__ == "__main__":

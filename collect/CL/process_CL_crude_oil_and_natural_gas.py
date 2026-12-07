@@ -7,7 +7,7 @@ from email.utils import parsedate_to_datetime
 
 from openpyxl import load_workbook
 
-from .collect_CL_crude_oil_and_gas import (
+from .collect_CL_crude_oil_and_natural_gas import (
     PROJECT_ROOT,
     RAW_DIR,
     SERIES,
@@ -197,7 +197,7 @@ def export_tables(result):
             writer.writerows(records)
 
 
-def process_cl_crude_oil_and_gas(export_csv=False, run_id=None):
+def process_cl_crude_oil_and_natural_gas(export_csv=False, run_id=None):
     """Return three database-ready lists; retain USD/tonne LNG without heat assumptions."""
     manifest, path = read_run(run_id)
     sources, series = prepare_metadata()
@@ -232,7 +232,7 @@ def main():
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--export-csv", action="store_true")
     args = parser.parse_args()
-    result = process_cl_crude_oil_and_gas(args.export_csv, args.run_id)
+    result = process_cl_crude_oil_and_natural_gas(args.export_csv, args.run_id)
     print_coverage(result)
 
 

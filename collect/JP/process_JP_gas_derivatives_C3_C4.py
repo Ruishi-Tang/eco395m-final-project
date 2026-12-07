@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 from decimal import Decimal
 
-from .collect_JP_gas import (
+from .collect_JP_gas_derivatives_C3_C4 import (
     PRODUCTS,
     PROJECT_ROOT,
     RAW_DIR,
@@ -201,7 +201,7 @@ def write_csv(output_dir, table, rows):
         writer.writerows(rows)
 
 
-def process_jp_gas(export_csv=False, run_id=None, export_json=False):
+def process_jp_gas_derivatives_c3_c4(export_csv=False, run_id=None, export_json=False):
     """Return source, series, and monthly price records for a local run_id.
 
     A missing run_id selects the latest completed run. Read raw snapshots,
@@ -256,7 +256,7 @@ if __name__ == "__main__":
     parser.add_argument("--export-json", action="store_true")
     args = parser.parse_args()
 
-    result = process_jp_gas(
+    result = process_jp_gas_derivatives_c3_c4(
         export_csv=args.export_csv,
         run_id=args.run_id,
         export_json=args.export_json,
