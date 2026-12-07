@@ -138,7 +138,7 @@ def fetch_month(period, kind, refresh, access_stopped, key):
     return path
 
 
-def collect_us_derivatives_c1_c2_c3_c4(
+def collect_us_gas_derivatives_c1_c2_c3_c4(
     start_month="2021-01",
     end_month=None,
     refresh_all=False,
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.cached_only and args.refresh_all:
         parser.error("--cached-only and --refresh-all are mutually exclusive.")
-    run_id = collect_us_derivatives_c1_c2_c3_c4(
+    run_id = collect_us_gas_derivatives_c1_c2_c3_c4(
         args.start, args.end, args.refresh_all, args.jobs, cached_only=args.cached_only
     )
     print(f"Run ID: {run_id}")

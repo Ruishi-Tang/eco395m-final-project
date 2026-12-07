@@ -107,7 +107,7 @@ packages in `requirements.txt`. The benchmark collector and processor use
 ```bash
 python3 -m collect.US.process_US_crude_oil_and_natural_gas --run-id 20261207T150937513709Z
 python3 -m collect.US.process_US_oil --run-id 20261203T084042286541Z
-python3 -m collect.US.process_US_derivatives_C1_C2_C3_C4 --run-id 20261207T145951144863Z
+python3 -m collect.US.process_US_gas_derivatives_C1_C2_C3_C4 --run-id 20261207T145951144863Z
 python3 -m collect.US.process_US_gasoline --run-id 20261203T220656566024Z
 python3 -m collect.US.check_US_data \
   --energy-run-id 20261207T150937513709Z \
@@ -128,11 +128,9 @@ inputs in `data/raw/US/`. WTI and Henry Hub use the existing benchmark
 modules. The shared workflow discovers the U.S. processors by their
 `process_US_*.py` filenames. The gasoline pair uses `collect_US_gasoline.py` and
 `process_US_gasoline.py`. The derivatives pair uses the suffix
-`derivatives_C1_C2_C3_C4`, representing all four categories in the data.
-Its processor function uses the lower-case filename convention expected by
-`collect/process_all.py`. When upgrading an unpacked copy of the previous
-package, remove its old `collect_US_gas.py` and `process_US_gas.py` files
-from the working copy before processing so each series is discovered once.
+`gas_derivatives_C1_C2_C3_C4`, representing all four categories in the data.
+Its processor function, `process_us_gas_derivatives_c1_c2_c3_c4`, uses
+the lower-case filename convention expected by `collect/process_all.py`.
 
 From the repository root, with the project dependencies installed, this
 command checks the U.S. merge and prints the counts. It uses the saved
@@ -156,7 +154,7 @@ older snapshots by default and refreshes recent months. An optional
 ```bash
 python3 -m collect.US.collect_US_crude_oil_and_natural_gas --start 2021-01
 python3 -m collect.US.collect_US_oil --start 2021-01
-python3 -m collect.US.collect_US_derivatives_C1_C2_C3_C4 --start 2021-01
+python3 -m collect.US.collect_US_gas_derivatives_C1_C2_C3_C4 --start 2021-01
 python3 -m collect.US.collect_US_gasoline --start 2021-01
 ```
 

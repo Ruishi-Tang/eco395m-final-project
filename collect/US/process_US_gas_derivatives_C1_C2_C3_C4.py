@@ -14,7 +14,7 @@ from ._common import (
     run_manifest,
     series_record,
 )
-from .collect_US_derivatives_C1_C2_C3_C4 import (
+from .collect_US_gas_derivatives_C1_C2_C3_C4 import (
     ETHANE_CODE,
     KINDS,
     PRODUCTS,
@@ -106,7 +106,7 @@ def group_rows(rows, kind):
     return grouped, None
 
 
-def read_us_derivatives(run_id=None):
+def read_us_gas_derivatives(run_id=None):
     """Read one run and retain details for the standalone availability report."""
     manifest = run_manifest(RAW_DIR, run_id, allow_explicit_partial=True)
     months = month_range(manifest["start_month"], manifest["end_month"])
@@ -165,7 +165,7 @@ def read_us_derivatives(run_id=None):
     return observations, audit
 
 
-def process_us_derivatives_c1_c2_c3_c4(export_csv=False, run_id=None):
+def process_us_gas_derivatives_c1_c2_c3_c4(export_csv=False, run_id=None):
     """Read saved import observations and return the three project datasets."""
     sources = [
         {
@@ -189,7 +189,7 @@ def process_us_derivatives_c1_c2_c3_c4(export_csv=False, run_id=None):
         )
         for code, (series_id, name, product, carbon_group) in PRODUCTS.items()
     ]
-    observations, _ = read_us_derivatives(run_id)
+    observations, _ = read_us_gas_derivatives(run_id)
     return result_records(
         sources, series, observations, OUTPUT_ROOT / "gas", export_csv
     )
@@ -200,7 +200,7 @@ if __name__ == "__main__":
     parser.add_argument("--export-csv", action="store_true")
     parser.add_argument("--run-id")
     args = parser.parse_args()
-    for table, rows in process_us_derivatives_c1_c2_c3_c4(
+    for table, rows in process_us_gas_derivatives_c1_c2_c3_c4(
         args.export_csv, args.run_id
     ).items():
         print(f"{table}: {len(rows)} records")
