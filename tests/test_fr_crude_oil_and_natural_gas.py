@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from collect.FR import collect_FR_crude_oil_and_gas as collect
-from collect.FR import process_FR_crude_oil_and_gas as process
+from collect.FR import collect_FR_crude_oil_and_natural_gas as collect
+from collect.FR import process_FR_crude_oil_and_natural_gas as process
 from database.load_data import TABLE_FIELDS
 
 
@@ -109,7 +109,7 @@ class FranceProcessingTests(unittest.TestCase):
                     collect, "fetch_json", side_effect=AssertionError("network")
                 ),
             ):
-                result = process.process_fr_crude_oil_and_gas()
+                result = process.process_fr_crude_oil_and_natural_gas()
             self.assertEqual(
                 set(result), {"data_sources", "price_series", "price_observations"}
             )
@@ -135,7 +135,7 @@ class FranceProcessingTests(unittest.TestCase):
                     return_value=(sample_manifest(), sample_metadata(), sample_rows()),
                 ),
             ):
-                process.process_fr_crude_oil_and_gas(export_csv=True)
+                process.process_fr_crude_oil_and_natural_gas(export_csv=True)
             self.assertEqual(
                 {p.name for p in folder.iterdir()},
                 {
@@ -175,7 +175,7 @@ class FranceCollectionTests(unittest.TestCase):
                 ) as api,
             ):
                 with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
-                    collect.collect_fr_crude_oil_and_gas(end_month="2021-02")
+                    collect.collect_fr_crude_oil_and_natural_gas(end_month="2021-02")
             self.assertEqual(api.call_count, 2)
             self.assertEqual(json.loads(pointer.read_text())["run_id"], "previous")
             manifest = json.loads(

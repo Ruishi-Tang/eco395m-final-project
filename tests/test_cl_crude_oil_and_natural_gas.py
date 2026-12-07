@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from openpyxl import Workbook
 
-from collect.CL import collect_CL_crude_oil_and_gas as collect
-from collect.CL import process_CL_crude_oil_and_gas as process
+from collect.CL import collect_CL_crude_oil_and_natural_gas as collect
+from collect.CL import process_CL_crude_oil_and_natural_gas as process
 from database.load_data import TABLE_FIELDS
 
 
@@ -112,7 +112,7 @@ class ChileProcessingTests(unittest.TestCase):
                     collect, "fetch_bytes", side_effect=AssertionError("network")
                 ),
             ):
-                result = process.process_cl_crude_oil_and_gas()
+                result = process.process_cl_crude_oil_and_natural_gas()
             self.assertFalse(output.exists())
             self.assertEqual(
                 set(result), {"data_sources", "price_series", "price_observations"}
@@ -140,7 +140,7 @@ class ChileProcessingTests(unittest.TestCase):
                 patch.object(process, "read_run", return_value=(manifest(), workbook)),
                 patch.object(process, "OUTPUT_DIR", output),
             ):
-                process.process_cl_crude_oil_and_gas(export_csv=True)
+                process.process_cl_crude_oil_and_natural_gas(export_csv=True)
             self.assertEqual(
                 {path.name for path in output.iterdir()},
                 {
@@ -192,7 +192,7 @@ class ChileCollectionTests(unittest.TestCase):
                 ) as api,
             ):
                 with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
-                    collect.collect_cl_crude_oil_and_gas(end_month="2021-03")
+                    collect.collect_cl_crude_oil_and_natural_gas(end_month="2021-03")
             self.assertEqual(api.call_count, 2)
             self.assertEqual(json.loads(pointer.read_text())["run_id"], "previous")
             failed = json.loads(

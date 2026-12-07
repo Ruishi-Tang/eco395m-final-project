@@ -9,9 +9,9 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from collect.JP import crude_common
-from collect.JP.collect_JP_crude_gas import collect_jp_crude_gas, discover_monthly_url
+from collect.JP.collect_JP_natural_gas import collect_jp_natural_gas, discover_monthly_url
 from collect.JP.collect_JP_crude_oil import collect_jp_crude_oil
-from collect.JP.process_JP_crude_gas import process_jp_crude_gas
+from collect.JP.process_JP_natural_gas import process_jp_natural_gas
 from collect.JP.process_JP_crude_oil import prepare_observations, process_jp_crude_oil
 
 REFERENCE = json.loads(
@@ -142,15 +142,15 @@ class JapanCrudePricesTests(unittest.TestCase):
             with (
                 patch.object(crude_common, "PROJECT_ROOT", root),
                 patch(
-                    "collect.JP.collect_JP_crude_gas.download",
+                    "collect.JP.collect_JP_natural_gas.download",
                     side_effect=RuntimeError("HTTP 403"),
                 ),
                 patch.object(crude_common, "download", return_value=reference_csv()),
-                patch("collect.JP.collect_JP_crude_gas.time.sleep"),
+                patch("collect.JP.collect_JP_natural_gas.time.sleep"),
             ):
                 with self.assertWarnsRegex(RuntimeWarning, "third-party"):
-                    run_id = collect_jp_crude_gas(end_month="2026-11")
-                result = process_jp_crude_gas(run_id=run_id)
+                    run_id = collect_jp_natural_gas(end_month="2026-11")
+                result = process_jp_natural_gas(run_id=run_id)
             self.assertEqual(len(result["price_observations"]), 71)
             self.assertEqual(
                 result["price_series"][0]["source_id"], "eco3min_world_bank"

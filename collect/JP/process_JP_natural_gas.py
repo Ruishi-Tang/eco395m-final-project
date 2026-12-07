@@ -4,7 +4,7 @@ from datetime import date
 
 from openpyxl import load_workbook
 
-from .collect_JP_crude_gas import SOURCE_URL
+from .collect_JP_natural_gas import SOURCE_URL
 from .crude_common import (
     backup_values,
     export_tables,
@@ -57,7 +57,7 @@ def prepare_observations(rows, manifest):
     return records
 
 
-def process_jp_crude_gas(export_csv=False, run_id=None):
+def process_jp_natural_gas(export_csv=False, run_id=None):
     """Return three database-ready lists from a saved workbook; CSVs are optional."""
     folder, manifest = read_run("crude_gas", run_id)
     result = metadata(SETTINGS, SOURCE)
@@ -97,7 +97,7 @@ def main():
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--export-csv", action="store_true")
     args = parser.parse_args()
-    print_coverage(process_jp_crude_gas(args.export_csv, args.run_id))
+    print_coverage(process_jp_natural_gas(args.export_csv, args.run_id))
 
 
 if __name__ == "__main__":

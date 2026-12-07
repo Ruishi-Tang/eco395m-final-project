@@ -47,8 +47,8 @@ dependencies in `requirements.txt` installed:
 python -m collect.FR.collect_FR_gasoline --start 2021-01
 python -m collect.FR.process_FR_gasoline --export-csv
 
-python -m collect.FR.collect_FR_gas --start 2021-01
-python -m collect.FR.process_FR_gas --export-csv
+python -m collect.FR.collect_FR_gas_derivatives_C3_C4 --start 2021-01
+python -m collect.FR.process_FR_gas_derivatives_C3_C4 --export-csv
 ```
 
 The default end date is the previous completed calendar month. Use
