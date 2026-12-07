@@ -167,5 +167,7 @@ if __name__ == "__main__":
     parser.add_argument("--run-id")
     parser.add_argument("--export-csv", action="store_true")
     args = parser.parse_args()
-    for name, rows in process_cl_gas_derivatives_c3_c4(args.export_csv, args.run_id).items():
+    for name, rows in process_cl_gas_derivatives_c3_c4(
+        args.export_csv, args.run_id
+    ).items():
         print(f"{name}: {len(rows)} records")

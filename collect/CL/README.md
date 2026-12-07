@@ -34,7 +34,7 @@ From the repository root, with the project dependencies installed (including `op
 
 ```bash
 python -m collect.CL.process_CL_oil --run-id 20261203T102900108576Z --export-csv
-python -m collect.CL.process_CL_gas --run-id 20261203T103916589636Z --export-csv
+python -m collect.CL.process_CL_gas_derivatives_C3_C4 --run-id 20261203T103916589636Z --export-csv
 ```
 
 The `CL_oil` scripts handle gasoline. Each processor returns `data_sources`, `price_series` and `price_observations`. The optional `--export-csv` writes these tables under `data/processed/CL/oil/` or `data/processed/CL/gas/`. The shared database workflow handles conversion from CLP/L to USD/L.
@@ -49,5 +49,5 @@ To refresh the sources, run the collectors below. Each saves a run ID under `dat
 
 ```bash
 python -m collect.CL.collect_CL_oil --start 2021-01
-python -m collect.CL.collect_CL_gas --start 2021-01
+python -m collect.CL.collect_CL_gas_derivatives_C3_C4 --start 2021-01
 ```
