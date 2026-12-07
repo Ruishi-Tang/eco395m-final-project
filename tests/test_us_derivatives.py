@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from collect.process_all import process_all
-from collect.US import process_US_derivatives_C1_C2_C3_C4 as derivatives
+from collect.US import process_US_gas_derivatives_C1_C2_C3_C4 as derivatives
 from collect.US.check_US_data import check_us_data
 
 
@@ -32,7 +32,7 @@ class USDerivativeTests(TestCase):
 
     def test_saved_import_coverage(self):
         """Keep C1 product forms separate and preserve gaps in the saved months."""
-        data = derivatives.process_us_derivatives_c1_c2_c3_c4(
+        data = derivatives.process_us_gas_derivatives_c1_c2_c3_c4(
             run_id="20261207T145951144863Z"
         )
         self.assertEqual(

@@ -7,14 +7,14 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from ._common import TABLE_FIELDS, month_range, run_manifest, save_json
-from .collect_US_derivatives_C1_C2_C3_C4 import RAW_DIR as GAS_DIR
+from .collect_US_gas_derivatives_C1_C2_C3_C4 import RAW_DIR as GAS_DIR
 from .collect_US_gasoline import GRADES, TAX_HISTORY_URL
 from .collect_US_gasoline import RAW_DIR as GASOLINE_DIR
 from .collect_US_oil import BRENT_CODE
 from .collect_US_oil import RAW_DIR as OIL_DIR
-from .process_US_derivatives_C1_C2_C3_C4 import (
-    process_us_derivatives_c1_c2_c3_c4,
-    read_us_derivatives,
+from .process_US_gas_derivatives_C1_C2_C3_C4 import (
+    process_us_gas_derivatives_c1_c2_c3_c4,
+    read_us_gas_derivatives,
 )
 from .process_US_gasoline import (
     ESTIMATE_PRICE_TYPE,
@@ -155,11 +155,11 @@ def check_us_data(
     """Check saved imports and Brent, with optional gasoline and benchmark runs."""
     gas = run_manifest(GAS_DIR, gas_run_id, allow_explicit_partial=True)
     oil = run_manifest(OIL_DIR, oil_run_id)
-    _, audit = read_us_derivatives(gas["run_id"])
+    _, audit = read_us_gas_derivatives(gas["run_id"])
 
     reports = {}
     for name, manifest, processor, details in (
-        ("gas", gas, process_us_derivatives_c1_c2_c3_c4, audit),
+        ("gas", gas, process_us_gas_derivatives_c1_c2_c3_c4, audit),
         ("oil", oil, process_us_oil, ()),
     ):
         reports[name] = {
