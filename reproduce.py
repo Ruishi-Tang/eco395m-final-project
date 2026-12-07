@@ -1,30 +1,29 @@
-"""Reproduce online energy data in one run or through separate stages."""
+"""Collect, process, and load online energy data in one reproduction run."""
 
-import argparse
-import inspect
 import json
+import sys
 import time
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 
 from sqlalchemy import text
 
 from collect.collect_exchange_rates import get_monthly_rates
 from collect.process_all import (
     COUNTRIES,
+    collect_all,
     discover_pipelines,
     merge_sources,
     prepare_fx_months,
     process_all,
+    retry_request,
 )
 from database.initialize_database import create_database_engine
 from database.setup_database import setup_database
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 PREPARED_PATH = PROJECT_ROOT / "data" / "processed" / "prepared_data.json"
-RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 FIELD_TYPES = {
     "price_observations": {
         "month": date.fromisoformat,
@@ -52,52 +51,6 @@ def month_bounds(start_month, end_month=None):
     if end > date.today().replace(day=1):
         raise ValueError("Ending month must not be in the future.")
     return start, end
-
-
-def retry_request(function, options, interval, retries):
-    """Call a network operation with bounded retries for transient failures."""
-    for attempt in range(retries + 1):
-        try:
-            return function(**options)
-        except HTTPError as error:
-            error.close()
-            if error.code not in RETRYABLE_STATUS or attempt == retries:
-                raise
-        except (URLError, TimeoutError, ConnectionError):
-            if attempt == retries:
-                raise
-        delay = max(interval, 10) * (attempt + 1)
-        print(f"Temporary request failure; retrying in {delay:g}s.", flush=True)
-        time.sleep(delay)
-
-
-def collect_all(pipelines, start, end, interval, retries):
-    """Collect each pipeline online and return its exact processor run ID."""
-    run_ids = {}
-    options = {
-        "start_month": start.strftime("%Y-%m"),
-        "end_month": end.strftime("%Y-%m"),
-        "interval": interval,
-        "delay": interval,
-        "refresh_all": True,
-        "jobs": 1,
-    }
-    for index, (collector, processor) in enumerate(pipelines):
-        if index:
-            time.sleep(interval)
-        print(f"Collecting {collector.__module__}", flush=True)
-        parameters = inspect.signature(collector).parameters
-        accepted = {key: value for key, value in options.items() if key in parameters}
-        try:
-            run_id = retry_request(collector, accepted, interval, retries)
-        except Exception as error:
-            raise RuntimeError(
-                f"Collection failed: {collector.__module__}: {error}"
-            ) from error
-        if not run_id:
-            raise ValueError(f"{collector.__module__} did not return a run ID.")
-        run_ids[processor.__module__] = run_id
-    return run_ids
 
 
 def encode_value(value):
@@ -225,46 +178,14 @@ def run_project(
     return load_prepared(output)
 
 
-def add_collection_arguments(parser):
-    """Add the shared date, country, and request options to a command parser."""
-    parser.add_argument("--start", default="2021-01", help="First month: YYYY-MM.")
-    parser.add_argument("--end", default=None, help="Last month: YYYY-MM.")
-    parser.add_argument("--countries", nargs="+", choices=COUNTRIES, default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--retries", type=int, default=2)
-    parser.add_argument("--output", type=Path, default=PREPARED_PATH)
-
-
 def main():
-    """Run the full reproduction or an individual prepare/database stage."""
-    parser = argparse.ArgumentParser(
-        description="Run all discovered collectors and processors, including monthly FX."
-    )
-    commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser(
-        "run", help="Check PostgreSQL, collect and process online data, then load it."
-    )
-    add_collection_arguments(run)
-    prepare = commands.add_parser("prepare", help="Collect and process online data.")
-    add_collection_arguments(prepare)
-    database = commands.add_parser("database", help="Load the prepared data.")
-    database.add_argument("--input", type=Path, default=PREPARED_PATH)
-    args = parser.parse_args()
+    """Reproduce all five countries from January 2021 using the configured database."""
+    if len(sys.argv) != 1:
+        raise SystemExit("Run this program without arguments: python reproduce.py")
     try:
-        if args.command in {"prepare", "run"}:
-            action = run_project if args.command == "run" else prepare_data
-            action(
-                start_month=args.start,
-                end_month=args.end,
-                countries=args.countries,
-                interval=args.interval,
-                retries=args.retries,
-                output=args.output,
-            )
-        else:
-            load_prepared(args.input)
+        run_project()
     except Exception as error:
-        parser.exit(1, f"{args.command} failed: {error}\n")
+        raise SystemExit(f"Reproduction failed: {error}") from error
 
 
 if __name__ == "__main__":

@@ -1,8 +1,12 @@
 import importlib
+import inspect
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 
 COUNTRIES = ("US", "FR", "CL", "JP", "NZ")
 COLLECT_DIR = Path(__file__).resolve().parent
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 PRIMARY_KEYS = {
     "data_sources": ("source_id",),
@@ -105,3 +109,53 @@ def merge_sources(price_sources, fx_sources):
             raise ValueError(f"Conflicting source metadata: {source_id}")
         merged[source_id] = source
     return list(merged.values())
+
+
+def retry_request(function, options, interval, retries):
+    """Call a network operation with bounded retries for transient failures."""
+    for attempt in range(retries + 1):
+        try:
+            return function(**options)
+        except HTTPError as error:
+            error.close()
+            if error.code not in RETRYABLE_STATUS or attempt == retries:
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == retries:
+                raise
+        delay = max(interval, 10) * (attempt + 1)
+        print(f"Temporary request failure; retrying in {delay:g}s.", flush=True)
+        time.sleep(delay)
+
+
+def collect_all(
+    pipelines, start, end, interval, retries, series_ids=None, refresh_all=True
+):
+    """Collect each pipeline online and return its exact processor run ID."""
+    run_ids = {}
+    options = {
+        "start_month": start.strftime("%Y-%m"),
+        "end_month": end.strftime("%Y-%m"),
+        "interval": interval,
+        "delay": interval,
+        "refresh_all": refresh_all,
+        "jobs": 1,
+    }
+    if series_ids is not None:
+        options["series_ids"] = series_ids
+    for index, (collector, processor) in enumerate(pipelines):
+        if index:
+            time.sleep(interval)
+        print(f"Collecting {collector.__module__}", flush=True)
+        parameters = inspect.signature(collector).parameters
+        accepted = {key: value for key, value in options.items() if key in parameters}
+        try:
+            run_id = retry_request(collector, accepted, interval, retries)
+        except Exception as error:
+            raise RuntimeError(
+                f"Collection failed: {collector.__module__}: {error}"
+            ) from error
+        if not run_id:
+            raise ValueError(f"{collector.__module__} did not return a run ID.")
+        run_ids[processor.__module__] = run_id
+    return run_ids

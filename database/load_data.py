@@ -52,8 +52,8 @@ PRIMARY_KEYS = {
 }
 
 
-def upsert_records(connection, table, records):
-    """Upsert records into table through the supplied transaction connection."""
+def upsert_records(connection, table, records, update_existing=True):
+    """Write records in a transaction; update_existing=False preserves conflicts."""
     if not records:
         return
 
@@ -79,18 +79,18 @@ def upsert_records(connection, table, records):
             WHERE EXCLUDED.fetched_at >= current_record.fetched_at
         """
 
+    if update_existing:
+        conflict_action = f"DO UPDATE SET {updates} {revision_condition}"
+    else:
+        conflict_action = "DO NOTHING"
+
     query = text(f"""
         INSERT INTO energy.{table} AS current_record
             ({columns})
-
         VALUES
             ({parameters})
-
         ON CONFLICT ({conflict_columns})
-        DO UPDATE SET
-            {updates}
-
-        {revision_condition}
+            {conflict_action}
         """)
 
     connection.execute(query, records)
@@ -102,8 +102,9 @@ def load_data(
     price_series,
     price_observations,
     exchange_rates=None,
+    new_prices_only=False,
 ):
-    """Write source, series, price, and optional FX records in one transaction."""
+    """Load records atomically; new_prices_only=True keeps existing prices."""
     datasets = {
         "data_sources": data_sources,
         "price_series": price_series,
@@ -113,4 +114,5 @@ def load_data(
 
     with engine.begin() as connection:
         for table, records in datasets.items():
-            upsert_records(connection, table, records)
+            update_existing = not (new_prices_only and table == "price_observations")
+            upsert_records(connection, table, records, update_existing=update_existing)
