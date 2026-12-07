@@ -1,0 +1,34 @@
+{
+  "run_id": "20261203T220656566024Z",
+  "status": "complete",
+  "started_at": "2026-12-03T22:06:56.566024+00:00",
+  "start_month": "2021-01",
+  "end_month": "2026-11",
+  "snapshots": [
+    {
+      "code": "EMM_EPMR_PTE_NUS_DPG",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=EMM_EPMR_PTE_NUS_DPG",
+      "path": "runs/20261203T220656566024Z/EMM_EPMR_PTE_NUS_DPG.html",
+      "fetched_at": "2026-12-03T22:06:56.850056+00:00"
+    },
+    {
+      "code": "EMM_EPMM_PTE_NUS_DPG",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=EMM_EPMM_PTE_NUS_DPG",
+      "path": "runs/20261203T220656566024Z/EMM_EPMM_PTE_NUS_DPG.html",
+      "fetched_at": "2026-12-03T22:06:56.989582+00:00"
+    },
+    {
+      "code": "EMM_EPMP_PTE_NUS_DPG",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=EMM_EPMP_PTE_NUS_DPG",
+      "path": "runs/20261203T220656566024Z/EMM_EPMP_PTE_NUS_DPG.html",
+      "fetched_at": "2026-12-03T22:06:57.143468+00:00"
+    },
+    {
+      "code": "pump_components",
+      "source_url": "https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php",
+      "path": "runs/20261203T220656566024Z/pump_components.html",
+      "fetched_at": "2026-12-03T22:06:57.435021+00:00"
+    }
+  ],
+  "completed_at": "2026-12-03T22:06:57.436925+00:00"
+}
