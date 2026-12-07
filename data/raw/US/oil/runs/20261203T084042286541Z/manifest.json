@@ -1,0 +1,22 @@
+{
+  "run_id": "20261203T084042286541Z",
+  "status": "complete",
+  "started_at": "2026-12-03T08:40:42.286541+00:00",
+  "start_month": "2021-01",
+  "end_month": "2026-11",
+  "snapshots": [
+    {
+      "code": "RWTC",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=RWTC",
+      "path": "runs/20261203T084042286541Z/RWTC.html",
+      "fetched_at": "2026-12-03T08:40:42.409720+00:00"
+    },
+    {
+      "code": "RBRTE",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=RBRTE",
+      "path": "runs/20261203T084042286541Z/RBRTE.html",
+      "fetched_at": "2026-12-03T08:40:42.571150+00:00"
+    }
+  ],
+  "completed_at": "2026-12-03T08:40:42.573158+00:00"
+}

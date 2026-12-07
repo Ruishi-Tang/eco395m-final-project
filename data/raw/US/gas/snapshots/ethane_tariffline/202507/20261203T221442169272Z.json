@@ -1,0 +1,14 @@
+{
+  "period": "202507",
+  "kind": "ethane_tariffline",
+  "fetched_at": "2026-12-03T22:14:42.169272+00:00",
+  "request_url": "https://comtradeapi.un.org/public/v1/previewTariffline/C/M/HS?period=202507&reporterCode=842&flowCode=M&cmdCode=2711190010&maxRecords=500",
+  "parameters": {
+    "period": "202507",
+    "reporterCode": "842",
+    "flowCode": "M",
+    "cmdCode": "2711190010",
+    "maxRecords": "500"
+  },
+  "response_text": "{\"elapsedTime\":\"0.37 secs\",\"count\":0,\"data\":[],\"error\":\"\"}"
+}
