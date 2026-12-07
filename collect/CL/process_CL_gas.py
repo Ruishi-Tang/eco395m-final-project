@@ -1,4 +1,4 @@
-"""Read a completed Chile gas snapshot offline and return the shared database records."""
+"""Build Chile's monthly propane and butanes records from a saved Comtrade run."""
 
 import argparse
 import json
@@ -15,14 +15,13 @@ from .collect_CL_gas import (
     month_sequence,
     parse_response,
 )
-
 from .schema_CL import write_tables
 
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "CL" / "gas"
 
 
 def prepare_metadata():
-    """Describe Chile's two world-total CIF import unit values using the shared field types."""
+    """Return two lists of metadata records for the source and Chilean gas series."""
     sources = [
         {
             "source_id": SOURCE_ID,
@@ -59,9 +58,14 @@ def prepare_metadata():
 
 
 def read_snapshots(run_id):
-    """Yield monthly raw records, validating the completed manifest and collection timestamps."""
+    """Yield (YYYYMM period, fetched_at timestamp, raw records) for each month.
+
+    Read the completed run named by run_id, or the latest one if run_id is None.
+    """
     if run_id is None:
-        run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))["run_id"]
+        latest_path = RAW_DIR / "latest_run.json"
+        latest_run = json.loads(latest_path.read_text(encoding="utf-8"))
+        run_id = latest_run["run_id"]
     if Path(run_id).name != run_id or run_id in ("", ".", ".."):
         raise ValueError("Expected a run ID, not a path.")
     manifest_path = RAW_DIR / "runs" / run_id / "manifest.json"
@@ -91,7 +95,11 @@ def read_snapshots(run_id):
 
 
 def prepare_observations(snapshots):
-    """Calculate CIF USD divided by kg for each valid national product/month aggregate."""
+    """Return monthly price records from the input (period, fetched_at, rows) tuples.
+
+    Divide CIF import value in USD by net weight in kg for each product.
+    Skip observations when either input is missing, non-finite, or nonpositive.
+    """
     observations = []
     for period, fetched_at, records in snapshots:
         month = datetime.strptime(period, "%Y%m").date()
@@ -109,8 +117,12 @@ def prepare_observations(snapshots):
         seen = set()
         for record in records:
             code = str(record.get("cmdCode"))
-            if code not in PRODUCTS or any(str(record.get(k)) != v for k, v in expected.items()):
-                raise ValueError(f"Unexpected trade dimensions in snapshot for {period}.")
+            if code not in PRODUCTS or any(
+                str(record.get(field)) != value for field, value in expected.items()
+            ):
+                raise ValueError(
+                    f"Unexpected trade dimensions in snapshot for {period}."
+                )
             if code in seen:
                 raise ValueError(f"Duplicate World total for {code} in {period}.")
             seen.add(code)
@@ -133,7 +145,11 @@ def prepare_observations(snapshots):
 
 
 def process_cl_gas(export_csv=False, run_id=None):
-    """Build the three shared tables offline from the selected Comtrade snapshot."""
+    """Return a dictionary of source, series, and observation lists for a saved run.
+
+    Use the latest successful run when run_id is None. If export_csv is True,
+    also write the three tables to CSV. Processing reads only local snapshots.
+    """
     sources, series = prepare_metadata()
     observations = prepare_observations(read_snapshots(run_id))
     result = {
@@ -142,7 +158,7 @@ def process_cl_gas(export_csv=False, run_id=None):
         "price_observations": observations,
     }
     if export_csv:
-        write_tables(OUTPUT_DIR, result, ("data_sources", "price_series", "price_observations"))
+        write_tables(OUTPUT_DIR, result, tables=result.keys())
     return result
 
 
