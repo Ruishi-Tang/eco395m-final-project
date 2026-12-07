@@ -14,7 +14,8 @@ WITH joined AS (
                WHEN s.product = 'crude_oil' THEN 'barrel'
                WHEN s.product = 'natural_gas' THEN 'MMBtu'
                WHEN s.product IN ('propane', 'butanes', 'n_butane',
-                                  'isobutane', 'ethane') THEN 'kg'
+                                  'isobutane', 'ethane', 'lng',
+                                  'natural_gas_gaseous') THEN 'kg'
                ELSE NULL
            END AS standard_unit
     FROM energy.price_observations AS p

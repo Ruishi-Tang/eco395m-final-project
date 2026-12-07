@@ -214,14 +214,14 @@ def save_cache(previous, cached, fetched, months, requests, currency="NZD"):
     return snapshot
 
 
-def refresh_currency_cache(currency, requested, today):
-    """Refresh missing/current months and return the snapshot plus selected months."""
+def refresh_currency_cache(currency, requested, today, fresh=False):
+    """Return refreshed FX data; fresh=True bypasses all saved observations."""
     required = set(requested)
     current_month = today.replace(day=1)
     months = sorted(required | {current_month})
     previous = (
         read_fx_snapshot(currency=currency)
-        if (currency_raw_dir(currency) / "latest_run.json").exists()
+        if not fresh and (currency_raw_dir(currency) / "latest_run.json").exists()
         else None
     )
     cached, fetched = daily_cache(previous)
@@ -251,13 +251,12 @@ def refresh_currency_cache(currency, requested, today):
     return snapshot, months
 
 
-def get_currency_monthly_rates(currency, months, run_id=None):
+def get_currency_monthly_rates(currency, months, run_id=None, fresh=False):
     """Return FX sources and monthly means; run_id replays offline.
 
-    Online runs refresh the current month at most once per UTC day, backfill
-    missing history, and finalize partial months after month-end. Daily means
-    use published observations only; running this function requires a caller
-    or an external scheduler.
+    fresh=True retrieves all requested history online. Otherwise, refresh the
+    current month at most once per UTC day, backfill missing history, and
+    finalize partial months after month-end. Means use published dates only.
     """
     if currency not in FX_PROVIDERS:
         raise ValueError(f"No configured FX provider for {currency}.")
@@ -269,11 +268,13 @@ def get_currency_monthly_rates(currency, months, run_id=None):
     if any(month.day != 1 or month > current_month for month in months):
         raise ValueError("FX months must be first-of-month dates, not future months.")
     required = set(months)
+    if fresh and run_id is not None:
+        raise ValueError("A fresh online request cannot reuse an FX run ID.")
     if run_id is not None:
         snapshot = read_fx_snapshot(run_id, currency)
         print(f"FX {currency}: using saved snapshot {run_id}; no API request.")
     else:
-        snapshot, months = refresh_currency_cache(currency, months, today)
+        snapshot, months = refresh_currency_cache(currency, months, today, fresh=fresh)
     records = calculate_monthly_rates(snapshot, months, currency)
     if not required.issubset({record["rate_date"] for record in records}):
         raise ValueError("The FX snapshot does not cover every requested price month.")
@@ -297,8 +298,8 @@ def get_nzd_monthly_rates(months, run_id=None):
     return get_currency_monthly_rates("NZD", months, run_id)
 
 
-def get_monthly_rates(months_by_currency, run_ids=None):
-    """Return merged source/FX lists for non-USD currencies and requested months."""
+def get_monthly_rates(months_by_currency, run_ids=None, fresh=False):
+    """Return monthly FX records, optionally retrieving all required dates online."""
     run_ids = run_ids or {}
     currencies = sorted(
         currency
@@ -316,7 +317,7 @@ def get_monthly_rates(months_by_currency, run_ids=None):
         if index:
             time.sleep(10)
         currency_sources, currency_rates = get_currency_monthly_rates(
-            currency, months_by_currency[currency], run_ids.get(currency)
+            currency, months_by_currency[currency], run_ids.get(currency), fresh=fresh
         )
         for source in currency_sources:
             sources[source["source_id"]] = source
