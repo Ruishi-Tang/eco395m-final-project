@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import date
 from decimal import Decimal
 
-from collect.CL.process_CL_oil import equal_weight_price, process_cl_oil
+from collect.CL.process_CL_gasoline import equal_weight_price, process_cl_gasoline
 
 
 class ChileGasolineTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class ChileGasolineTests(unittest.TestCase):
 
     def test_archived_grade_prices(self):
         """Compare all six endpoint averages with the published CNE workbook."""
-        tables = process_cl_oil(export_csv=False, run_id="20261203T102900108576Z")
+        tables = process_cl_gasoline(export_csv=False, run_id="20261203T102900108576Z")
         self.assertEqual(
             set(tables), {"data_sources", "price_series", "price_observations"}
         )

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from math import prod
 
-from .collect_FR_gas_derivatives_C3_C4 import (
+from .collect_FR_derivatives_C3_C4 import (
     PRODUCTS,
     PROJECT_ROOT,
     RAW_DIR,
@@ -261,7 +261,7 @@ def parse_eurostat(data, meta, code, start, end):
     return rows, flags
 
 
-def process_fr_gas_derivatives_c3_c4(export_csv=False, run_id=None):
+def process_fr_derivatives_c3_c4(export_csv=False, run_id=None):
     """Read run_id and return three record lists; export CSVs if requested."""
     run, manifest = read_run(RAW_DIR, run_id)
     sources, series = prepare_metadata()
@@ -295,7 +295,7 @@ if __name__ == "__main__":
     parser.add_argument("--export-csv", action="store_true")
     parser.add_argument("--run-id")
     args = parser.parse_args()
-    result = process_fr_gas_derivatives_c3_c4(args.export_csv, args.run_id)
+    result = process_fr_derivatives_c3_c4(args.export_csv, args.run_id)
     for table, records in result.items():
         print(f"{table}: {len(records)} records")
     if args.export_csv:

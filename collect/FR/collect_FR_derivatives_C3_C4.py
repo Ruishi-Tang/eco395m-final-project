@@ -50,7 +50,7 @@ def start_run(start, end):
     return run_dir, manifest
 
 
-def collect_fr_gas_derivatives_c3_c4(start_month="2021-01", end_month=None):
+def collect_fr_derivatives_c3_c4(start_month="2021-01", end_month=None):
     """Save Eurostat snapshots for the requested months and return their run ID."""
     run, manifest = start_run(start_month, end_month)
     try:
@@ -102,4 +102,4 @@ if __name__ == "__main__":
     parser.add_argument("--start", default="2021-01")
     parser.add_argument("--end", help="Last month; defaults to the previous month.")
     args = parser.parse_args()
-    print(collect_fr_gas_derivatives_c3_c4(args.start, args.end))
+    print(collect_fr_derivatives_c3_c4(args.start, args.end))
