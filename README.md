@@ -70,7 +70,7 @@ premium categories. Natural gas derivatives mainly cover propane (C3) and butane
 | United States | | |
 | France | | |
 | Japan | | |
-| Chile | | |
+| Chile | [CNE regional pump prices](https://www.cne.cl/estadisticas/hidrocarburo/), 93, 95 and 97 RON | [UN Comtrade](https://comtrade.un.org/en/api-docs), monthly imports of propane and butanes |
 | New Zealand | MBIE, downloaded through [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp) | [UN Comtrade](https://comtrade.un.org/en/api-docs) |
 
 ### 2.3 Collection Methods and Source Verification
@@ -105,6 +105,8 @@ All price series use a monthly frequency. Data already published monthly are kep
 | France | Crude oil and natural gas | |
 | Japan | Crude oil and LNG | Crude prices are calculated from import value and volume; verified third-party backups are available |
 | Chile | Crude oil and LNG | |
+| Chile | Gasoline, 93, 95 and 97 RON | For each grade and month, average the public pump prices at all 16 monitored locations with equal weights. Prices are in CLP/litre with no tax adjustment. |
+| Chile | Propane and butanes | Divide monthly CIF import value in USD by net weight in kg for each product. Missing or invalid inputs produce a gap. [Chile methods and coverage](collect/CL/README.md) |
 | New Zealand | Gasoline | Weekly observations are averaged within each month; downloaded through Figure.NZ |
 | New Zealand | Propane and butanes | Monthly CIF import value divided by net weight |
 | New Zealand | Dubai crude reference | |
