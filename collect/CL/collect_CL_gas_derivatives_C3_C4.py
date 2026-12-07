@@ -206,5 +206,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(
         "Completed run:",
-        collect_cl_gas_derivatives_c3_c4(args.start, args.end, args.refresh_all, verbose=True),
+        collect_cl_gas_derivatives_c3_c4(
+            args.start, args.end, args.refresh_all, verbose=True
+        ),
     )
