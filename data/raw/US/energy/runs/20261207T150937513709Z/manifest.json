@@ -1,0 +1,27 @@
+{
+  "run_id": "20261207T150937513709Z",
+  "status": "complete",
+  "start_month": "2021-01",
+  "end_month": "2026-11",
+  "source_url": "https://www.eia.gov/opendata/",
+  "access_method": "api",
+  "key_type": "demo",
+  "started_at": "2026-12-07T15:09:37.513709+00:00",
+  "snapshots": [
+    {
+      "code": "RWTC",
+      "file": "RWTC_0.json",
+      "request_url": "https://api.eia.gov/v2/petroleum/pri/spt/data/?frequency=monthly&data%5B0%5D=value&facets%5Bseries%5D%5B%5D=RWTC&start=2021-01&end=2026-11&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=asc&offset=0&length=5000",
+      "fetched_at": "2026-12-07T15:09:38.160830+00:00",
+      "row_count": 71
+    },
+    {
+      "code": "RNGWHHD",
+      "file": "RNGWHHD_0.json",
+      "request_url": "https://api.eia.gov/v2/natural-gas/pri/fut/data/?frequency=monthly&data%5B0%5D=value&facets%5Bseries%5D%5B%5D=RNGWHHD&start=2021-01&end=2026-11&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=asc&offset=0&length=5000",
+      "fetched_at": "2026-12-07T15:09:39.706517+00:00",
+      "row_count": 71
+    }
+  ],
+  "completed_at": "2026-12-07T15:09:39.707217+00:00"
+}

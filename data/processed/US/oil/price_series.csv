@@ -1,0 +1,2 @@
+﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
+US_crude_oil_Brent,Europe Brent Spot Price FOB,eia_crude_oil_spot,RBRTE,US,Europe Brent,international_benchmark,OIL,crude_oil,,,,,,USD,barrel,monthly,spot
