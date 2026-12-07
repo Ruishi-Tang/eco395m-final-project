@@ -1,0 +1,292 @@
+{
+  "run_id": "20261203T103916589636Z",
+  "status": "complete",
+  "start_month": "2021-01",
+  "end_month": "2026-11",
+  "snapshots": [
+    {
+      "period": "202101",
+      "path": "snapshots/202101/20261203T102723484337Z.json"
+    },
+    {
+      "period": "202102",
+      "path": "snapshots/202102/20261203T102732878741Z.json"
+    },
+    {
+      "period": "202103",
+      "path": "snapshots/202103/20261203T102749628296Z.json"
+    },
+    {
+      "period": "202104",
+      "path": "snapshots/202104/20261203T102759003202Z.json"
+    },
+    {
+      "period": "202105",
+      "path": "snapshots/202105/20261203T102806781558Z.json"
+    },
+    {
+      "period": "202106",
+      "path": "snapshots/202106/20261203T102822891968Z.json"
+    },
+    {
+      "period": "202107",
+      "path": "snapshots/202107/20261203T102831101964Z.json"
+    },
+    {
+      "period": "202108",
+      "path": "snapshots/202108/20261203T102842941915Z.json"
+    },
+    {
+      "period": "202109",
+      "path": "snapshots/202109/20261203T102908847766Z.json"
+    },
+    {
+      "period": "202110",
+      "path": "snapshots/202110/20261203T102918435873Z.json"
+    },
+    {
+      "period": "202111",
+      "path": "snapshots/202111/20261203T102930204794Z.json"
+    },
+    {
+      "period": "202112",
+      "path": "snapshots/202112/20261203T102942906762Z.json"
+    },
+    {
+      "period": "202201",
+      "path": "snapshots/202201/20261203T102957155381Z.json"
+    },
+    {
+      "period": "202202",
+      "path": "snapshots/202202/20261203T103009034276Z.json"
+    },
+    {
+      "period": "202203",
+      "path": "snapshots/202203/20261203T103027508157Z.json"
+    },
+    {
+      "period": "202204",
+      "path": "snapshots/202204/20261203T103035174579Z.json"
+    },
+    {
+      "period": "202205",
+      "path": "snapshots/202205/20261203T103045256583Z.json"
+    },
+    {
+      "period": "202206",
+      "path": "snapshots/202206/20261203T103055164200Z.json"
+    },
+    {
+      "period": "202207",
+      "path": "snapshots/202207/20261203T103109648583Z.json"
+    },
+    {
+      "period": "202208",
+      "path": "snapshots/202208/20261203T103119766612Z.json"
+    },
+    {
+      "period": "202209",
+      "path": "snapshots/202209/20261203T103138687105Z.json"
+    },
+    {
+      "period": "202210",
+      "path": "snapshots/202210/20261203T103155070818Z.json"
+    },
+    {
+      "period": "202211",
+      "path": "snapshots/202211/20261203T103211352117Z.json"
+    },
+    {
+      "period": "202212",
+      "path": "snapshots/202212/20261203T103217319120Z.json"
+    },
+    {
+      "period": "202301",
+      "path": "snapshots/202301/20261203T103234425870Z.json"
+    },
+    {
+      "period": "202302",
+      "path": "snapshots/202302/20261203T103243653681Z.json"
+    },
+    {
+      "period": "202303",
+      "path": "snapshots/202303/20261203T103252887674Z.json"
+    },
+    {
+      "period": "202304",
+      "path": "snapshots/202304/20261203T103303054767Z.json"
+    },
+    {
+      "period": "202305",
+      "path": "snapshots/202305/20261203T103312356655Z.json"
+    },
+    {
+      "period": "202306",
+      "path": "snapshots/202306/20261203T103323260631Z.json"
+    },
+    {
+      "period": "202307",
+      "path": "snapshots/202307/20261203T103339262143Z.json"
+    },
+    {
+      "period": "202308",
+      "path": "snapshots/202308/20261203T103348725816Z.json"
+    },
+    {
+      "period": "202309",
+      "path": "snapshots/202309/20261203T103411616508Z.json"
+    },
+    {
+      "period": "202310",
+      "path": "snapshots/202310/20261203T103446340649Z.json"
+    },
+    {
+      "period": "202311",
+      "path": "snapshots/202311/20261203T103505163083Z.json"
+    },
+    {
+      "period": "202312",
+      "path": "snapshots/202312/20261203T103513970680Z.json"
+    },
+    {
+      "period": "202401",
+      "path": "snapshots/202401/20261203T103550253154Z.json"
+    },
+    {
+      "period": "202402",
+      "path": "snapshots/202402/20261203T103557626462Z.json"
+    },
+    {
+      "period": "202403",
+      "path": "snapshots/202403/20261203T103621596759Z.json"
+    },
+    {
+      "period": "202404",
+      "path": "snapshots/202404/20261203T103644750571Z.json"
+    },
+    {
+      "period": "202405",
+      "path": "snapshots/202405/20261203T103720735692Z.json"
+    },
+    {
+      "period": "202406",
+      "path": "snapshots/202406/20261203T103738259509Z.json"
+    },
+    {
+      "period": "202407",
+      "path": "snapshots/202407/20261203T103748115904Z.json"
+    },
+    {
+      "period": "202408",
+      "path": "snapshots/202408/20261203T103809351025Z.json"
+    },
+    {
+      "period": "202409",
+      "path": "snapshots/202409/20261203T103829799375Z.json"
+    },
+    {
+      "period": "202410",
+      "path": "snapshots/202410/20261203T103844736403Z.json"
+    },
+    {
+      "period": "202411",
+      "path": "snapshots/202411/20261203T103858673800Z.json"
+    },
+    {
+      "period": "202412",
+      "path": "snapshots/202412/20261203T103910320920Z.json"
+    },
+    {
+      "period": "202501",
+      "path": "snapshots/202501/20261203T103916117351Z.json"
+    },
+    {
+      "period": "202502",
+      "path": "snapshots/202502/20261203T103732746615Z.json"
+    },
+    {
+      "period": "202503",
+      "path": "snapshots/202503/20261203T103701538499Z.json"
+    },
+    {
+      "period": "202504",
+      "path": "snapshots/202504/20261203T103637358672Z.json"
+    },
+    {
+      "period": "202505",
+      "path": "snapshots/202505/20261203T103609152041Z.json"
+    },
+    {
+      "period": "202506",
+      "path": "snapshots/202506/20261203T103536796831Z.json"
+    },
+    {
+      "period": "202507",
+      "path": "snapshots/202507/20261203T103456997045Z.json"
+    },
+    {
+      "period": "202508",
+      "path": "snapshots/202508/20261203T103429687489Z.json"
+    },
+    {
+      "period": "202509",
+      "path": "snapshots/202509/20261203T103408719560Z.json"
+    },
+    {
+      "period": "202510",
+      "path": "snapshots/202510/20261203T103333688312Z.json"
+    },
+    {
+      "period": "202511",
+      "path": "snapshots/202511/20261203T103306006050Z.json"
+    },
+    {
+      "period": "202512",
+      "path": "snapshots/202512/20261203T103240438236Z.json"
+    },
+    {
+      "period": "202601",
+      "path": "snapshots/202601/20261203T103215122875Z.json"
+    },
+    {
+      "period": "202602",
+      "path": "snapshots/202602/20261203T103157790232Z.json"
+    },
+    {
+      "period": "202603",
+      "path": "snapshots/202603/20261203T103141063803Z.json"
+    },
+    {
+      "period": "202604",
+      "path": "snapshots/202604/20261203T103112545269Z.json"
+    },
+    {
+      "period": "202605",
+      "path": "snapshots/202605/20261203T103522542558Z.json"
+    },
+    {
+      "period": "202606",
+      "path": "snapshots/202606/20261203T103014298619Z.json"
+    },
+    {
+      "period": "202607",
+      "path": "snapshots/202607/20261203T102956545256Z.json"
+    },
+    {
+      "period": "202608",
+      "path": "snapshots/202608/20261203T102918124494Z.json"
+    },
+    {
+      "period": "202609",
+      "path": "snapshots/202609/20261203T102853687012Z.json"
+    },
+    {
+      "period": "202610",
+      "path": "snapshots/202610/20261203T102826370920Z.json"
+    },
+    {
+      "period": "202611",
+      "path": "snapshots/202611/20261203T102812173827Z.json"
+    }
+  ]
+}
