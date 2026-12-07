@@ -1,0 +1,17 @@
+{
+  "period": "202302",
+  "parameters": {
+    "period": "202302",
+    "reporterCode": "152",
+    "cmdCode": "271112,271113",
+    "flowCode": "M",
+    "partnerCode": "0",
+    "partner2Code": "0",
+    "customsCode": "C00",
+    "motCode": "0",
+    "maxRecords": "10"
+  },
+  "request_url": "https://comtradeapi.un.org/public/v1/preview/C/M/HS?period=202302&reporterCode=152&cmdCode=271112%2C271113&flowCode=M&partnerCode=0&partner2Code=0&customsCode=C00&motCode=0&maxRecords=10",
+  "fetched_at": "2026-12-03T10:32:43.653681+00:00",
+  "response_text": "{\"elapsedTime\":\"4.3 secs\",\"count\":2,\"data\":[{\"typeCode\":\"C\",\"freqCode\":\"M\",\"refPeriodId\":20230201,\"refYear\":2023,\"refMonth\":2,\"period\":\"202302\",\"reporterCode\":152,\"reporterISO\":null,\"reporterDesc\":null,\"flowCode\":\"M\",\"flowDesc\":null,\"partnerCode\":0,\"partnerISO\":null,\"partnerDesc\":null,\"partner2Code\":0,\"partner2ISO\":null,\"partner2Desc\":null,\"classificationCode\":\"H6\",\"classificationSearchCode\":\"HS\",\"isOriginalClassification\":true,\"cmdCode\":\"271112\",\"cmdDesc\":null,\"aggrLevel\":null,\"isLeaf\":null,\"customsCode\":\"C00\",\"customsDesc\":null,\"mosCode\":\"0\",\"motCode\":0,\"motDesc\":null,\"qtyUnitCode\":-1,\"qtyUnitAbbr\":null,\"qty\":0.0,\"isQtyEstimated\":false,\"altQtyUnitCode\":8,\"altQtyUnitAbbr\":null,\"altQty\":88702825.573,\"isAltQtyEstimated\":false,\"netWgt\":null,\"isNetWgtEstimated\":false,\"grossWgt\":0.0,\"isGrossWgtEstimated\":false,\"cifvalue\":49325076.152,\"fobvalue\":40199478.033,\"primaryValue\":49325076.152,\"legacyEstimationFlag\":0,\"isReported\":false,\"isAggregate\":true},{\"typeCode\":\"C\",\"freqCode\":\"M\",\"refPeriodId\":20230201,\"refYear\":2023,\"refMonth\":2,\"period\":\"202302\",\"reporterCode\":152,\"reporterISO\":null,\"reporterDesc\":null,\"flowCode\":\"M\",\"flowDesc\":null,\"partnerCode\":0,\"partnerISO\":null,\"partnerDesc\":null,\"partner2Code\":0,\"partner2ISO\":null,\"partner2Desc\":null,\"classificationCode\":\"H6\",\"classificationSearchCode\":\"HS\",\"isOriginalClassification\":true,\"cmdCode\":\"271113\",\"cmdDesc\":null,\"aggrLevel\":null,\"isLeaf\":null,\"customsCode\":\"C00\",\"customsDesc\":null,\"mosCode\":\"0\",\"motCode\":0,\"motDesc\":null,\"qtyUnitCode\":8,\"qtyUnitAbbr\":null,\"qty\":7620203.038,\"isQtyEstimated\":false,\"altQtyUnitCode\":8,\"altQtyUnitAbbr\":null,\"altQty\":7620203.038,\"isAltQtyEstimated\":false,\"netWgt\":7620203.038,\"isNetWgtEstimated\":false,\"grossWgt\":0.0,\"isGrossWgtEstimated\":false,\"cifvalue\":4074686.287,\"fobvalue\":3399190.852,\"primaryValue\":4074686.287,\"legacyEstimationFlag\":0,\"isReported\":false,\"isAggregate\":true}],\"error\":\"\"}"
+}
