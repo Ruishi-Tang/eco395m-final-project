@@ -4,8 +4,8 @@ import argparse
 import json
 import os
 import time
-from decimal import Decimal
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
@@ -24,7 +24,7 @@ PRODUCTS = {
 
 
 def month_sequence(start_month, end_month):
-    """Return inclusive YYYYMM identifiers for a nonempty range of YYYY-MM months."""
+    """Return a list of YYYYMM strings from start_month to end_month (YYYY-MM)."""
     start = datetime.strptime(start_month, "%Y-%m").date()
     end = datetime.strptime(end_month, "%Y-%m").date()
     if start > end:
@@ -37,8 +37,10 @@ def month_sequence(start_month, end_month):
 
 
 def save_json(path, content):
-    """Atomically publish a complete JSON file on the same filesystem."""
-    with NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as f:
+    """Write content as UTF-8 JSON to path, replacing the file after a full write."""
+    with NamedTemporaryFile(
+        dir=path.parent, delete=False, mode="w", encoding="utf-8"
+    ) as f:
         temporary_path = Path(f.name)
         try:
             json.dump(content, f, ensure_ascii=False, indent=2)
@@ -49,17 +51,26 @@ def save_json(path, content):
 
 
 def parse_response(text, max_records):
-    """Reject API error envelopes and truncated previews before treating a month as fetched."""
+    """Parse JSON text and return the validated Comtrade response dictionary.
+
+    Reject API errors, inconsistent counts, and previews that reach max_records.
+    """
     response = json.loads(text, parse_float=Decimal)
     if response.get("error") or not isinstance(response.get("data"), list):
-        raise ValueError(f"Invalid UN Comtrade response: {str(response.get('error'))[:250]}")
-    if response.get("count") != len(response["data"]) or len(response["data"]) >= max_records:
+        raise ValueError(
+            f"Invalid UN Comtrade response: {str(response.get('error'))[:250]}"
+        )
+    record_count = len(response["data"])
+    if response.get("count") != record_count or record_count >= max_records:
         raise ValueError("Unexpected or truncated UN Comtrade result count.")
     return response
 
 
 def download_response(request_url, period):
-    """Retry brief server and rate-limit errors, leaving long quota waits to a later run."""
+    """Return UTF-8 response text for request_url, retrying transient failures.
+
+    The YYYYMM period identifies the affected month in retry-limit errors.
+    """
     for attempt in range(3):
         try:
             with urlopen(request_url, timeout=60) as response:
@@ -82,7 +93,7 @@ def download_response(request_url, period):
 
 
 def fetch_month(period):
-    """Archive an exact response and its query for Chile's world-total monthly imports."""
+    """Fetch Chile's imports for one YYYYMM period and return the saved JSON path."""
     parameters = {
         "period": period,
         "reporterCode": "152",
@@ -122,11 +133,13 @@ def collect_cl_gas(
     delay=10,
     verbose=False,
 ):
-    """Collect one request per month and publish a run only after all requested months return.
+    """Archive monthly imports and return the completed run ID as a string.
 
-    Recent months are revisited for revisions. A snapshot from the current UTC day
-    is reused on retry unless refresh_all is explicitly requested. A failed run keeps
-    its manifest and snapshots; readers of the latest run keep the prior completed run.
+    start_month and end_month are inclusive YYYY-MM dates. An omitted end_month
+    selects the last complete calendar month. Recheck the most recent
+    refresh_months for revisions, reusing snapshots from today unless refresh_all
+    is True. delay sets the minimum seconds between monthly requests. Set verbose
+    to True to print progress. Only a completed run becomes the latest run.
     """
     if delay < 0 or refresh_months < 0:
         raise ValueError("delay and refresh_months must be nonnegative.")
@@ -135,7 +148,9 @@ def collect_cl_gas(
     end_month = end_month or last_month.strftime("%Y-%m")
     periods = month_sequence(start_month, end_month)
     if periods[0] < "202101" or periods[-1] > last_month.strftime("%Y%m"):
-        raise ValueError("Choose months from January 2021 through the last completed month.")
+        raise ValueError(
+            "Choose months from January 2021 through the last completed month."
+        )
     refresh_from = last_month.year * 12 + last_month.month - 1 - refresh_months + 1
     run_id = now.strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = RAW_DIR / "runs" / run_id
@@ -155,8 +170,12 @@ def collect_cl_gas(
             cached = max((RAW_DIR / "snapshots" / period).glob("*.json"), default=None)
             month_index = int(period[:4]) * 12 + int(period[4:]) - 1
             recent = month_index >= refresh_from
-            fresh_today = cached is not None and cached.name.startswith(now.strftime("%Y%m%dT"))
-            download_needed = cached is None or refresh_all or (recent and not fresh_today)
+            fresh_today = cached is not None and cached.name.startswith(
+                now.strftime("%Y%m%dT")
+            )
+            download_needed = (
+                cached is None or refresh_all or (recent and not fresh_today)
+            )
             if download_needed:
                 if last_request_at is not None:
                     time.sleep(max(0, delay - (time.monotonic() - last_request_at)))
@@ -185,4 +204,7 @@ if __name__ == "__main__":
     parser.add_argument("--end")
     parser.add_argument("--refresh-all", action="store_true")
     args = parser.parse_args()
-    print("Completed run:", collect_cl_gas(args.start, args.end, args.refresh_all, verbose=True))
+    print(
+        "Completed run:",
+        collect_cl_gas(args.start, args.end, args.refresh_all, verbose=True),
+    )
