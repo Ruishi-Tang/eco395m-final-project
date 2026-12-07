@@ -1,0 +1,413 @@
+{
+  "gas": {
+    "run_id": "20261207T145951144863Z",
+    "run_status": "complete",
+    "start_month": "2021-01",
+    "end_month": "2026-11",
+    "series": [
+      {
+        "series_id": "US_lng",
+        "series_name": "U.S. LNG imports",
+        "source_series_id": "271111",
+        "unit": "USD/kg",
+        "valid_months": 67,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-08",
+        "missing_months": [
+          "2025-10",
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "missing_by_reason": {
+          "source_returned_no_rows": 4
+        },
+        "missing_reasons_by_month": {
+          "2025-10": "source_returned_no_rows",
+          "2026-09": "source_returned_no_rows",
+          "2026-10": "source_returned_no_rows",
+          "2026-11": "source_returned_no_rows"
+        },
+        "observed_months_with_estimated_net_weight": 67
+      },
+      {
+        "series_id": "US_natural_gas_gaseous",
+        "series_name": "U.S. gaseous natural gas imports",
+        "source_series_id": "271121",
+        "unit": "USD/kg",
+        "valid_months": 68,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-08",
+        "missing_months": [
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "missing_by_reason": {
+          "source_returned_no_rows": 3
+        },
+        "missing_reasons_by_month": {
+          "2026-09": "source_returned_no_rows",
+          "2026-10": "source_returned_no_rows",
+          "2026-11": "source_returned_no_rows"
+        },
+        "observed_months_with_estimated_net_weight": 68
+      },
+      {
+        "series_id": "US_ethane",
+        "series_name": "U.S. ethane imports (HTSUS 2711190010)",
+        "source_series_id": "2711190010",
+        "unit": "USD/kg",
+        "valid_months": 3,
+        "requested_months": 71,
+        "first_month": "2021-03",
+        "last_month": "2024-01",
+        "missing_months": [
+          "2021-01",
+          "2021-02",
+          "2021-04",
+          "2021-05",
+          "2021-06",
+          "2021-07",
+          "2021-08",
+          "2021-10",
+          "2021-11",
+          "2021-12",
+          "2022-01",
+          "2022-02",
+          "2022-03",
+          "2022-04",
+          "2022-05",
+          "2022-06",
+          "2022-07",
+          "2022-08",
+          "2022-09",
+          "2022-10",
+          "2022-11",
+          "2022-12",
+          "2023-01",
+          "2023-02",
+          "2023-03",
+          "2023-04",
+          "2023-05",
+          "2023-06",
+          "2023-07",
+          "2023-08",
+          "2023-09",
+          "2023-10",
+          "2023-11",
+          "2023-12",
+          "2024-02",
+          "2024-03",
+          "2024-04",
+          "2024-05",
+          "2024-06",
+          "2024-07",
+          "2024-08",
+          "2024-09",
+          "2024-10",
+          "2024-11",
+          "2024-12",
+          "2025-01",
+          "2025-02",
+          "2025-03",
+          "2025-04",
+          "2025-05",
+          "2025-06",
+          "2025-07",
+          "2025-08",
+          "2025-09",
+          "2025-10",
+          "2025-11",
+          "2025-12",
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04",
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08",
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "missing_by_reason": {
+          "source_returned_no_rows": 49,
+          "source_rows_with_zero_activity": 16,
+          "missing_or_nonpositive_cif_or_net_weight": 3
+        },
+        "missing_reasons_by_month": {
+          "2021-01": "source_returned_no_rows",
+          "2021-02": "source_returned_no_rows",
+          "2021-04": "source_rows_with_zero_activity",
+          "2021-05": "source_rows_with_zero_activity",
+          "2021-06": "source_rows_with_zero_activity",
+          "2021-07": "source_rows_with_zero_activity",
+          "2021-08": "source_rows_with_zero_activity",
+          "2021-10": "source_rows_with_zero_activity",
+          "2021-11": "source_rows_with_zero_activity",
+          "2021-12": "source_rows_with_zero_activity",
+          "2022-01": "source_returned_no_rows",
+          "2022-02": "source_returned_no_rows",
+          "2022-03": "source_returned_no_rows",
+          "2022-04": "source_returned_no_rows",
+          "2022-05": "source_returned_no_rows",
+          "2022-06": "source_returned_no_rows",
+          "2022-07": "missing_or_nonpositive_cif_or_net_weight",
+          "2022-08": "source_rows_with_zero_activity",
+          "2022-09": "missing_or_nonpositive_cif_or_net_weight",
+          "2022-10": "source_rows_with_zero_activity",
+          "2022-11": "source_rows_with_zero_activity",
+          "2022-12": "missing_or_nonpositive_cif_or_net_weight",
+          "2023-01": "source_returned_no_rows",
+          "2023-02": "source_returned_no_rows",
+          "2023-03": "source_returned_no_rows",
+          "2023-04": "source_returned_no_rows",
+          "2023-05": "source_returned_no_rows",
+          "2023-06": "source_returned_no_rows",
+          "2023-07": "source_returned_no_rows",
+          "2023-08": "source_returned_no_rows",
+          "2023-09": "source_returned_no_rows",
+          "2023-10": "source_returned_no_rows",
+          "2023-11": "source_returned_no_rows",
+          "2023-12": "source_returned_no_rows",
+          "2024-02": "source_rows_with_zero_activity",
+          "2024-03": "source_rows_with_zero_activity",
+          "2024-04": "source_returned_no_rows",
+          "2024-05": "source_returned_no_rows",
+          "2024-06": "source_returned_no_rows",
+          "2024-07": "source_returned_no_rows",
+          "2024-08": "source_returned_no_rows",
+          "2024-09": "source_returned_no_rows",
+          "2024-10": "source_returned_no_rows",
+          "2024-11": "source_returned_no_rows",
+          "2024-12": "source_returned_no_rows",
+          "2025-01": "source_returned_no_rows",
+          "2025-02": "source_returned_no_rows",
+          "2025-03": "source_returned_no_rows",
+          "2025-04": "source_returned_no_rows",
+          "2025-05": "source_returned_no_rows",
+          "2025-06": "source_returned_no_rows",
+          "2025-07": "source_returned_no_rows",
+          "2025-08": "source_rows_with_zero_activity",
+          "2025-09": "source_rows_with_zero_activity",
+          "2025-10": "source_rows_with_zero_activity",
+          "2025-11": "source_returned_no_rows",
+          "2025-12": "source_returned_no_rows",
+          "2026-01": "source_returned_no_rows",
+          "2026-02": "source_returned_no_rows",
+          "2026-03": "source_returned_no_rows",
+          "2026-04": "source_returned_no_rows",
+          "2026-05": "source_returned_no_rows",
+          "2026-06": "source_returned_no_rows",
+          "2026-07": "source_returned_no_rows",
+          "2026-08": "source_returned_no_rows",
+          "2026-09": "source_returned_no_rows",
+          "2026-10": "source_returned_no_rows",
+          "2026-11": "source_returned_no_rows"
+        },
+        "observed_months_with_estimated_net_weight": 0
+      },
+      {
+        "series_id": "US_propane",
+        "series_name": "U.S. propane imports",
+        "source_series_id": "271112",
+        "unit": "USD/kg",
+        "valid_months": 68,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-08",
+        "missing_months": [
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "missing_by_reason": {
+          "source_returned_no_rows": 3
+        },
+        "missing_reasons_by_month": {
+          "2026-09": "source_returned_no_rows",
+          "2026-10": "source_returned_no_rows",
+          "2026-11": "source_returned_no_rows"
+        },
+        "observed_months_with_estimated_net_weight": 56
+      },
+      {
+        "series_id": "US_butanes",
+        "series_name": "U.S. butanes imports",
+        "source_series_id": "271113",
+        "unit": "USD/kg",
+        "valid_months": 68,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-08",
+        "missing_months": [
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "missing_by_reason": {
+          "source_returned_no_rows": 3
+        },
+        "missing_reasons_by_month": {
+          "2026-09": "source_returned_no_rows",
+          "2026-10": "source_returned_no_rows",
+          "2026-11": "source_returned_no_rows"
+        },
+        "observed_months_with_estimated_net_weight": 56
+      }
+    ]
+  },
+  "oil": {
+    "run_id": "20261203T084042286541Z",
+    "run_status": "complete",
+    "start_month": "2021-01",
+    "end_month": "2026-11",
+    "series": [
+      {
+        "series_id": "US_crude_oil_Brent",
+        "series_name": "Europe Brent Spot Price FOB",
+        "source_series_id": "RBRTE",
+        "unit": "USD/barrel",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": []
+      }
+    ],
+    "source_release_dates_eia": {
+      "RBRTE": "12/2/2026"
+    }
+  },
+  "gasoline": {
+    "run_id": "20261203T220656566024Z",
+    "run_status": "complete",
+    "start_month": "2021-01",
+    "end_month": "2026-11",
+    "series": [
+      {
+        "series_id": "US_gasoline_regular_tax_inclusive",
+        "series_name": "U.S. Regular gasoline, official tax-inclusive retail",
+        "source_series_id": "EMM_EPMR_PTE_NUS_DPG",
+        "unit": "USD/US_gallon",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": [],
+        "original_grade": "Regular",
+        "price_type": "retail_tax_inclusive"
+      },
+      {
+        "series_id": "US_gasoline_regular_pretax_estimated",
+        "series_name": "U.S. Regular gasoline, estimated pre-tax retail",
+        "source_series_id": null,
+        "unit": "USD/US_gallon",
+        "valid_months": 69,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-09",
+        "missing_months": [
+          "2026-10",
+          "2026-11"
+        ],
+        "original_grade": "Regular",
+        "price_type": "retail_pretax_estimated"
+      },
+      {
+        "series_id": "US_gasoline_midgrade_tax_inclusive",
+        "series_name": "U.S. Midgrade gasoline, official tax-inclusive retail",
+        "source_series_id": "EMM_EPMM_PTE_NUS_DPG",
+        "unit": "USD/US_gallon",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": [],
+        "original_grade": "Midgrade",
+        "price_type": "retail_tax_inclusive"
+      },
+      {
+        "series_id": "US_gasoline_midgrade_pretax_estimated",
+        "series_name": "U.S. Midgrade gasoline, estimated pre-tax retail",
+        "source_series_id": null,
+        "unit": "USD/US_gallon",
+        "valid_months": 69,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-09",
+        "missing_months": [
+          "2026-10",
+          "2026-11"
+        ],
+        "original_grade": "Midgrade",
+        "price_type": "retail_pretax_estimated"
+      },
+      {
+        "series_id": "US_gasoline_premium_tax_inclusive",
+        "series_name": "U.S. Premium gasoline, official tax-inclusive retail",
+        "source_series_id": "EMM_EPMP_PTE_NUS_DPG",
+        "unit": "USD/US_gallon",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": [],
+        "original_grade": "Premium",
+        "price_type": "retail_tax_inclusive"
+      },
+      {
+        "series_id": "US_gasoline_premium_pretax_estimated",
+        "series_name": "U.S. Premium gasoline, estimated pre-tax retail",
+        "source_series_id": null,
+        "unit": "USD/US_gallon",
+        "valid_months": 69,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-09",
+        "missing_months": [
+          "2026-10",
+          "2026-11"
+        ],
+        "original_grade": "Premium",
+        "price_type": "retail_pretax_estimated"
+      }
+    ],
+    "tax_component_source": "https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php",
+    "litres_per_us_gallon": "3.785411784"
+  },
+  "energy": {
+    "run_id": "20261207T150937513709Z",
+    "run_status": "complete",
+    "start_month": "2021-01",
+    "end_month": "2026-11",
+    "series": [
+      {
+        "series_id": "US_crude_oil_WTI_spot",
+        "series_name": "Cushing, OK WTI Spot Price FOB",
+        "source_series_id": "PET.RWTC.M",
+        "unit": "USD/barrel",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": []
+      },
+      {
+        "series_id": "US_natural_gas_Henry_Hub_spot",
+        "series_name": "Henry Hub Natural Gas Spot Price",
+        "source_series_id": "NG.RNGWHHD.M",
+        "unit": "USD/MMBtu",
+        "valid_months": 71,
+        "requested_months": 71,
+        "first_month": "2021-01",
+        "last_month": "2026-11",
+        "missing_months": []
+      }
+    ]
+  }
+}
