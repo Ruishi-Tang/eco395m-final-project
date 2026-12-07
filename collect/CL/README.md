@@ -1,30 +1,53 @@
-# Chile monthly propane and butanes import prices
+# Chilean gasoline, propane and butanes
 
-These two series measure the average price per kilogram of Chile's monthly imports from all trading partners. The source is the [UN Comtrade API](https://comtrade.un.org/en/api-docs). The collector queries monthly merchandise imports (reporter 152, world partner 0) for liquefied propane (HS 271112) and liquefied butanes (HS 271113), using world totals across customs procedures and modes of transport.
+The project tracks three gasoline grades at the pump (CLP/litre) and two liquefied gases at the import border (USD/kg). Coverage begins in January 2021.
 
-## Reproduce the published prices
+## Gasoline pump prices
 
-Run the following command from the project root with Python 3.10 or later. It reads the archived responses, builds the three shared tables in memory, and prints their row counts. The supplied run returns 1 data source, 2 price series and 136 observations.
+Chile’s National Energy Commission (CNE) publishes regional pump prices in an Excel workbook. We download it from the CNE catalogue and keep `Gasolina 93 sp`, `Gasolina 95 sp` and `Gasolina 97 sp` as separate series. The grade labels give the research octane number (RON). [CNE hydrocarbons statistics](https://www.cne.cl/estadisticas/hidrocarburo/)
+
+For each grade and calendar month, we sum the prices at the 16 monitored locations and divide by 16. The Metropolitan Region and each of the 15 named cities receive equal weight. If any location lacks a positive, finite price, we leave that grade-month missing.
+
+The average describes public pump prices at the monitored locations. It uses no sales weights or tax adjustment. The separate CNE tax breakdown covers only 93 RON in the Metropolitan Region. We assign each workbook row to its calendar month. The last row is dated November 9, 2026, so that observation describes prices reported by that date.
+
+## Propane and butanes import unit values
+
+We query UN Comtrade for Chile’s monthly imports from all partners (reporter 152, partner 0). We use the world total for liquefied propane (HS 271112) and liquefied butanes (HS 271113) and archive each response with its query and retrieval time. [UN Comtrade API](https://comtrade.un.org/en/api-docs)
+
+For each product and month, we divide CIF import value in USD (`cifvalue`, including cost, insurance and freight) by net weight in kilograms (`netWgt`). Both inputs must be positive and finite. This import unit value can change with the mix of shipments as well as with prices.
+
+## Coverage of the December 3, 2026 snapshots
+
+The archived runs cover January 2021 through November 2026, a window of 71 months.
+
+| Series | Months with a price | Coverage notes |
+|---|---:|---|
+| Gasoline, 93 / 95 / 97 RON | 71 of 71 per grade | All 16 location prices are available for each grade and month. |
+| Propane | 67 of 71 | Net weight was missing in February and June 2023. Comtrade returned no record for October or November 2026. |
+| Butanes | 69 of 71 | Comtrade returned no record for October or November 2026. |
+
+The 3,408 location prices yield 213 gasoline averages. Comtrade yields 136 import unit values. Its raw responses flag estimated net weights for 18 included propane observations and zero butanes observations. We leave gaps unfilled. An empty response can change in a later release.
+
+## Reproduce the results
+
+From the repository root, with the project dependencies installed (including `openpyxl`), run the two offline processors. On Windows, you can use `py` in place of `python`.
 
 ```bash
-python -m collect.CL.process_CL_gas_derivatives_C3_C4 --run-id 20261203T103916589636Z
+python -m collect.CL.process_CL_oil --run-id 20261203T102900108576Z --export-csv
+python -m collect.CL.process_CL_gas --run-id 20261203T103916589636Z --export-csv
 ```
 
-For each product and month the processor divides the CIF import value in USD (`cifvalue`, including cost, insurance and freight) by the net weight in kilograms (`netWgt`). Each valid result is a monthly import unit value in USD/kg. Changes can reflect the mix of imports as well as changes in prices. Months with an absent, non-finite or nonpositive numerator or denominator produce no observation. There is no interpolation, zero-filling or currency conversion.
+The `CL_oil` scripts handle gasoline. Each processor returns `data_sources`, `price_series` and `price_observations`. The optional `--export-csv` writes these tables under `data/processed/CL/oil/` or `data/processed/CL/gas/`. The shared database workflow handles conversion from CLP/L to USD/L.
 
-The collector keeps each API response with its query and retrieval time in `data/raw/CL/gas/snapshots/`. A completed run manifest lists the exact snapshots used. The latest successful manifest is selected when the run ID is omitted. To refresh from Comtrade, run `python -m collect.CL.collect_CL_gas_derivatives_C3_C4 --start 2021-01`. It requests through the last completed calendar month, revisits recent months for revisions and reuses older snapshots. Use `--refresh-all` to revisit the entire window.
+To regenerate the location-level inputs, use `--regional-csv` in place of `--export-csv` in the gasoline command. The tests below check each grade’s first and last prices against the workbook, equal weighting and the treatment of invalid or missing inputs. [Location-level CSV](../../data/processed/CL/oil_review/regional_pump_prices.csv)
 
-## Coverage of the December 3, 2026 snapshot
+```bash
+python -m unittest discover -s tests -p test_cl_gasoline.py -v
+```
 
-| Product | Valid months out of 71 queried | Gaps in the archived responses |
-|---|---:|---|
-| Propane | 67 | February and June 2023 have no usable net weight. October and November 2026 returned no records. |
-| Butanes | 69 | October and November 2026 returned no records. |
+To refresh the sources, run the collectors below. Each saves a run ID under `data/raw/CL/oil/` or `data/raw/CL/gas/`. Omitting `--run-id` from a processor selects its latest completed run. The Comtrade collector reuses older snapshots unless you add `--refresh-all`.
 
-The requested window was January 2021 through November 2026. An empty response documents what was available on the retrieval date and may change after revision. Comtrade flagged the net weights as estimated for 18 included propane observations and zero included butanes observations. These flags remain in the raw responses.
-
-## Outputs and project integration
-
-`process_cl_gas_derivatives_c3_c4(export_csv=False, run_id=None)` returns lists of records for `data_sources`, `price_series` and `price_observations`. The observation month is a first-of-month Python date, the unit value is a Decimal, and the retrieval timestamp includes its timezone. Comtrade supplies no update timestamp in these records, so that field is None. Add `--export-csv` to the reproduction command to regenerate the three files under `data/processed/CL/gas/`.
-
-The shared processor discovers `collect/CL/process_CL_gas_derivatives_C3_C4.py` by filename and calls `process_cl_gas_derivatives_c3_c4`. The team's database entry point is `python -m database.setup_database --countries CL`. It loads all available Chile processors and needs their raw snapshots plus the team's database configuration. Reproducing these two series uses only the archived Comtrade data and the Python standard library.
+```bash
+python -m collect.CL.collect_CL_oil --start 2021-01
+python -m collect.CL.collect_CL_gas --start 2021-01
+```
