@@ -1,271 +1,174 @@
 # Multi-Country Energy Price Dashboard
 
-## Project Goal
+## Contents
 
-Build an updateable energy price dashboard using Python, PostgreSQL, and
-Streamlit. Collect prices from multiple sources, standardize their metadata,
-and make source coverage and update dates visible to users.
+- [1. Introduction](#1-introduction)
+- [2. Data Sources and Coverage](#2-data-sources-and-coverage)
+- [3. Data Processing and Standardization](#3-data-processing-and-standardization)
+- [4. Database and Dashboard Architecture](#4-database-and-dashboard-architecture)
+- [5. Results and Validation](#5-results-and-validation)
+- [6. Limitations and Future Extensions](#6-limitations-and-future-extensions)
 
-Current integration includes US, France, Japan, Chile and New Zealand price
-pipelines, plus a separately labeled Dubai crude benchmark. Product coverage
-and source-specific limitations are documented below; not every country has
-every planned product.
+## 1. Introduction
 
-## Table of Contents
+### 1.1 Project Motivation and Objective
 
-1. [Project Scope and Platform Modules](#1-project-scope-and-platform-modules)
-2. [Data Sources](#2-data-sources)
-3. [Methodology](#3-methodology)
-4. [Platform Results and Dashboard](#4-platform-results-and-dashboard)
-5. [Limitations](#5-limitations)
-6. [Extensions](#6-extensions)
-7. [Reproducing the Project](#7-reproducing-the-project)
+Energy price data are published across different websites, currencies, units, and
+reporting schedules, making them difficult to access and compare. This project
+develops a multi-country energy price dashboard supported by a reproducible Python
+and PostgreSQL pipeline that brings these sources together and supports regular
+data updates.
 
-## 1. Project Scope and Platform Modules
+### 1.2 Countries and Energy Products
 
-- Countries and products: final coverage table to be added.
-- Modules: collection, processing, database loading, querying, and dashboard.
-- Scope: a data platform; no causal or regression analysis is currently included.
+The project covers the United States, France, Japan, Chile, and New Zealand, using
+monthly observations from January 2021 onward where available. Data are organized
+into two levels:
 
-## 2. Data Sources
+- **Crude oil and natural gas:** national import prices and relevant market benchmarks.
+- **Gasoline and natural gas derivatives:** countries' original gasoline grades,
+  including regular and premium categories, and propane (C3) and butanes (C4).
 
-### 2.1 Crude Oil
+Product availability varies by country. Original classifications and price
+definitions are retained because currency and unit conversion alone cannot make
+all products directly comparable.
 
-To add: providers, benchmark definitions, coverage, units, and access methods.
+### 1.3 Project Workflow
 
-### 2.2 Gasoline
+Python retrieves and processes the source data, then loads monthly prices into
+PostgreSQL. The database applies currency and unit conversions, and the dashboard
+displays price histories, sources, and coverage. A unified scheduled update workflow
+remains under development.
 
-- New Zealand: [MBIE weekly fuel monitoring](https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-statistics/weekly-fuel-price-monitoring), obtained through [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp).
-- To add: other countries, original grades, classification references, and coverage.
+## 2. Data Sources and Coverage
 
-### 2.3 Gas Products
+### 2.1 Crude Oil and Natural Gas
 
-- New Zealand: [UN Comtrade](https://comtrade.un.org/en/api-docs), propane and butanes CIF import unit values.
-- To add: other countries, product definitions, missing months, and estimation flags.
+We collect national import prices and market benchmarks from the following sources:
 
-### 2.4 Exchange Rates
+| Country | Data | Source | Access |
+|---|---|---|---|
+| United States | WTI crude oil and Henry Hub natural gas spot prices | [EIA](https://www.eia.gov/opendata/) | API |
+| France | Crude oil import prices and PEG natural gas spot prices | [SDES](https://www.statistiques.developpement-durable.gouv.fr/) | API |
+| Japan | Crude oil and LNG import prices | [Japan Customs](https://www.customs.go.jp/toukei/info/index_e.htm) and [World Bank](https://www.worldbank.org/en/research/commodity-markets) | CSV and Excel |
+| Chile | Crude oil and LNG import prices | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/) | Excel |
+| New Zealand | Dubai crude oil benchmark | [World Bank](https://www.worldbank.org/en/research/commodity-markets) | Excel |
 
-- [Frankfurter](https://frankfurter.dev/): NZD, EUR and JPY use ECB rates; CLP
-  support uses Banco Central de Chile rates when required by price data.
-- Monthly means use unique published daily USD-per-currency rates. Missing
-  history is fetched once; the current month refreshes at most once per UTC day.
+For New Zealand, we use Dubai crude as an international reference rather than a
+domestic price. The Reserve Bank of New Zealand identifies Dubai crude as a
+relevant benchmark for the country. No New Zealand-specific natural gas price
+is included. [RBNZ](https://www.rbnz.govt.nz/monetary-policy/monetary-policy-statement/monetary-policy-statements/2026/may-270/monetary-policy-statement-may-2026/web-version)
 
-For each dataset, document the original collection method, relevant fields,
-price basis, licence, latest observation, and what the data do not cover.
+### 2.2 Gasoline Grades and Natural Gas Derivatives
 
-## 3. Methodology
+Gasoline data retain each source's original grade names, including regular and
+premium categories. Natural gas derivatives mainly cover propane (C3) and butanes
+(C4). Blank entries below are reserved for teammates.
 
-### 3.1 Data Collection and Updates
+| Country | Gasoline source | C3/C4 source |
+|---|---|---|
+| United States | | |
+| France | | |
+| Japan | | |
+| Chile | | |
+| New Zealand | MBIE, downloaded through [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp) | [UN Comtrade](https://comtrade.un.org/en/api-docs) |
 
-Document API/file access, request intervals, raw snapshots, and source delays.
+### 2.3 Collection Methods and Source Verification
 
-### 3.2 Processing and Standardization
+Most data come from official APIs or automated file downloads. Where direct
+access is restricted or unreliable, third-party websites provide an alternative.
 
-Document monthly aggregation, preservation of source-native gasoline grades,
-missing-value handling, CIF value/net-weight calculations, units, and monthly
-mean exchange rates. Do not map gasoline grades into common cross-country
-Regular/Premium categories.
+Comparisons with official data found no differences or differences below **1%**
+for the third-party datasets checked. Each series is linked to its source
+information in the database.
 
-### 3.3 PostgreSQL Structure
+### 2.4 Key Variables, Coverage, and Missing Data
 
-Tables in the `energy` schema:
+Each observation is linked to its country or market, product, original grade,
+month, price, currency, unit, and source.
 
-- `data_sources`
-- `price_series`
-- `price_observations`
-- `exchange_rates`
+Most requested data are available from January 2021 onward, with occasional
+missing months. Some sources have only been updated through certain months of
+2026. We will continue monitoring these sources and updating the database as
+new observations become available. Missing prices remain gaps rather than
+being filled with zeros.
 
-Integrated query view: `energy.v_monthly_prices`.
+## 3. Data Processing and Standardization
 
-To add: relationship diagram, keys, update logic, and conversion formulas.
+### 3.1 Monthly Data Preparation
 
-### 3.4 Python Query Interface
+All price series use a monthly frequency. Data already published monthly are kept at that frequency.
 
-To add: examples using `query_prices()` and `list_series()` for Streamlit.
+| Country | Data | Processing notes |
+|---|---|---|
+| United States | Crude oil and natural gas | |
+| France | Crude oil and natural gas | |
+| Japan | Crude oil and LNG | Crude prices are calculated from import value and volume; verified third-party backups are available |
+| Chile | Crude oil and LNG | |
+| New Zealand | Gasoline | Weekly observations are averaged within each month; downloaded through Figure.NZ |
+| New Zealand | Propane and butanes | Monthly CIF import value divided by net weight |
+| New Zealand | Dubai crude reference | |
 
-## 4. Platform Results and Dashboard
+### 3.2 Exchange Rates
 
-### 4.1 Implemented Pipeline
+Exchange rates are obtained through [Frankfurter](https://frankfurter.dev/) using official central-bank sources. Monthly averages of published daily rates are used to convert prices into USD.
 
-To add: verified coverage, record counts, missing data, and update results.
+### 3.3 Standardized Units
 
-### 4.2 Streamlit Interface
+| Product | Standard unit |
+|---|---|
+| Gasoline | USD/litre |
+| Crude oil | USD/barrel |
+| Natural gas and LNG | USD/MMBtu |
+| Propane and butanes | USD/kg |
 
-Planned: country/product/grade/date filters, original and USD price displays,
-price history, source information, latest observation dates, and data downloads.
+Chile’s LNG prices require a mass-to-energy conversion. We use **52.54 MMBtu per tonne**, a reference factor published in Santos’ LNG conversion table. It is a reference value rather than a measured heating value for each Chilean shipment. [Santos, conversion factors, p. 19](https://announcements.asx.com.au/asxpdf/20261022/pdf/075mplb7bxbhld.pdf#page=19)
 
-To add: screenshots, launch command, and deployment link when available.
+## 4. Database and Dashboard Architecture
 
-## 5. Limitations
+### 4.1 Database Configuration
 
-- Figure.NZ may lag behind MBIE publication.
-- Gas import unit values differ from gasoline retail prices.
-- **L01 — Gasoline grade comparability:** Preserve each country's original
-  gasoline grades rather than assigning common Regular/Premium or RON groups.
-  Octane rating systems (AKI/RON), octane specifications, and ethanol content
-  differ across countries. Prices can be displayed together, but cross-country
-  differences must not be interpreted as prices for identical fuel specifications.
-  Currency and unit conversion do not remove these specification differences.
-- Missing observations, estimated weights, and source revisions affect coverage.
-- Automated downloads depend on source availability and access restrictions.
-
-## 6. Extensions
-
-To add: additional countries/currencies, improved source freshness, scheduled
-updates, failure reporting, and a unified reproduction entry point.
-
-## 7. Reproducing the Project
-
-### 7.1 Environment and Database Configuration
-
-To add: tested Python version, dependency installation, an existing local/cloud
-PostgreSQL database, and `.env.example` instructions. Never commit `.env`.
-
-### 7.2 Required Online Reproduction
-
-The required reproduction path is fresh online collection, processing and loading
-into the reviewer's own PostgreSQL database. It must not depend on the author's
-Cloud SQL instance. A unified online runner remains to be implemented. Saved raw
-runs support provenance and optional replay, but do not replace online reproduction.
-
-### 7.3 Refreshing from Online Sources
-
-Document collector commands, then run from the repository root:
-
-```bash
-python -m database.setup_database
-```
-
-Setup processes saved price snapshots; it does not run the price collectors.
-Document FX snapshot reuse with `--fx-run-id` and source-dependent update delays.
-
-### 7.4 Verification and Dashboard Launch
-
-To add: standalone verification instructions, expected outputs, and the Streamlit
-launch command. Verify reproduction on a fresh PostgreSQL database before submission.
-
-
-### Japan crude oil and natural gas: source fallback
-
-Japan crude oil uses [Japan Customs monthly imports](https://www.customs.go.jp/toukei/suii/html/data/d61ma.csv)
-(quantity in kL, value in thousand JPY, processed to JPY/kL). Japan LNG uses the
-[World Bank Pink Sheet](https://www.worldbank.org/en/research/commodity-markets)
-in USD/MMBtu; the collector discovers the current monthly workbook link.
-These are automatic HTTP file downloads, rather than JSON APIs.
-
-If an official download fails, the collector waits 10 seconds and tries one
-verified third-party source: [Sankyo Chemical](https://www.sankyo-chem.com/news/post-9275/)
-for crude oil, or [Eco3min CSV](https://eco3min.fr/dataset/lng-japan-price.csv) for LNG.
-On December 3, 2026, all 71 overlapping LNG months matched exactly; the maximum
-relative crude-oil difference across 70 months was 0.1105%. The crude backup
-uses a more detailed commodity code and is an approximation, not the identical
-Customs series. Historical comparison limits are 0.2% for crude and 0.01% for LNG.
-A backup must also overlap at least 12 reference months, reach the latest
-verified official month, and lag the requested ending month by no more than
-one month. These checks do not independently verify future observations.
-
-Source switches issue a warning and are recorded in raw-run manifests and
-returned source metadata. Failed runs do not replace the last successful
-pointer, and no old snapshot is silently presented as a successful new download.
-If both sources fail or the backup fails validation, collection raises an error.
-Reproduction therefore still depends on source availability. The latest two
-LNG months may be World Bank estimates and can subsequently be revised.
-`collect/JP/fallback_reference.json` contains official values for comparison only;
-it is never used to produce price observations. CSV export remains optional.
-
-The shared setup discovers `collect/XX/process_XX_product.py` modules automatically;
-each must expose `process_xx_product(export_csv=False)` returning the three record
-lists. All five country codes now have processed observations. Run
-`python -m database.setup_database` to process saved raw data, obtain the required
-monthly FX means, and load it. To select a subset explicitly, use
-`python -m database.setup_database --countries US FR JP NZ`.
-
-Setup obtains monthly USD exchange-rate means for NZD, EUR and JPY from ECB rates
-and CLP from Banco Central de Chile rates, through Frankfurter. Currency caches
-are isolated; daily/current-month refresh behavior is retained. USD needs no FX
-request. The view supports crude kL to barrel and natural-gas MMBtu, GJ and MWh
-energy-unit conversion; volume-to-energy conversion is not inferred. Current
-code and available sources have been tested. Five-country processing has passed;
-this does not mean every planned product module is present or that a fresh
-PostgreSQL database has been rebuilt and verified.
-
-
-### France crude oil and natural gas
-
-The [SDES DiDo API](https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8d77c639-f1a7-4a72-b8fc-49d0a834c77e)
-provides both monthly series. `collect_FR_crude_oil_and_gas.py` discovers the latest
-release metadata, waits 10 seconds, and downloads a JSON export pinned to that
-release. No API key is required. Processing returns the agreed three lists;
-CSV export is optional, and source timestamps refer to datafile updates.
-
-As checked on December 3, 2026, `PMI_BRUT_DB` covers January 2021–August 2026
-(68 observations, USD/barrel); `PRIXG_GAZ_PEG` covers January 2021–September 2026
-(69 observations, EUR/MWh). These are French crude import averages and a French
-wholesale gas hub benchmark, respectively. They are not Brent or UK NBP, and
-are not the same market basis as Japan's LNG import price. Different publication
-lags and missing months remain visible; no values are filled or extrapolated.
-The API's latest release is discovered on each collection, with no hardcoded
-release month. Download failures raise an error and preserve the successful
-run pointer; no unverified third-party replacement is configured for France.
-
-
-### Chile crude oil and LNG imports
-
-The [CNE hydrocarbons statistics page](https://www.cne.cl/estadisticas/hidrocarburo/)
-links to the current national import workbook. The collector discovers this link
-on every online run instead of fixing the upload year/month. It saves the page,
-original XLSX and a manifest, with a 10-second interval between requests. This is
-an automatic official file download, not a JSON API. A failed download raises
-an error and leaves the last successful raw-run pointer unchanged.
-
-As checked on December 3, 2026, both the `CRUDO` and `GAS NATURAL LICUADO` sheets
-provide 68 valid monthly prices from January 2021 through August 2026. Crude oil
-is USD/barrel; LNG is USD/tonne. National totals are used, not a simple average
-of regional prices. Annual totals and zero-volume placeholder months are
-excluded. LNG refers to liquefied imports and excludes pipeline gas. File-level
-HTTP update timestamps, when available, do not identify each price's revision date.
-
-Processing returns the three agreed record lists, with no CSV export by default.
-Original mass-based LNG prices are retained. The project adopts a fixed heating
-value of **52.54 MMBtu/tonne** for `CL_natural_gas_LNG_import_CIF` only. The database
-view calculates the estimated energy-based price as:
-
-```text
-USD/MMBtu = USD/tonne / 52.54
-```
-
-`value` and `value_usd` retain USD/tonne; `unit` remains `tonne`.
-`standard_unit` is `MMBtu`, `unit_conversion_factor` is `52.54`, and
-`value_usd_standard_unit` contains the estimated USD/MMBtu price. For example,
-525.40 USD/tonne corresponds to 10.00 USD/MMBtu under this assumption.
-
-This is a documented project assumption, not a measured monthly heating value
-provided by CNE. Actual LNG composition can differ, so these converted prices
-must be identified as estimates in the dashboard and cross-country comparisons.
-The factor is not applied to pipeline gas, other countries' LNG, propane or
-butanes. No price observations are overwritten or added by this view conversion.
-Data collection does not guarantee the latest calendar month's price is published.
-
-
-### Dubai crude benchmark in the NZ workflow
-
-Per the project decision, the NZ workflow collects the World Bank Pink Sheet's
-`Crude oil, Dubai` monthly series in USD/barrel. It does not collect the proposed
-US/Europe/Japan natural-gas average. Existing NZ propane/butanes data are unchanged.
-
-Dubai is an international crude benchmark, not a New Zealand import or production
-price. Its series ID is `BENCHMARK_crude_oil_Dubai_spot`; `market_scope` is
-`benchmark` and `country_code` is NULL. The `collect/NZ/` directory denotes the
-workflow assignment, not source geography. Dashboards must identify this as a
-reference series rather than label it a New Zealand national price.
-The collector discovers the current official workbook link, waits 10 seconds
-between requests, and raises an error if a download fails. No unverified backup
-is substituted. CSV export is optional, and processing does not call a check file.
-
-
-### US EIA API key
-
-The US collector uses `EIA_API_KEY` from the local `.env` when configured;
-otherwise it uses EIA's public `DEMO_KEY`. A personal key is optional, and there
-is no separate `--demo` option. The shared public key can be rate-limited;
-a reviewer may supply a personal key when needed. Never commit `.env` or a real key.
+Users need access to a PostgreSQL database to reproduce the project. Follow the **Reproducing the Project** instructions to configure the connection and load the data.
+
+### 4.2 Database Structure
+
+The database uses four tables in the `energy` schema:
+
+| Table | Purpose | Primary key |
+|---|---|---|
+| `data_sources` | Stores source names, links, and access methods | `source_id` |
+| `price_series` | Defines each series, including country, product, original grade, currency, and unit | `series_id` |
+| `price_observations` | Stores monthly prices in their original currencies and units | `series_id`, `month` |
+| `exchange_rates` | Stores monthly average exchange rates to USD | `currency`, `rate_date` |
+
+Each price observation belongs to a series, and each series links to its data source.
+
+### 4.3 Unified Processing and Loading
+
+Each country’s processing functions return the same three datasets: sources, series, and observations. `process_all()` combines these outputs, and `setup_database()` obtains the required exchange rates and loads the data directly into PostgreSQL.
+
+Existing records are updated rather than duplicated when the same series and month are loaded again.
+
+### 4.4 Dashboard Access
+
+The `energy.v_monthly_prices` view combines the tables and provides original prices alongside standardized USD prices. `query_prices()` returns prices for selected series and months, while `list_series()` returns the available series and their descriptions.
+
+**Dashboard features:** To be completed by the dashboard team.
+
+## 5. Results and Validation
+
+## 6. Limitations and Future Extensions
+
+### 6.1 Limitations
+
+- **Gasoline grades are not fully comparable.** Available octane information does not allow us to reliably convert all countries’ grades into a common standard. We therefore retain the original classifications, which limits cross-country comparisons.
+- **Price definitions vary.** Countries publish prices on different bases, so a consistent price definition is not available across all five countries. The dashboard combines retail prices, import unit prices, and market benchmarks. Import unit prices can reflect changes in shipment composition as well as prices.
+- **Exchange rates affect converted prices.** USD price movements reflect both energy prices and exchange-rate changes. Monthly average exchange rates may differ from the rates applied to individual transactions, limiting the precision of converted values.
+- **Coverage and updates depend on the sources.** Some months are missing, and publication delays vary. Access restrictions and third-party update schedules can delay new observations.
+- **Long historical downloads take time.** API quotas and request-rate limits require requests to be spaced out, making the initial collection of several years of data slower.
+
+- **Historical revisions are not tracked automatically.** The planned daily update workflow will add newly published months without rechecking historical observations. Later revisions to previously stored prices will therefore not be reflected automatically.
+
+### 6.2 Future Extensions
+
+Future work could add more countries and products, introduce scheduled updates, and display warnings when data become outdated. More consistent product and price definitions would improve cross-country comparisons.
