@@ -25,8 +25,8 @@ availability.
 | Butanes (C4, HS 271113) | 68 | USD/kg, CIF import unit value |
 
 There are 14 series and 907 valid monthly observations. The original
-`collect_US_crude_oil_and_gas.py` and `process_US_crude_oil_and_gas.py` from
-`main` provide WTI and Henry Hub. Their API run, including WTI series
+`collect_US_crude_oil_and_natural_gas.py` and
+`process_US_crude_oil_and_natural_gas.py` from `main` provide WTI and Henry Hub. Their API run, including WTI series
 `PET.RWTC.M`, supplies the canonical WTI values.
 `process_US_oil.py` returns Brent only. The older oil manifest also includes
 an archived WTI HTML table, which is retained for provenance.
@@ -105,7 +105,7 @@ packages in `requirements.txt`. The benchmark collector and processor use
 `python-dotenv` from those requirements.
 
 ```bash
-python3 -m collect.US.process_US_crude_oil_and_gas --run-id 20261207T150937513709Z
+python3 -m collect.US.process_US_crude_oil_and_natural_gas --run-id 20261207T150937513709Z
 python3 -m collect.US.process_US_oil --run-id 20261203T084042286541Z
 python3 -m collect.US.process_US_derivatives_C1_C2_C3_C4 --run-id 20261207T145951144863Z
 python3 -m collect.US.process_US_gasoline --run-id 20261203T220656566024Z
@@ -154,7 +154,7 @@ older snapshots by default and refreshes recent months. An optional
 `COMTRADE_API_KEY` can be supplied through the environment.
 
 ```bash
-python3 -m collect.US.collect_US_crude_oil_and_gas --start 2021-01
+python3 -m collect.US.collect_US_crude_oil_and_natural_gas --start 2021-01
 python3 -m collect.US.collect_US_oil --start 2021-01
 python3 -m collect.US.collect_US_derivatives_C1_C2_C3_C4 --start 2021-01
 python3 -m collect.US.collect_US_gasoline --start 2021-01

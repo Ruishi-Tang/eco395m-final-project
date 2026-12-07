@@ -177,8 +177,10 @@ def check_us_data(
     if gasoline_run_id is not None:
         reports["gasoline"] = check_us_gasoline(gasoline_run_id)
     if energy_run_id is not None:
-        from .collect_US_crude_oil_and_gas import RAW_DIR as ENERGY_DIR
-        from .process_US_crude_oil_and_gas import process_us_crude_oil_and_gas
+        from .collect_US_crude_oil_and_natural_gas import RAW_DIR as ENERGY_DIR
+        from .process_US_crude_oil_and_natural_gas import (
+            process_us_crude_oil_and_natural_gas,
+        )
 
         energy = run_manifest(ENERGY_DIR, energy_run_id)
         reports["energy"] = {
@@ -187,7 +189,7 @@ def check_us_data(
             "start_month": energy["start_month"],
             "end_month": energy["end_month"],
             "series": series_coverage(
-                process_us_crude_oil_and_gas(run_id=energy["run_id"]), energy
+                process_us_crude_oil_and_natural_gas(run_id=energy["run_id"]), energy
             ),
         }
     return reports
