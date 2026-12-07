@@ -68,6 +68,11 @@ def daily_cache(snapshot):
 def calculate_monthly_rates(snapshot, months, currency="NZD"):
     """Return USD per currency unit, averaged over unique published dates."""
     cached, fetched = daily_cache(snapshot)
+    return monthly_rate_records(cached, fetched, months, currency)
+
+
+def monthly_rate_records(cached, fetched, months, currency):
+    """Return monthly means from unique published daily observations."""
     records = []
     for month in sorted(set(months)):
         rates = [Decimal(str(row["rate"])) for row in cached[month].values()]
@@ -278,6 +283,11 @@ def get_currency_monthly_rates(currency, months, run_id=None, fresh=False):
     records = calculate_monthly_rates(snapshot, months, currency)
     if not required.issubset({record["rate_date"] for record in records}):
         raise ValueError("The FX snapshot does not cover every requested price month.")
+    return fx_sources(currency), records
+
+
+def fx_sources(currency):
+    """Return metadata for the configured official exchange-rate provider."""
     sources = [
         {
             "source_id": "frankfurter_" + FX_PROVIDERS[currency],
@@ -290,7 +300,7 @@ def get_currency_monthly_rates(currency, months, run_id=None, fresh=False):
             "access_method": "api",
         }
     ]
-    return sources, records
+    return sources
 
 
 def get_nzd_monthly_rates(months, run_id=None):
@@ -323,3 +333,20 @@ def get_monthly_rates(months_by_currency, run_ids=None, fresh=False):
             sources[source["source_id"]] = source
         rates.extend(currency_rates)
     return list(sources.values()), rates
+
+
+def get_update_monthly_rates(currency, months, today=None):
+    """Fetch only selected FX months online without reading or writing snapshots."""
+    if currency not in FX_PROVIDERS:
+        raise ValueError(f"No configured FX provider for {currency}.")
+    today = today or datetime.now(timezone.utc).date()
+    months = sorted(set(months))
+    if not months:
+        return [], []
+    if any(month.day != 1 or month > today.replace(day=1) for month in months):
+        raise ValueError("FX months must be first-of-month dates, not future months.")
+    cached = defaultdict(dict)
+    fetched = {}
+    refresh_months(cached, fetched, months, today, currency)
+    records = monthly_rate_records(cached, fetched, months, currency)
+    return fx_sources(currency), records

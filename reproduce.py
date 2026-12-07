@@ -1,30 +1,29 @@
 """Reproduce online energy data in one run or through separate stages."""
 
 import argparse
-import inspect
 import json
 import time
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 
 from sqlalchemy import text
 
 from collect.collect_exchange_rates import get_monthly_rates
 from collect.process_all import (
     COUNTRIES,
+    collect_all,
     discover_pipelines,
     merge_sources,
     prepare_fx_months,
     process_all,
+    retry_request,
 )
 from database.initialize_database import create_database_engine
 from database.setup_database import setup_database
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 PREPARED_PATH = PROJECT_ROOT / "data" / "processed" / "prepared_data.json"
-RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 FIELD_TYPES = {
     "price_observations": {
         "month": date.fromisoformat,
@@ -52,52 +51,6 @@ def month_bounds(start_month, end_month=None):
     if end > date.today().replace(day=1):
         raise ValueError("Ending month must not be in the future.")
     return start, end
-
-
-def retry_request(function, options, interval, retries):
-    """Call a network operation with bounded retries for transient failures."""
-    for attempt in range(retries + 1):
-        try:
-            return function(**options)
-        except HTTPError as error:
-            error.close()
-            if error.code not in RETRYABLE_STATUS or attempt == retries:
-                raise
-        except (URLError, TimeoutError, ConnectionError):
-            if attempt == retries:
-                raise
-        delay = max(interval, 10) * (attempt + 1)
-        print(f"Temporary request failure; retrying in {delay:g}s.", flush=True)
-        time.sleep(delay)
-
-
-def collect_all(pipelines, start, end, interval, retries):
-    """Collect each pipeline online and return its exact processor run ID."""
-    run_ids = {}
-    options = {
-        "start_month": start.strftime("%Y-%m"),
-        "end_month": end.strftime("%Y-%m"),
-        "interval": interval,
-        "delay": interval,
-        "refresh_all": True,
-        "jobs": 1,
-    }
-    for index, (collector, processor) in enumerate(pipelines):
-        if index:
-            time.sleep(interval)
-        print(f"Collecting {collector.__module__}", flush=True)
-        parameters = inspect.signature(collector).parameters
-        accepted = {key: value for key, value in options.items() if key in parameters}
-        try:
-            run_id = retry_request(collector, accepted, interval, retries)
-        except Exception as error:
-            raise RuntimeError(
-                f"Collection failed: {collector.__module__}: {error}"
-            ) from error
-        if not run_id:
-            raise ValueError(f"{collector.__module__} did not return a run ID.")
-        run_ids[processor.__module__] = run_id
-    return run_ids
 
 
 def encode_value(value):
@@ -249,6 +202,12 @@ def main():
     add_collection_arguments(prepare)
     database = commands.add_parser("database", help="Load the prepared data.")
     database.add_argument("--input", type=Path, default=PREPARED_PATH)
+    from update_project import add_update_arguments, update_project
+
+    update = commands.add_parser(
+        "update", help="Append new monthly prices and update FX."
+    )
+    add_update_arguments(update)
     args = parser.parse_args()
     try:
         if args.command in {"prepare", "run"}:
@@ -261,6 +220,16 @@ def main():
                 retries=args.retries,
                 output=args.output,
             )
+        elif args.command == "update":
+            result = update_project(
+                args.countries,
+                args.end,
+                args.interval,
+                args.retries,
+                dry_run=args.dry_run,
+            )
+            if result["failures"]:
+                parser.exit(1, "Update finished with source failures.\n")
         else:
             load_prepared(args.input)
     except Exception as error:
