@@ -1,0 +1,21 @@
+{
+  "run_id": "20261203T102900108576Z",
+  "status": "complete",
+  "start_month": "2021-01",
+  "end_month": "2026-11",
+  "files": {
+    "catalogue.html": {
+      "url": "https://www.cne.cl/estadisticas/hidrocarburo/",
+      "sha256": "45d7eadef5525f3298b674c0e8b4445aa825b60e5bcbe7dea601a8dcf575c20d"
+    },
+    "regional_prices.xlsx": {
+      "url": "https://www.cne.cl/wp-content/uploads/2026/11/precios_comb_liquidos_en_el_pais-2026-11-09.xlsx",
+      "sha256": "617a6e1a8c712294060f01471b278307bbc038e6626f44dd10b67614a2c8ed3f"
+    },
+    "rm_price_structure.xlsx": {
+      "url": "https://www.cne.cl/wp-content/uploads/2026/04/estructura_precios_combustibles.xlsx",
+      "sha256": "0cc7aeb61aa5bc885df4da536a08f8b17e544c119b92b22680c6860fc5d0c8b0"
+    }
+  },
+  "fetched_at": "2026-12-03T10:29:17.782834+00:00"
+}
