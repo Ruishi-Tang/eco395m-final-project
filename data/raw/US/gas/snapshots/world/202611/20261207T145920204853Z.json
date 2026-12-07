@@ -1,0 +1,18 @@
+{
+  "period": "202611",
+  "kind": "world",
+  "fetched_at": "2026-12-07T14:59:20.204853+00:00",
+  "request_url": "https://comtradeapi.un.org/public/v1/preview/C/M/HS?period=202611&reporterCode=842&flowCode=M&cmdCode=271111%2C271121%2C271112%2C271113&partnerCode=0&partner2Code=0&customsCode=C00&motCode=0&maxRecords=20",
+  "parameters": {
+    "period": "202611",
+    "reporterCode": "842",
+    "flowCode": "M",
+    "cmdCode": "271111,271121,271112,271113",
+    "partnerCode": "0",
+    "partner2Code": "0",
+    "customsCode": "C00",
+    "motCode": "0",
+    "maxRecords": "20"
+  },
+  "response_text": "{\"elapsedTime\":\"0.53 secs\",\"count\":0,\"data\":[],\"error\":\"\"}"
+}
