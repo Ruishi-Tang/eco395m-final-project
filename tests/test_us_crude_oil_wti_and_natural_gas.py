@@ -6,8 +6,8 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
-from collect.US import collect_US_crude_oil_and_natural_gas as collector
-from collect.US import process_US_crude_oil_and_natural_gas as processor
+from collect.US import collect_US_crude_oil_WTI_and_natural_gas as collector
+from collect.US import process_US_crude_oil_WTI_and_natural_gas as processor
 
 
 def api_payload(code, periods=("2021-01", "2021-02")):
@@ -87,7 +87,7 @@ class USCollectionTests(unittest.TestCase):
                     ],
                 ):
                     with self.assertRaises(RuntimeError):
-                        collector.collect_us_crude_oil_and_natural_gas(
+                        collector.collect_us_crude_oil_wti_and_natural_gas(
                             "2021-01", "2021-02", interval=0
                         )
             self.assertEqual(json.loads(pointer.read_text())["run_id"], "previous")
@@ -146,7 +146,7 @@ class USProcessingTests(unittest.TestCase):
         with patch.object(
             collector, "urlopen", side_effect=AssertionError("no network")
         ):
-            result = processor.process_us_crude_oil_and_natural_gas()
+            result = processor.process_us_crude_oil_wti_and_natural_gas()
         self.assertEqual(
             set(result), {"data_sources", "price_series", "price_observations"}
         )
@@ -161,8 +161,8 @@ class USProcessingTests(unittest.TestCase):
 
     def test_optional_export_has_exactly_three_files(self):
         """Export adds only the agreed CSVs and preserves processing results."""
-        first = processor.process_us_crude_oil_and_natural_gas()
-        second = processor.process_us_crude_oil_and_natural_gas(export_csv=True)
+        first = processor.process_us_crude_oil_wti_and_natural_gas()
+        second = processor.process_us_crude_oil_wti_and_natural_gas(export_csv=True)
         self.assertEqual(first, second)
         self.assertEqual(
             {p.name for p in self.output.iterdir()}, {table + ".csv" for table in first}

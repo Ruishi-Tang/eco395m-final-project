@@ -25,10 +25,10 @@ availability.
 | Butanes (C4, HS 271113) | 68 | USD/kg, CIF import unit value |
 
 There are 14 series and 907 valid monthly observations. The original
-`collect_US_crude_oil_and_natural_gas.py` and
-`process_US_crude_oil_and_natural_gas.py` from `main` provide WTI and Henry Hub. Their API run, including WTI series
+`collect_US_crude_oil_WTI_and_natural_gas.py` and
+`process_US_crude_oil_WTI_and_natural_gas.py` from `main` provide WTI and Henry Hub. Their API run, including WTI series
 `PET.RWTC.M`, supplies the canonical WTI values.
-`process_US_oil.py` returns Brent only. The older oil manifest also includes
+`process_US_crude_oil_Brent.py` returns Brent only. The older oil manifest also includes
 an archived WTI HTML table, which is retained for provenance.
 The legacy WTI series ID `US_crude_oil_WTI` is absent from the new CSVs and
 merged outputs. The merged WTI series ID is `US_crude_oil_WTI_spot`.
@@ -105,9 +105,9 @@ packages in `requirements.txt`. The benchmark collector and processor use
 `python-dotenv` from those requirements.
 
 ```bash
-python3 -m collect.US.process_US_crude_oil_and_natural_gas --run-id 20261207T150937513709Z
-python3 -m collect.US.process_US_oil --run-id 20261203T084042286541Z
-python3 -m collect.US.process_US_gas_derivatives_C1_C2_C3_C4 --run-id 20261207T145951144863Z
+python3 -m collect.US.process_US_crude_oil_WTI_and_natural_gas --run-id 20261207T150937513709Z
+python3 -m collect.US.process_US_crude_oil_Brent --run-id 20261203T084042286541Z
+python3 -m collect.US.process_US_derivatives_C1_C2_C3_C4 --run-id 20261207T145951144863Z
 python3 -m collect.US.process_US_gasoline --run-id 20261203T220656566024Z
 python3 -m collect.US.check_US_data \
   --energy-run-id 20261207T150937513709Z \
@@ -128,8 +128,8 @@ inputs in `data/raw/US/`. WTI and Henry Hub use the existing benchmark
 modules. The shared workflow discovers the U.S. processors by their
 `process_US_*.py` filenames. The gasoline pair uses `collect_US_gasoline.py` and
 `process_US_gasoline.py`. The derivatives pair uses the suffix
-`gas_derivatives_C1_C2_C3_C4`, representing all four categories in the data.
-Its processor function, `process_us_gas_derivatives_c1_c2_c3_c4`, uses
+`derivatives_C1_C2_C3_C4`, representing all four categories in the data.
+Its processor function, `process_us_derivatives_c1_c2_c3_c4`, uses
 the lower-case filename convention expected by `collect/process_all.py`.
 
 From the repository root, with the project dependencies installed, this
@@ -152,9 +152,9 @@ older snapshots by default and refreshes recent months. An optional
 `COMTRADE_API_KEY` can be supplied through the environment.
 
 ```bash
-python3 -m collect.US.collect_US_crude_oil_and_natural_gas --start 2021-01
-python3 -m collect.US.collect_US_oil --start 2021-01
-python3 -m collect.US.collect_US_gas_derivatives_C1_C2_C3_C4 --start 2021-01
+python3 -m collect.US.collect_US_crude_oil_WTI_and_natural_gas --start 2021-01
+python3 -m collect.US.collect_US_crude_oil_Brent --start 2021-01
+python3 -m collect.US.collect_US_derivatives_C1_C2_C3_C4 --start 2021-01
 python3 -m collect.US.collect_US_gasoline --start 2021-01
 ```
 

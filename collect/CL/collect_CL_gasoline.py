@@ -89,7 +89,7 @@ def _month(text):
     return date.fromisoformat(text + "-01")
 
 
-def collect_cl_oil(start_month="2021-01", end_month=None):
+def collect_cl_gasoline(start_month="2021-01", end_month=None):
     """Archive the catalogue and regional workbook, returning a completed run ID.
 
     The inclusive YYYY-MM bounds select months for later processing. An omitted
@@ -178,4 +178,4 @@ if __name__ == "__main__":
     parser.add_argument("--start", default="2021-01", help="first month, YYYY-MM")
     parser.add_argument("--end", help="last month, default: previous calendar month")
     args = parser.parse_args()
-    print(collect_cl_oil(args.start, args.end))
+    print(collect_cl_gasoline(args.start, args.end))

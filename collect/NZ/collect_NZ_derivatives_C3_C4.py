@@ -104,7 +104,7 @@ def fetch_month(period, refresh=False, delay=10):
     return snapshot_path
 
 
-def collect_nz_gas_derivatives_c3_c4(
+def collect_nz_derivatives_c3_c4(
     start_month="2021-01",
     end_month=None,
     refresh_all=False,
@@ -202,7 +202,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    run_id = collect_nz_gas_derivatives_c3_c4(
+    run_id = collect_nz_derivatives_c3_c4(
         start_month=args.start,
         end_month=args.end,
         refresh_all=args.refresh_all,
