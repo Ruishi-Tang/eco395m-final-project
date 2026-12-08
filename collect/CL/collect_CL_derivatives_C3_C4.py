@@ -10,13 +10,15 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+
+from collect.comtrade import get_comtrade_key
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "CL" / "gas"
 SOURCE_ID = "un_comtrade"
 SOURCE_URL = "https://comtrade.un.org/en/api-docs"
-API_URL = "https://comtradeapi.un.org/public/v1/preview/C/M/HS"
+API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 PRODUCTS = {
     "271112": ("CL_propane", "propane", "C3"),
     "271113": ("CL_butanes", "butanes", "C4"),
@@ -53,7 +55,7 @@ def save_json(path, content):
 def parse_response(text, max_records):
     """Parse JSON text and return the validated Comtrade response dictionary.
 
-    Reject API errors, inconsistent counts, and previews that reach max_records.
+    Reject API errors, inconsistent counts, and responses that reach max_records.
     """
     response = json.loads(text, parse_float=Decimal)
     if response.get("error") or not isinstance(response.get("data"), list):
@@ -66,14 +68,15 @@ def parse_response(text, max_records):
     return response
 
 
-def download_response(request_url, period):
-    """Return UTF-8 response text for request_url, retrying transient failures.
+def download_response(request_url, period, headers=None):
+    """Return UTF-8 text using optional headers, retrying transient failures.
 
     The YYYYMM period identifies the affected month in retry-limit errors.
     """
+    request = Request(request_url, headers=headers or {})
     for attempt in range(3):
         try:
-            with urlopen(request_url, timeout=60) as response:
+            with urlopen(request, timeout=60) as response:
                 return response.read().decode("utf-8")
         except HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504):
@@ -105,8 +108,10 @@ def fetch_month(period):
         "motCode": "0",
         "maxRecords": "20",
     }
+    key = get_comtrade_key()
+    headers = {"Ocp-Apim-Subscription-Key": key}
     request_url = API_URL + "?" + urlencode(parameters)
-    text = download_response(request_url, period)
+    text = download_response(request_url, period, headers=headers)
     parse_response(text, int(parameters["maxRecords"]))
     now = datetime.now(timezone.utc)
     month_dir = RAW_DIR / "snapshots" / period

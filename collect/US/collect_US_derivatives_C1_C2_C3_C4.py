@@ -1,13 +1,14 @@
-"""Snapshot U.S. monthly imports from public UN Comtrade endpoints."""
+"""Snapshot U.S. monthly imports from UN Comtrade endpoints."""
 
 import argparse
 import json
-import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Event, Lock
 from urllib.error import HTTPError
 from urllib.parse import urlencode
+
+from collect.comtrade import get_comtrade_key
 
 from ._common import (
     RAW_ROOT,
@@ -24,10 +25,8 @@ RAW_DIR = RAW_ROOT / "gas"
 # Use exactly the NZ metadata for the shared source ID.
 SOURCE_ID = "un_comtrade"
 SOURCE_URL = "https://comtrade.un.org/en/api-docs"
-FINAL_URL = "https://comtradeapi.un.org/public/v1/preview/C/M/HS"
-TARIFF_URL = "https://comtradeapi.un.org/public/v1/previewTariffline/C/M/HS"
-AUTH_FINAL_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
-AUTH_TARIFF_URL = "https://comtradeapi.un.org/data/v1/getTariffline/C/M/HS"
+FINAL_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
+TARIFF_URL = "https://comtradeapi.un.org/data/v1/getTariffline/C/M/HS"
 ETHANE_CODE = "2711190010"
 KINDS = ("world", "ethane_tariffline")
 
@@ -55,7 +54,7 @@ _next_request_at = 0.0
 
 
 def pace_requests():
-    """Space public API requests while allowing slow responses to overlap."""
+    """Space API requests while allowing slow responses to overlap."""
     global _next_request_at
     with _request_lock:
         remaining = _next_request_at - time.monotonic()
@@ -85,11 +84,11 @@ def fetch_month(period, kind, refresh, access_stopped, key):
             motCode="0",
             maxRecords="20",
         )
-        endpoint = AUTH_FINAL_URL if key else FINAL_URL
+        endpoint = FINAL_URL
     else:
         # Tariff-line data supplies partner detail for the U.S. ethane code.
         parameters.update(cmdCode=ETHANE_CODE, maxRecords="500")
-        endpoint = AUTH_TARIFF_URL if key else TARIFF_URL
+        endpoint = TARIFF_URL
 
     url = f"{endpoint}?{urlencode(parameters)}"
 
@@ -105,7 +104,7 @@ def fetch_month(period, kind, refresh, access_stopped, key):
                 "Comtrade access stopped after an authorization or quota response."
             )
 
-    headers = {"Ocp-Apim-Subscription-Key": key} if key else None
+    headers = {"Ocp-Apim-Subscription-Key": key}
     try:
         response_text = fetch_bytes(
             url, before_attempt=before_attempt, headers=headers
@@ -184,7 +183,7 @@ def collect_us_derivatives_c1_c2_c3_c4(
 
     recent = set(periods[-3:])
     access_stopped = Event()
-    key = os.environ.get("COMTRADE_API_KEY")
+    key = get_comtrade_key()
     errors = []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         requests = {

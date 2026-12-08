@@ -224,11 +224,20 @@ DB_NAME=energy_prices
 DB_USER=energy_user
 DB_PASSWORD=the_password_you_set
 EIA_API_KEY=
+COMTRADE_API_KEY=
 ```
 
-An EIA key is optional while the public demo key has quota. If available, set
-`COMTRADE_API_KEY` in your environment (or in `.env` when using `reproduce.py`).
-Do not commit credentials. The program creates tables and views, but does not
+An EIA key is optional while the public demo key has quota. For the US, Chile,
+Japan and New Zealand gas-import downloads, register for a free UN Comtrade
+account and generate a key in [My API Portal](https://comtrade.un.org/en/api-portal).
+Set `COMTRADE_API_KEY` in your local `.env` or environment. All four collectors
+load the root `.env`, including when run separately; existing environment
+variables take precedence. A nonblank key is required for Comtrade downloads;
+missing keys stop collection with a configuration message before any Comtrade
+request. Only authenticated endpoints are used; there is no anonymous fallback.
+Keys are sent in request headers, not saved in snapshot URLs.
+Keep real credentials in the Git-ignored `.env`; commit only the blank template.
+The program creates tables and views, but does not
 install PostgreSQL or create the database and login for you.
 
 ### 7.3 Run collection, processing and loading with one command

@@ -6,7 +6,9 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+
+from collect.comtrade import get_comtrade_key
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +17,7 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw" / "JP" / "gas"
 SOURCE_ID = "un_comtrade"
 SOURCE_URL = "https://comtrade.un.org/en/api-docs"
 
-API_URL = "https://comtradeapi.un.org/public/v1/preview/C/M/HS"
+API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 
 PRODUCTS = {
     "271112": {
@@ -91,9 +93,12 @@ def fetch_month(period, delay=10):
         "maxRecords": "20",
     }
 
+    key = get_comtrade_key()
+    headers = {"Ocp-Apim-Subscription-Key": key}
     request_url = API_URL + "?" + urlencode(parameters)
+    request = Request(request_url, headers=headers)
 
-    with urlopen(request_url, timeout=30) as response:
+    with urlopen(request, timeout=30) as response:
         response_text = response.read().decode("utf-8")
 
     payload = json.loads(response_text)
