@@ -4,7 +4,7 @@ import json
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
-from .collect_US_crude_oil_and_natural_gas import (
+from .collect_US_crude_oil_WTI_and_natural_gas import (
     PROJECT_ROOT,
     RAW_DIR,
     SERIES,
@@ -159,7 +159,7 @@ def export_tables(datasets):
             writer.writerows(records)
 
 
-def process_us_crude_oil_and_natural_gas(export_csv=False, run_id=None):
+def process_us_crude_oil_wti_and_natural_gas(export_csv=False, run_id=None):
     """Return three database-ready lists from run_id, optionally exporting CSVs."""
     manifest, snapshots = read_run(run_id)
     sources, series = prepare_metadata()
@@ -204,7 +204,7 @@ def main():
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--export-csv", action="store_true")
     args = parser.parse_args()
-    result = process_us_crude_oil_and_natural_gas(
+    result = process_us_crude_oil_wti_and_natural_gas(
         export_csv=args.export_csv, run_id=args.run_id
     )
     print_coverage(result, args.run_id)

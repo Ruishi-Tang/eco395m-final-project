@@ -12,7 +12,7 @@ from ._common import (
     series_record,
 )
 from ._eia import read_history
-from .collect_US_oil import BRENT_CODE, BRENT_TITLE, RAW_DIR
+from .collect_US_crude_oil_Brent import BRENT_CODE, BRENT_TITLE, RAW_DIR
 
 SOURCE_ID = "eia_crude_oil_spot"
 SERIES_ID = "US_crude_oil_Brent"
@@ -32,7 +32,7 @@ def read_brent_history(manifest):
     return values, release_date, datetime.fromisoformat(snapshot["fetched_at"])
 
 
-def process_us_oil(export_csv=False, run_id=None):
+def process_us_crude_oil_brent(export_csv=False, run_id=None):
     """Return the supplementary Brent series from the selected EIA snapshot."""
     manifest = run_manifest(RAW_DIR, run_id)
     months = set(month_range(manifest["start_month"], manifest["end_month"]))
@@ -74,5 +74,5 @@ if __name__ == "__main__":
     parser.add_argument("--export-csv", action="store_true")
     parser.add_argument("--run-id")
     args = parser.parse_args()
-    for table, rows in process_us_oil(args.export_csv, args.run_id).items():
+    for table, rows in process_us_crude_oil_brent(args.export_csv, args.run_id).items():
         print(f"{table}: {len(rows)} records")

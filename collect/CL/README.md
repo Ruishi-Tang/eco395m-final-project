@@ -33,11 +33,11 @@ The 3,408 location prices yield 213 gasoline averages. Comtrade yields 136 impor
 From the repository root, with the project dependencies installed (including `openpyxl`), run the two offline processors. On Windows, you can use `py` in place of `python`.
 
 ```bash
-python -m collect.CL.process_CL_oil --run-id 20261203T102900108576Z --export-csv
-python -m collect.CL.process_CL_gas_derivatives_C3_C4 --run-id 20261203T103916589636Z --export-csv
+python -m collect.CL.process_CL_gasoline --run-id 20261203T102900108576Z --export-csv
+python -m collect.CL.process_CL_derivatives_C3_C4 --run-id 20261203T103916589636Z --export-csv
 ```
 
-The `CL_oil` scripts handle gasoline. Each processor returns `data_sources`, `price_series` and `price_observations`. The optional `--export-csv` writes these tables under `data/processed/CL/oil/` or `data/processed/CL/gas/`. The shared database workflow handles conversion from CLP/L to USD/L.
+The `CL_gasoline` scripts handle gasoline. Each processor returns `data_sources`, `price_series` and `price_observations`. The optional `--export-csv` writes these tables under `data/processed/CL/oil/` or `data/processed/CL/gas/`. The shared database workflow handles conversion from CLP/L to USD/L.
 
 To regenerate the location-level inputs, use `--regional-csv` in place of `--export-csv` in the gasoline command. The tests below check each grade’s first and last prices against the workbook, equal weighting and the treatment of invalid or missing inputs. [Location-level CSV](../../data/processed/CL/oil_review/regional_pump_prices.csv)
 
@@ -48,6 +48,6 @@ python -m unittest discover -s tests -p test_cl_gasoline.py -v
 To refresh the sources, run the collectors below. Each saves a run ID under `data/raw/CL/oil/` or `data/raw/CL/gas/`. Omitting `--run-id` from a processor selects its latest completed run. The Comtrade collector reuses older snapshots unless you add `--refresh-all`.
 
 ```bash
-python -m collect.CL.collect_CL_oil --start 2021-01
-python -m collect.CL.collect_CL_gas_derivatives_C3_C4 --start 2021-01
+python -m collect.CL.collect_CL_gasoline --start 2021-01
+python -m collect.CL.collect_CL_derivatives_C3_C4 --start 2021-01
 ```

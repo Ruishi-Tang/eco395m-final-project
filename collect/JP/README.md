@@ -47,7 +47,7 @@ Run commands from the repository root using the project's Python environment. Al
 ### Collect
 
 ```bash
-python -m collect.JP.collect_JP_gas_derivatives_C3_C4
+python -m collect.JP.collect_JP_derivatives_C3_C4
 python -m collect.JP.collect_JP_gasoline
 ```
 
@@ -56,7 +56,7 @@ Every collection run downloads fresh data from its configured remote source. Exi
 Gas defaults to January 2021 through the previous complete UTC month, with a 10-second pause after each successful monthly request. To select a fixed range:
 
 ```bash
-python -m collect.JP.collect_JP_gas_derivatives_C3_C4 --start 2021-01 --end 2026-11
+python -m collect.JP.collect_JP_derivatives_C3_C4 --start 2021-01 --end 2026-11
 ```
 
 The pause is configurable with `--delay`.
@@ -64,7 +64,7 @@ The pause is configurable with `--delay`.
 ### Process and Export
 
 ```bash
-python -m collect.JP.process_JP_gas_derivatives_C3_C4
+python -m collect.JP.process_JP_derivatives_C3_C4
 python -m collect.JP.process_JP_gasoline
 ```
 
@@ -75,7 +75,7 @@ Use `--run-id <run_id>` with either processor to select a saved run. Its manifes
 Optional exports for the latest completed runs:
 
 ```bash
-python -m collect.JP.process_JP_gas_derivatives_C3_C4 --export-csv --export-json
+python -m collect.JP.process_JP_derivatives_C3_C4 --export-csv --export-json
 python -m collect.JP.process_JP_gasoline --export-csv --export-json
 ```
 

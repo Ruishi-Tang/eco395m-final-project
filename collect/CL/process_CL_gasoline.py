@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 
 from openpyxl import load_workbook
 
-from .collect_CL_oil import PROJECT_ROOT, SOURCE_URL, WORKBOOK_NAME, read_oil_run
+from .collect_CL_gasoline import PROJECT_ROOT, SOURCE_URL, WORKBOOK_NAME, read_oil_run
 from .schema_CL import write_tables
 
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "CL" / "oil"
@@ -145,7 +145,7 @@ def _panel_rows(directory, manifest):
                 yield grade, source_date, {name: row[i] for i, name in columns}
 
 
-def process_cl_oil(export_csv=False, run_id=None):
+def process_cl_gasoline(export_csv=False, run_id=None):
     """Return the three shared tables for a saved CNE run, using the latest by default.
 
     Average across locations separately for each grade and calendar month.
@@ -312,7 +312,7 @@ if __name__ == "__main__":
     elif args.inspect:
         print(json.dumps(inspect_cl_oil(args.run_id), indent=2, ensure_ascii=False))
     else:
-        result = process_cl_oil(export_csv=args.export_csv, run_id=args.run_id)
+        result = process_cl_gasoline(export_csv=args.export_csv, run_id=args.run_id)
         rows = result["price_observations"]
         for series_id, count in sorted(Counter(r["series_id"] for r in rows).items()):
             print(f"{series_id}: {count} months")
