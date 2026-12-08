@@ -181,21 +181,15 @@ Future work could add more countries and products, introduce scheduled updates, 
 ### 7.1 What is included
 
 This delivery contains the collection, processing, database and update code.
-The previous `tests/`, legacy `analysis/`, and archived `data/` directories have
-been removed. Running the pipeline recreates `data/` locally; that generated
-directory is ignored by Git. No existing snapshots are required for a fresh
-online run. The old analysis scripts and their plots are not regenerated.
-
-Historical counts and run IDs in the country READMEs describe earlier runs.
-They are not guaranteed outputs of a new download: sources may revise their
-history, add months, or temporarily restrict access. Country notes beginning
-with `*已删除` identify removed files and commands that need fresh local data.
+The pipeline downloads source data and automatically creates `data/` locally.
+This generated directory is ignored by Git; no pre-downloaded data are required.
 
 ### 7.2 Prepare the environment
 
-Use Python 3.10 or later, an accessible PostgreSQL server, and internet access.
-Run all commands from the repository root. In Ubuntu/WSL, create and activate
-an environment if you do not already have one:
+Use Python 3.10 or later, a running PostgreSQL server, and internet access.
+The commands below are for Ubuntu/WSL and should be run from the repository root.
+
+**1. Install dependencies**
 
 ```bash
 python3 -m venv .venv
@@ -203,110 +197,67 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Create a PostgreSQL login and an empty database owned by that login, or use an
-existing database where your login can create the `energy` schema and tables.
-For example, on Ubuntu with PostgreSQL already installed and running, use new
-names that do not already exist:
+**2. Create a database user and database**
+
+Set a password when prompted by the first command. Skip this step if you already
+have a suitable database; your user needs permission to create schemas and tables.
 
 ```bash
 sudo -u postgres createuser --pwprompt energy_user
 sudo -u postgres createdb --owner=energy_user energy_prices
 ```
 
-Create `.env` from `.env.example` if `.env` does not already exist, and edit it
-with your connection details. Keep an existing `.env` rather than replacing it.
-For the local database example, the entries are:
+**3. Configure the connection and API keys**
+
+Copy `.env.example` to `.env` and fill in the following settings. Edit your
+existing `.env` directly if you already have one.
 
 ```dotenv
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=energy_prices
 DB_USER=energy_user
-DB_PASSWORD=the_password_you_set
+DB_PASSWORD=your_database_password
 EIA_API_KEY=
-COMTRADE_API_KEY=
+COMTRADE_API_KEY=your_comtrade_key
 ```
 
-An EIA key is optional while the public demo key has quota. For the US, Chile,
-Japan and New Zealand gas-import downloads, register for a free UN Comtrade
-account and generate a key in [My API Portal](https://comtrade.un.org/en/api-portal).
-Set `COMTRADE_API_KEY` in your local `.env` or environment. All four collectors
-load the root `.env`, including when run separately; existing environment
-variables take precedence. A nonblank key is required for Comtrade downloads;
-missing keys stop collection with a configuration message before any Comtrade
-request. Only authenticated endpoints are used; there is no anonymous fallback.
-Keys are sent in request headers, not saved in snapshot URLs.
-Keep real credentials in the Git-ignored `.env`; commit only the blank template.
-The program creates tables and views, but does not
-install PostgreSQL or create the database and login for you.
+- **Comtrade key required:** Register for a free account and obtain a key from
+  [My API Portal](https://comtrade.un.org/en/api-portal).
+- **EIA key optional:** Leaving it blank uses the public demo key, subject to its
+  quota limits.
 
-### 7.3 Run collection, processing and loading with one command
+The program creates the required tables and views automatically. Keep `.env`
+local and do not commit it to GitHub.
 
-After the environment and database are configured, run:
+### 7.3 Run the full pipeline
+
+After configuring the environment, database and API keys, run:
 
 ```bash
 python reproduce.py
 ```
 
-Run this entry point without command-line arguments. It:
+This single command runs all 17 collection/processing pairs across the United
+States, France, Chile, Japan and New Zealand, from January 2021 through the
+previous completed month. It:
 
-1. Checks the configured PostgreSQL connection.
-2. Discovers and runs all 17 collection/processing pairs across US, FR, CL, JP
-   and NZ, requesting January 2021 through the previous completed month.
-3. Saves raw downloads and manifests under `data/raw/` and processes the new
-   run IDs into source, series and monthly-price records.
-4. Retrieves the monthly exchange rates needed by those records.
-5. Writes `data/processed/prepared_data.json`, loads the records into PostgreSQL,
-   and creates `energy.v_monthly_prices`. The handoff JSON is removed only after
-   successful loading; raw snapshots remain available locally.
+1. Checks the PostgreSQL connection and downloads source data into `data/raw/`.
+2. Processes monthly prices and retrieves the required exchange rates.
+3. Loads the records into PostgreSQL and creates `energy.v_monthly_prices`.
 
-You do not need to create `data/` manually, export CSVs, or run each processor
-before this command. Initial historical collection can take substantial time
-because requests are paced. If a source is unavailable or quota is exhausted,
-resolve the reported failure before rerunning; a failed run is not a completed
-reproduction. A new full run downloads sources again.
+The data directories are created automatically, and raw downloads remain
+available locally. Initial historical collection can take time because of API
+request limits. This command covers data preparation and loading; the dashboard
+is launched separately.
 
-For France only, the equivalent Python entry point is:
+### 7.4 Update the data
 
-```bash
-python -c "from reproduce import run_project; run_project(countries=('FR',))"
-```
-
-This includes France's crude oil/natural gas, gasoline and C3/C4 pipelines.
-
-### 7.4 Optional separate preparation and loading
-
-Use these two commands as an alternative to the one-command run above:
-
-```bash
-python -c "from reproduce import prepare_data; prepare_data()"
-python -c "from reproduce import load_prepared; load_prepared()"
-```
-
-Preparation collects, processes and retrieves FX without loading PostgreSQL.
-Loading reads the generated handoff file. If loading fails, the handoff is
-retained, so the loading command can be retried after fixing the database
-connection. Keep it until loading succeeds. Do not use the obsolete command
-`python -m database.setup_database --countries FR`; that module no longer has
-this command-line interface.
-
-### 7.5 Check the result and update later
-
-The successful run prints the loaded countries and counts of series, prices
-and exchange rates. With the same environment active, inspect available series:
-
-```bash
-python -c "from database.query_data import list_series; print(list_series())"
-```
-
-Once all five countries have been initialized, run the incremental updater:
+After the initial run, download newly available monthly observations and update
+exchange rates with:
 
 ```bash
 python update_project.py
 ```
 
-This runs once; it does not install a scheduler. It requires initialized database
-series, appends newly available monthly observations, and updates FX. It is not
-a replacement for the initial `reproduce.py` run. The reproduction entry point
-currently covers collection, processing and database loading, not a dashboard
-launch or regeneration of the removed legacy analysis.
+This runs the update once. Scheduled updates require an external scheduler.
