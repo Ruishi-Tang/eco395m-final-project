@@ -194,6 +194,7 @@ class PriceTables(HTMLParser):
     """Read non-nested HTML tables used by the tested crude-price backup page."""
 
     def __init__(self):
+        """Initialize the HTML parser and its table, row, and cell state."""
         super().__init__()
         self.tables = []
         self.table = None

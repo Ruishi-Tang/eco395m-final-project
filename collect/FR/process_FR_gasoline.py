@@ -170,7 +170,10 @@ def prepare_metadata():
 
 
 def parse_gasoline(path, meta, start, end):
+    """Read the workbook at path and return monthly prices and quality flags.
 
+    Use meta for timestamps and include months between start and end.
+    """
     book = load_workbook(path, read_only=True, data_only=True)
     try:
         rows = list(book["Carburants routiers"].values)
@@ -220,9 +223,7 @@ def parse_gasoline(path, meta, start, end):
                 flag = "both_grades_missing"
             weight = Decimal("1") / len(components) if components else Decimal("0")
             regular = (
-                sum(components.values(), Decimal("0")) * weight
-                if components
-                else None
+                sum(components.values(), Decimal("0")) * weight if components else None
             )
             quality.append(
                 {

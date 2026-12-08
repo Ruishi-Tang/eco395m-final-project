@@ -21,6 +21,7 @@ class MonthlyLinks(HTMLParser):
     """Find the current official monthly Pink Sheet workbook link."""
 
     def __init__(self):
+        """Initialize the HTML parser and its collected download links."""
         super().__init__()
         self.links = []
 

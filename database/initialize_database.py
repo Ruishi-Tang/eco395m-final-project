@@ -4,7 +4,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine
 
-
 # Locate the project root directory and load the .env file
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")

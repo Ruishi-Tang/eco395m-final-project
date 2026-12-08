@@ -214,12 +214,16 @@ def process_us_gasoline(export_csv=False, run_id=None):
                                 retail,
                                 estimated_tax,
                                 estimated,
-                                None
-                                if retail is None
-                                else retail / LITRES_PER_US_GALLON,
-                                None
-                                if estimated is None
-                                else estimated / LITRES_PER_US_GALLON,
+                                (
+                                    None
+                                    if retail is None
+                                    else retail / LITRES_PER_US_GALLON
+                                ),
+                                (
+                                    None
+                                    if estimated is None
+                                    else estimated / LITRES_PER_US_GALLON
+                                ),
                             ),
                             strict=True,
                         )

@@ -6,7 +6,6 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "NZ" / "gas"
@@ -14,9 +13,7 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw" / "NZ" / "gas"
 SOURCE_ID = "un_comtrade"
 SOURCE_URL = "https://comtrade.un.org/en/api-docs"
 
-API_URL = (
-    "https://comtradeapi.un.org/public/v1/preview/C/M/HS"
-)
+API_URL = "https://comtradeapi.un.org/public/v1/preview/C/M/HS"
 
 PRODUCTS = {
     "271112": {
@@ -93,9 +90,7 @@ def fetch_month(period, refresh=False, delay=10):
         "response_text": response_text,
     }
 
-    snapshot_path = month_dir / (
-        f"{timestamp:%Y%m%dT%H%M%S%fZ}.json"
-    )
+    snapshot_path = month_dir / (f"{timestamp:%Y%m%dT%H%M%S%fZ}.json")
 
     save_json(snapshot_path, snapshot)
 
@@ -122,22 +117,11 @@ def collect_nz_derivatives_c3_c4(
     run_dir.mkdir(parents=True, exist_ok=True)
 
     today = timestamp.date()
-    last_complete_month = (
-        today.replace(day=1) - timedelta(days=1)
-    )
+    last_complete_month = today.replace(day=1) - timedelta(days=1)
 
-    end_month = (
-        end_month
-        or last_complete_month.strftime("%Y-%m")
-    )
+    end_month = end_month or last_complete_month.strftime("%Y-%m")
 
-    refresh_from = (
-        today.year * 12
-        + today.month
-        - 1
-        - refresh_months
-        + 1
-    )
+    refresh_from = today.year * 12 + today.month - 1 - refresh_months + 1
 
     manifest_path = run_dir / "manifest.json"
 
@@ -161,10 +145,7 @@ def collect_nz_derivatives_c3_c4(
 
         month_number = year * 12 + month - 1
 
-        refresh = (
-            refresh_all
-            or month_number >= refresh_from
-        )
+        refresh = refresh_all or month_number >= refresh_from
 
         snapshot_path = fetch_month(
             period,
@@ -175,9 +156,7 @@ def collect_nz_derivatives_c3_c4(
         manifest["snapshots"].append(
             {
                 "period": period,
-                "path": str(
-                    snapshot_path.relative_to(RAW_DIR)
-                ),
+                "path": str(snapshot_path.relative_to(RAW_DIR)),
             }
         )
 

@@ -125,13 +125,10 @@ def collect_jp_derivatives_c3_c4(
     end_month=None,
     delay=10,
 ):
-    """Collect a YYYY-MM month range and return the completed run ID string.
+    """Download imports for YYYY-MM bounds and return the completed run ID.
 
-    end_month defaults to the previous complete UTC month; delay is the
-    pause in seconds after each successful monthly request. Fetch every
-    month anew and record its snapshot path in the run manifest. Mark
-    download or validation failures as failed and re-raise the error.
-    Update latest_run.json only after all selected months succeed.
+    Default end_month to the last full UTC month; delay pauses between requests.
+    Publish latest_run.json only after all months succeed.
     """
 
     if delay < 0:

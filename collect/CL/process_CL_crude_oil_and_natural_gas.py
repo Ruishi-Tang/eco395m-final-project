@@ -198,7 +198,7 @@ def export_tables(result):
 
 
 def process_cl_crude_oil_and_natural_gas(export_csv=False, run_id=None):
-    """Return three database-ready lists; retain USD/tonne LNG without heat assumptions."""
+    """Return source, series, and price lists; keep LNG prices in USD/tonne."""
     manifest, path = read_run(run_id)
     sources, series = prepare_metadata()
     result = {

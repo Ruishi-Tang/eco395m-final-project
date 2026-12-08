@@ -202,13 +202,10 @@ def write_csv(output_dir, table, rows):
 
 
 def process_jp_derivatives_c3_c4(export_csv=False, run_id=None, export_json=False):
-    """Return source, series, and monthly price records for a local run_id.
+    """Return a dictionary of source, series, and monthly price records.
 
-    A missing run_id selects the latest completed run. Read raw snapshots,
-    prepare metadata, and calculate import unit values without network or
-    database access. Return a dictionary containing data_sources,
-    price_series, and price_observations. Write files under that run ID
-    only when export_csv or export_json is True.
+    Read run_id or the latest completed run from local snapshots.
+    Optional CSV and JSON exports are saved under that run ID.
     """
 
     if run_id is None:
