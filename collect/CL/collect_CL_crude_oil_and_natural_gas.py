@@ -47,7 +47,6 @@ class ImportLinks(HTMLParser):
     """Extract the current import workbook link from the official CNE page."""
 
     def __init__(self):
-        """Initialize the HTML parser and its collected download links."""
         super().__init__()
         self.links = []
 
@@ -165,9 +164,7 @@ def collect_workbook(folder, manifest, interval):
     )
 
 
-def collect_cl_crude_oil_and_natural_gas(
-    start_month="2021-01", end_month=None, interval=10
-):
+def collect_cl_crude_oil_and_natural_gas(start_month="2021-01", end_month=None, interval=10):
     """Fetch the official current import workbook and return the raw run ID."""
     if interval < 0:
         raise ValueError("Request interval cannot be negative.")
@@ -204,9 +201,7 @@ def main():
             process_cl_crude_oil_and_natural_gas,
         )
 
-        result = process_cl_crude_oil_and_natural_gas(
-            export_csv=args.export_csv, run_id=run_id
-        )
+        result = process_cl_crude_oil_and_natural_gas(export_csv=args.export_csv, run_id=run_id)
         print_coverage(result)
 
 

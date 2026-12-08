@@ -153,11 +153,14 @@ def adjust_tax(price, survey_date):
 
 
 def prepare_observations(manifest, rows):
-    """Return monthly pretax prices and coverage from a manifest and weekly rows.
+    """Convert a raw manifest and weekly row list to prices and coverage.
 
-    Average valid prices by grade from 2021 to the month before fetched_at.
-    Reject duplicate survey dates and leave missing prices unfilled.
-    Mark the latest source month as unverified.
+    Use survey months from January 2021 through the month before fetched_at.
+    Reject duplicate survey dates in that period. Skip missing, non-finite,
+    or nonpositive prices. Adjust each valid weekly price for tax, then
+    calculate an unweighted Decimal mean for each grade and month.
+    Return observation and coverage lists; flag the latest source month
+    as unverified and do not fill missing months.
     """
 
     fetched_at = datetime.fromisoformat(manifest["fetched_at"])
@@ -244,10 +247,13 @@ def write_csv(output_dir, table, rows):
 
 
 def process_jp_gasoline(export_csv=False, run_id=None, export_json=False):
-    """Return a dictionary of source, series, and monthly pretax price records.
+    """Return source, series, and monthly price records for a local run_id.
 
-    Read run_id or the latest completed run from the local weekly CSV.
-    Optional CSV and JSON exports include coverage and are saved by run ID.
+    A missing run_id selects the latest completed run. Read the raw CSV,
+    prepare metadata, and aggregate adjusted weekly prices without network
+    or database access. Return a dictionary containing data_sources,
+    price_series, and price_observations. When export_csv or export_json
+    is True, also export monthly coverage under that run ID.
     """
 
     manifest, rows = read_raw_snapshot(run_id)

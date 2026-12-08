@@ -303,6 +303,11 @@ def fx_sources(currency):
     return sources
 
 
+def get_nzd_monthly_rates(months, run_id=None):
+    """Return NZD/USD monthly means using the existing cache and calling interface."""
+    return get_currency_monthly_rates("NZD", months, run_id)
+
+
 def get_monthly_rates(months_by_currency, run_ids=None, fresh=False):
     """Return monthly FX records, optionally retrieving all required dates online."""
     run_ids = run_ids or {}

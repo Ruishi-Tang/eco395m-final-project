@@ -149,9 +149,7 @@ def collect_release(folder, manifest, interval):
     )
 
 
-def collect_fr_crude_oil_and_natural_gas(
-    start_month="2021-01", end_month=None, interval=10
-):
+def collect_fr_crude_oil_and_natural_gas(start_month="2021-01", end_month=None, interval=10):
     """Fetch SDES metadata and two monthly series; return the completed raw run ID."""
     if interval < 0:
         raise ValueError("Request interval cannot be negative.")
@@ -188,9 +186,7 @@ def main():
             process_fr_crude_oil_and_natural_gas,
         )
 
-        result = process_fr_crude_oil_and_natural_gas(
-            run_id=run_id, export_csv=args.export_csv
-        )
+        result = process_fr_crude_oil_and_natural_gas(run_id=run_id, export_csv=args.export_csv)
         print_coverage(result)
 
 

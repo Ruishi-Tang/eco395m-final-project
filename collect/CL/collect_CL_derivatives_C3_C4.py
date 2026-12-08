@@ -133,11 +133,13 @@ def collect_cl_derivatives_c3_c4(
     delay=10,
     verbose=False,
 ):
-    """Collect imports for YYYY-MM bounds and return the completed run ID.
+    """Archive monthly imports and return the completed run ID as a string.
 
-    Default end_month to the last full month; refresh the last refresh_months.
-    refresh_all bypasses cached snapshots, delay spaces requests in seconds,
-    and verbose prints progress. Only successful runs become the latest run.
+    start_month and end_month are inclusive YYYY-MM dates. An omitted end_month
+    selects the last complete calendar month. Recheck the most recent
+    refresh_months for revisions, reusing snapshots from today unless refresh_all
+    is True. delay sets the minimum seconds between monthly requests. Set verbose
+    to True to print progress. Only a completed run becomes the latest run.
     """
     if delay < 0 or refresh_months < 0:
         raise ValueError("delay and refresh_months must be nonnegative.")

@@ -22,7 +22,6 @@ class MonthlyLinks(HTMLParser):
     """Extract official monthly historical XLSX links from the World Bank page."""
 
     def __init__(self):
-        """Initialize the HTML parser and its collected download links."""
         super().__init__()
         self.links = []
 
@@ -103,9 +102,7 @@ def main():
     if args.process:
         from .process_JP_natural_gas import process_jp_natural_gas
 
-        print_coverage(
-            process_jp_natural_gas(run_id=run_id, export_csv=args.export_csv)
-        )
+        print_coverage(process_jp_natural_gas(run_id=run_id, export_csv=args.export_csv))
 
 
 if __name__ == "__main__":

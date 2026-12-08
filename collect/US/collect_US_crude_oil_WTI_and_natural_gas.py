@@ -133,9 +133,7 @@ def get_api_key():
     return os.getenv("EIA_API_KEY", "").strip() or "DEMO_KEY"
 
 
-def collect_us_crude_oil_wti_and_natural_gas(
-    start_month="2021-01", end_month=None, interval=10
-):
+def collect_us_crude_oil_wti_and_natural_gas(start_month="2021-01", end_month=None, interval=10):
     """Fetch two monthly series and return the completed raw run ID."""
     start, end = month_bounds(start_month, end_month)
     if interval < 0:
@@ -186,18 +184,14 @@ def main():
     args = parser.parse_args()
     if args.export_csv and not args.process:
         parser.error("--export-csv requires --process")
-    run_id = collect_us_crude_oil_wti_and_natural_gas(
-        args.start, args.end, args.interval
-    )
+    run_id = collect_us_crude_oil_wti_and_natural_gas(args.start, args.end, args.interval)
     if args.process:
         from .process_US_crude_oil_WTI_and_natural_gas import (
             process_us_crude_oil_wti_and_natural_gas,
             print_coverage,
         )
 
-        result = process_us_crude_oil_wti_and_natural_gas(
-            run_id=run_id, export_csv=args.export_csv
-        )
+        result = process_us_crude_oil_wti_and_natural_gas(run_id=run_id, export_csv=args.export_csv)
         print_coverage(result, run_id)
 
 

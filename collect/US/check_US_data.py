@@ -189,8 +189,7 @@ def check_us_data(
             "start_month": energy["start_month"],
             "end_month": energy["end_month"],
             "series": series_coverage(
-                process_us_crude_oil_wti_and_natural_gas(run_id=energy["run_id"]),
-                energy,
+                process_us_crude_oil_wti_and_natural_gas(run_id=energy["run_id"]), energy
             ),
         }
     return reports

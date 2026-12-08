@@ -192,8 +192,7 @@ def print_coverage(result, run_id=None):
         print(series["series_name"])
         print(f"  Months: {len(months)}; latest: {max(months) if months else None}")
         print(
-            "  Missing:",
-            ", ".join(str(month)[:7] for month in sorted(expected - months)) or "none",
+            f"  Missing: {', '.join(str(month)[:7] for month in sorted(expected - months)) or 'none'}"
         )
 
 
