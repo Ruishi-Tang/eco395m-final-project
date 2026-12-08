@@ -1,9 +1,0 @@
-{
-  "source_id": "jp_gasoline_kakaku",
-  "source_url": "https://gasoline-kakaku.com/data/",
-  "official_source_url": "https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl007/results.html",
-  "download_url": "https://raw.githubusercontent.com/velonica999/japan-gasoline-prices/main/data/national_weekly.csv",
-  "fetched_at": "2026-12-05T00:36:13.357858+00:00",
-  "latest_survey_date": "2026-11-30",
-  "row_count": 1848
-}

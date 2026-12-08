@@ -8,6 +8,7 @@
 - [4. Database and Dashboard Architecture](#4-database-and-dashboard-architecture)
 - [5. Results and Validation](#5-results-and-validation)
 - [6. Limitations and Future Extensions](#6-limitations-and-future-extensions)
+- [7. Reproducing the Project](#7-reproducing-the-project)
 
 ## 1. Introduction
 
@@ -130,7 +131,7 @@ Chile’s LNG prices require a mass-to-energy conversion. We use **52.54 MMBtu p
 
 ### 4.1 Database Configuration
 
-Users need access to a PostgreSQL database to reproduce the project. Follow the **Reproducing the Project** instructions to configure the connection and load the data.
+Users need access to a PostgreSQL database to reproduce the project. Follow the [Reproducing the Project](#7-reproducing-the-project) instructions to configure the connection and load the data.
 
 ### 4.2 Database Structure
 
@@ -147,7 +148,7 @@ Each price observation belongs to a series, and each series links to its data so
 
 ### 4.3 Unified Processing and Loading
 
-Each country’s processing functions return the same three datasets: sources, series, and observations. `process_all()` combines these outputs, and `setup_database()` obtains the required exchange rates and loads the data directly into PostgreSQL.
+Each country’s processing functions return the same three datasets: sources, series, and observations. `reproduce.py` collects fresh snapshots, calls `process_all()`, retrieves monthly exchange rates, and passes the prepared records to `setup_database(data)` for loading into PostgreSQL. `setup_database.py` is a loading module, not a standalone collection or processing command.
 
 Existing records are updated rather than duplicated when the same series and month are loaded again.
 
@@ -174,3 +175,129 @@ The `energy.v_monthly_prices` view combines the tables and provides original pri
 ### 6.2 Future Extensions
 
 Future work could add more countries and products, introduce scheduled updates, and display warnings when data become outdated. More consistent product and price definitions would improve cross-country comparisons.
+
+## 7. Reproducing the Project
+
+### 7.1 What is included
+
+This delivery contains the collection, processing, database and update code.
+The previous `tests/`, legacy `analysis/`, and archived `data/` directories have
+been removed. Running the pipeline recreates `data/` locally; that generated
+directory is ignored by Git. No existing snapshots are required for a fresh
+online run. The old analysis scripts and their plots are not regenerated.
+
+Historical counts and run IDs in the country READMEs describe earlier runs.
+They are not guaranteed outputs of a new download: sources may revise their
+history, add months, or temporarily restrict access. Country notes beginning
+with `*已删除` identify removed files and commands that need fresh local data.
+
+### 7.2 Prepare the environment
+
+Use Python 3.10 or later, an accessible PostgreSQL server, and internet access.
+Run all commands from the repository root. In Ubuntu/WSL, create and activate
+an environment if you do not already have one:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Create a PostgreSQL login and an empty database owned by that login, or use an
+existing database where your login can create the `energy` schema and tables.
+For example, on Ubuntu with PostgreSQL already installed and running, use new
+names that do not already exist:
+
+```bash
+sudo -u postgres createuser --pwprompt energy_user
+sudo -u postgres createdb --owner=energy_user energy_prices
+```
+
+Create `.env` from `.env.example` if `.env` does not already exist, and edit it
+with your connection details. Keep an existing `.env` rather than replacing it.
+For the local database example, the entries are:
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=energy_prices
+DB_USER=energy_user
+DB_PASSWORD=the_password_you_set
+EIA_API_KEY=
+```
+
+An EIA key is optional while the public demo key has quota. If available, set
+`COMTRADE_API_KEY` in your environment (or in `.env` when using `reproduce.py`).
+Do not commit credentials. The program creates tables and views, but does not
+install PostgreSQL or create the database and login for you.
+
+### 7.3 Run collection, processing and loading with one command
+
+After the environment and database are configured, run:
+
+```bash
+python reproduce.py
+```
+
+Run this entry point without command-line arguments. It:
+
+1. Checks the configured PostgreSQL connection.
+2. Discovers and runs all 17 collection/processing pairs across US, FR, CL, JP
+   and NZ, requesting January 2021 through the previous completed month.
+3. Saves raw downloads and manifests under `data/raw/` and processes the new
+   run IDs into source, series and monthly-price records.
+4. Retrieves the monthly exchange rates needed by those records.
+5. Writes `data/processed/prepared_data.json`, loads the records into PostgreSQL,
+   and creates `energy.v_monthly_prices`. The handoff JSON is removed only after
+   successful loading; raw snapshots remain available locally.
+
+You do not need to create `data/` manually, export CSVs, or run each processor
+before this command. Initial historical collection can take substantial time
+because requests are paced. If a source is unavailable or quota is exhausted,
+resolve the reported failure before rerunning; a failed run is not a completed
+reproduction. A new full run downloads sources again.
+
+For France only, the equivalent Python entry point is:
+
+```bash
+python -c "from reproduce import run_project; run_project(countries=('FR',))"
+```
+
+This includes France's crude oil/natural gas, gasoline and C3/C4 pipelines.
+
+### 7.4 Optional separate preparation and loading
+
+Use these two commands as an alternative to the one-command run above:
+
+```bash
+python -c "from reproduce import prepare_data; prepare_data()"
+python -c "from reproduce import load_prepared; load_prepared()"
+```
+
+Preparation collects, processes and retrieves FX without loading PostgreSQL.
+Loading reads the generated handoff file. If loading fails, the handoff is
+retained, so the loading command can be retried after fixing the database
+connection. Keep it until loading succeeds. Do not use the obsolete command
+`python -m database.setup_database --countries FR`; that module no longer has
+this command-line interface.
+
+### 7.5 Check the result and update later
+
+The successful run prints the loaded countries and counts of series, prices
+and exchange rates. With the same environment active, inspect available series:
+
+```bash
+python -c "from database.query_data import list_series; print(list_series())"
+```
+
+Once all five countries have been initialized, run the incremental updater:
+
+```bash
+python update_project.py
+```
+
+This runs once; it does not install a scheduler. It requires initialized database
+series, appends newly available monthly observations, and updates FX. It is not
+a replacement for the initial `reproduce.py` run. The reproduction entry point
+currently covers collection, processing and database loading, not a dashboard
+launch or regeneration of the removed legacy analysis.

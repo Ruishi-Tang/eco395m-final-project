@@ -51,6 +51,8 @@ python -m collect.FR.collect_FR_derivatives_C3_C4 --start 2021-01
 python -m collect.FR.process_FR_derivatives_C3_C4 --export-csv
 ```
 
+\*已删除：原有 data/ 快照和导出结果已删除；上述处理命令仍有效，但必须先成功运行对应 collect 命令。新的 data/ 会在本地重建。
+
 The default end date is the previous completed calendar month. Use
 `--end YYYY-MM` to specify another end month when collecting data.
 
@@ -60,21 +62,27 @@ The default end date is the previous completed calendar month. Use
 - **`--export-csv`:** Export results to `data/processed/FR/` and create
   `audit.json`, which records missing months and SP95 substitution details.
 
+\*已删除：上述 data/ 历史文件已删除；路径仍用于运行时生成的新数据，不再表示仓库附带这些文件。先采集，再处理或导出。
+
 Rerun these commands to update the data. The scripts do not schedule automatic
 runs.
 
 To run the database workflow for France only:
 
 ```bash
-python -m database.setup_database --countries FR
+python -c "from reproduce import run_project; run_project(countries=('FR',))"
 ```
 
-This command processes all French series. Prepare the crude oil and PEG natural
-gas source files as well, and configure the database connection in `.env`.
+This command checks the configured PostgreSQL connection, collects all French
+series (including crude oil and PEG natural gas), processes the fresh snapshots,
+retrieves FX and loads the database. Configure `.env` and PostgreSQL first; see
+[the root reproduction guide](../../README.md#7-reproducing-the-project).
 
 ## 4. limitation
 
 Data coverage verified on December 6, 2026:
+
+\*已删除：相关历史快照已从 data/ 删除；这里保留的是原运行的说明或统计，不保证重新下载得到相同数量或数值。
 
 | Series | Coverage | Missing months |
 |---|---|---|

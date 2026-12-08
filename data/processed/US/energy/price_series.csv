@@ -1,3 +1,0 @@
-﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
-US_crude_oil_WTI_spot,"Cushing, OK WTI Spot Price FOB",eia_open_data,PET.RWTC.M,US,"Cushing, Oklahoma (WTI)",benchmark,OIL,crude_oil,,WTI,,,,USD,barrel,monthly,spot
-US_natural_gas_Henry_Hub_spot,Henry Hub Natural Gas Spot Price,eia_open_data,NG.RNGWHHD.M,US,"Henry Hub, Louisiana",benchmark,GAS,natural_gas,c1,Henry Hub,,,,USD,MMBtu,monthly,spot
