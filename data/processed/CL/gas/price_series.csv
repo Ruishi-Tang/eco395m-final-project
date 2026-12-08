@@ -1,3 +1,0 @@
-﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
-CL_propane,CL_propane,un_comtrade,271112,CL,Chile,national,GAS,propane,C3,,,,,USD,kg,monthly,import_unit_value
-CL_butanes,CL_butanes,un_comtrade,271113,CL,Chile,national,GAS,butanes,C4,,,,,USD,kg,monthly,import_unit_value

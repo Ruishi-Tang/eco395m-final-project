@@ -1,3 +1,0 @@
-﻿source_id,source_name,source_url,access_method
-eia_us_gasoline_retail,U.S. Energy Information Administration,https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_m.htm,html_download
-us_gasoline_pretax_estimate,Project estimate using EIA retail and regular gasoline pump components,https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php,derived_from_html_snapshots

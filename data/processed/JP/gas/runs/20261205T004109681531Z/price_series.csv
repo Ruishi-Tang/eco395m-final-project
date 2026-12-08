@@ -1,3 +1,0 @@
-﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
-JP_propane,JP_propane,un_comtrade,271112,JP,Japan,national,GAS,propane,C3,,,,,USD,kg,monthly,import_unit_value
-JP_butanes,JP_butanes,un_comtrade,271113,JP,Japan,national,GAS,butanes,C4,,,,,USD,kg,monthly,import_unit_value

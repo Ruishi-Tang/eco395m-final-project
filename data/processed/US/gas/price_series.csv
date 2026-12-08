@@ -1,6 +1,0 @@
-﻿series_id,series_name,source_id,source_series_id,country_code,market_name,market_scope,product_family,product,carbon_group,original_grade,octane_value,octane_system,ethanol_label,currency,unit,frequency,price_type
-US_lng,U.S. LNG imports,un_comtrade,271111,US,United States,national,GAS,lng,C1,,,,,USD,kg,monthly,import_unit_value
-US_natural_gas_gaseous,U.S. gaseous natural gas imports,un_comtrade,271121,US,United States,national,GAS,natural_gas_gaseous,C1,,,,,USD,kg,monthly,import_unit_value
-US_ethane,U.S. ethane imports (HTSUS 2711190010),un_comtrade,2711190010,US,United States,national,GAS,ethane,C2,,,,,USD,kg,monthly,import_unit_value
-US_propane,U.S. propane imports,un_comtrade,271112,US,United States,national,GAS,propane,C3,,,,,USD,kg,monthly,import_unit_value
-US_butanes,U.S. butanes imports,un_comtrade,271113,US,United States,national,GAS,butanes,C4,,,,,USD,kg,monthly,import_unit_value
