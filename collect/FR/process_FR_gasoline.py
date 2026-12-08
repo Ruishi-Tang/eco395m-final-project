@@ -170,6 +170,10 @@ def prepare_metadata():
 
 
 def parse_gasoline(path, meta, start, end):
+    """Read the workbook at path and return monthly prices and quality flags.
+
+    Use meta for timestamps and include months between start and end.
+    """
 
     book = load_workbook(path, read_only=True, data_only=True)
     try:
