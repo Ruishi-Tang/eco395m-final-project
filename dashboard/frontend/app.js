@@ -159,7 +159,8 @@ const gasolineDisplay = new Map([
     {
       tier: 'Regular',
       definition:
-        'Regular gasoline; project estimate excluding taxes. Tax assumptions need verification. JPY is Japanese yen.',
+        'Regular gasoline; project estimate excluding taxes. ' +
+        'Tax assumptions need verification. JPY is Japanese yen.',
     },
   ],
   [
@@ -167,7 +168,8 @@ const gasolineDisplay = new Map([
     {
       tier: 'Premium',
       definition:
-        'Premium gasoline; project estimate excluding taxes. Tax assumptions need verification. JPY is Japanese yen.',
+        'Premium gasoline; project estimate excluding taxes. ' +
+        'Tax assumptions need verification. JPY is Japanese yen.',
     },
   ],
   [
@@ -281,15 +283,18 @@ function seriesHelp(series, mode = 'native') {
     notes.push(
       series.product === 'natural_gas_gaseous'
         ? 'Average gaseous natural gas import price; a different measure from hub spot prices.'
-        : 'LNG means liquefied natural gas. This is an import price, a different measure from hub spot prices.',
+        : 'LNG means liquefied natural gas. This is an import price, ' +
+          'a different measure from hub spot prices.',
     );
   if (/Dubai/i.test(series.id))
     notes.push(
-      'Dubai crude is an international benchmark associated with New Zealand, not a domestic crude transaction price.',
+      'Dubai crude is an international benchmark associated with New Zealand, ' +
+        'not a domestic crude transaction price.',
     );
   if (/Brent/i.test(series.id))
     notes.push(
-      'Brent is a North Sea crude benchmark, shown as an additional international reference rather than a sample country import price.',
+      'Brent is a North Sea crude benchmark, shown as an additional international ' +
+        'reference rather than a sample country import price.',
     );
   const unit =
     mode === 'usd' ? `USD / ${series.standard_unit}` : `${series.currency} / ${series.unit}`;
@@ -337,7 +342,10 @@ function sourceLink(series) {
   try {
     const url = new URL(series.source_url);
     if (['https:', 'http:'].includes(url.protocol))
-      return `<a href="${escapeHTML(url.href)}" target="_blank" rel="noopener noreferrer">${name}</a>`;
+      return (
+        `<a href="${escapeHTML(url.href)}" target="_blank" ` +
+        `rel="noopener noreferrer">${name}</a>`
+      );
   } catch (_) {
     /* Missing or non-web source: retain its name. */
   }
@@ -549,7 +557,9 @@ function svgMap(interactive = false) {
     .join('');
   return (
     '<svg viewBox="0 0 1200 560" ' +
-    `${interactive ? 'id="atlas-svg" role="group" aria-label="World energy price map"' : 'aria-hidden="true"'}` +
+    (interactive
+      ? 'id="atlas-svg" role="group" aria-label="World energy price map"'
+      : 'aria-hidden="true"') +
     ` xmlns="http://www.w3.org/2000/svg"><g>${grid}${paths}` +
     '<g data-infrastructure="pipelines" aria-hidden="true">' +
     `${AtlasInfrastructure.markup('pipelines')}` +
@@ -874,7 +884,8 @@ async function loadCountryPrices() {
   } catch (error) {
     if (error.name === 'AbortError' || sequence !== detailSequence) return;
     $('#country-values').innerHTML =
-      '<p class="panel-loading">Could not load prices.</p><button class="text-button" id="retry-detail">Reload</button>';
+      '<p class="panel-loading">Could not load prices.</p>' +
+      '<button class="text-button" id="retry-detail">Reload</button>';
     $('#retry-detail').onclick = loadCountryPrices;
   }
 }
@@ -960,7 +971,8 @@ function bindDetailChart(months, values, unit, latest) {
     svg.setAttribute('aria-valuenow', String(index));
     svg.setAttribute(
       'aria-valuetext',
-      `${monthLabel(months[index])}, ${finite(values[index]) ? fmt(values[index]) + ' ' + unit : 'Missing'}`,
+      `${monthLabel(months[index])}, ` +
+        (finite(values[index]) ? `${fmt(values[index])} ${unit}` : 'Missing'),
     );
   }
   const indexAt = (event) => {
@@ -1021,15 +1033,19 @@ function renderPicker() {
   const moreOpen = $('#more-series')?.open || false;
   const primary = available.filter(isPrimarySeries),
     extra = available.filter((s) => !isPrimarySeries(s));
-  const chip = (s) =>
-    '<span class="series-option"><label class="series-chip ' +
-    `${state.selected.includes(s.id) ? 'checked' : ''}" title="` +
-    `${escapeHTML(s.product === 'gasoline' ? seriesHelp(s) : fullSeriesLabel(s))}` +
-    `"><input type="checkbox" value="${escapeHTML(s.id)}" ` +
-    `${state.selected.includes(s.id) ? 'checked' : ''}>${seriesSwatch(s.id)}` +
-    `${escapeHTML(seriesLabel(s))}</label>` +
-    `${['gasoline', 'crude_oil', 'gas'].includes(categoryOf(s)) ? helpButton(seriesHelp(s), seriesLabel(s) + ' details') : ''}` +
-    '</span>';
+  const chip = (s) => {
+    const checked = state.selected.includes(s.id) ? 'checked' : '';
+    const title = s.product === 'gasoline' ? seriesHelp(s) : fullSeriesLabel(s);
+    const help = ['gasoline', 'crude_oil', 'gas'].includes(categoryOf(s))
+      ? helpButton(seriesHelp(s), seriesLabel(s) + ' details')
+      : '';
+    return (
+      '<span class="series-option"><label class="series-chip ' +
+      `${checked}" title="${escapeHTML(title)}">` +
+      `<input type="checkbox" value="${escapeHTML(s.id)}" ${checked}>` +
+      `${seriesSwatch(s.id)}${escapeHTML(seriesLabel(s))}</label>${help}</span>`
+    );
+  };
   $('#series-picker').innerHTML =
     primary.map(chip).join('') +
     (extra.length
@@ -1111,7 +1127,8 @@ async function renderCompare() {
     if (error.name === 'AbortError' || sequence !== compareSequence) return;
     emptyCompare('Could not load prices');
     $('#chart-error').innerHTML =
-      'Prices are temporarily unavailable. <button class="text-button" id="retry-prices">Reload</button>';
+      'Prices are temporarily unavailable. ' +
+      '<button class="text-button" id="retry-prices">Reload</button>';
     $('#retry-prices').onclick = renderCompare;
   }
 }
@@ -1161,15 +1178,23 @@ function renderCharts() {
   $('#line-chart').innerHTML =
     `<div class="${split ? 'native-chart-grid' : 'single-chart'}">` +
     `${groups
-      .map(
-        (group, index) =>
+      .map((group, index) => {
+        const width = split || narrow ? 440 : 1100;
+        const height = split || narrow ? 280 : 340;
+        const title = split ? `<p class="native-title">${escapeHTML(group.label)}</p>` : '';
+        const legend = group.series
+          .map((s) => {
+            const label = seriesLabel(metadata.get(s.id) || s);
+            return `<span>${seriesSwatch(s.id)}${escapeHTML(label)}</span>`;
+          })
+          .join('');
+        return (
           '<section class="chart-group">' +
-          `${split ? `<p class="native-title">${escapeHTML(group.label)}</p>` : ''}` +
-          `${lineChart(group, index, split || narrow ? 440 : 1100, split ? 280 : narrow ? 280 : 340)}` +
-          '<div class="chart-legend">' +
-          `${group.series.map((s) => `<span>${seriesSwatch(s.id)}${escapeHTML(seriesLabel(metadata.get(s.id) || s))}</span>`).join('')}` +
-          '</div></section>',
-      )
+          title +
+          lineChart(group, index, width, height) +
+          `<div class="chart-legend">${legend}</div></section>`
+        );
+      })
       .join('')}` +
     '</div>';
   bindChartHover(groups);
@@ -1196,7 +1221,11 @@ function lineChart(group, groupIndex, width, height) {
     svg +=
       `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}` +
       `" class="chart-grid"/><text x="${left - 10}" y="${y + 4}" text-anchor="end">` +
-      `${escapeHTML(value.toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 }))}` +
+      escapeHTML(
+        value.toLocaleString('en-US', {
+          maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1,
+        }),
+      ) +
       '</text>';
   }
   const ticks = Math.min(width < 500 ? 2 : 5, months.length - 1);
@@ -1230,7 +1259,9 @@ function lineChart(group, groupIndex, width, height) {
       if (!finite(series.values[index - 1]) && !finite(series.values[index + 1]))
         svg += `<circle cx="${x}" cy="${y}" r="3" fill="${style.color}"/>`;
     });
-    svg += `<path d="${path}" class="series-line" stroke="${style.color}" stroke-dasharray="${style.dash}"/>`;
+    svg +=
+      `<path d="${path}" class="series-line" stroke="${style.color}" ` +
+      `stroke-dasharray="${style.dash}"/>`;
   });
   return (
     `<svg class="chart-svg" viewBox="0 0 ${width} ${height}` +

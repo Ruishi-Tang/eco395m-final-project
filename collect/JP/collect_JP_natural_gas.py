@@ -22,6 +22,7 @@ class MonthlyLinks(HTMLParser):
     """Extract official monthly historical XLSX links from the World Bank page."""
 
     def __init__(self):
+        """Start with an empty list of matching workbook links."""
         super().__init__()
         self.links = []
 

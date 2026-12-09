@@ -41,7 +41,7 @@ def install_missing_dependencies(prepare_data):
     """Install root requirements in the active project environment if needed."""
     modules = ["fastapi", "uvicorn", "sqlalchemy", "psycopg2", "dotenv"]
     if prepare_data:
-        modules += ["pandas", "matplotlib", "requests", "openpyxl"]
+        modules.append("openpyxl")
     missing = [name for name in modules if importlib.util.find_spec(name) is None]
     if missing:
         print("Installing project dependencies for the first launch...", flush=True)
