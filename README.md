@@ -203,7 +203,7 @@ update displays the latest database contents. Updates currently run on demand,
 while the geographic layers remain the bundled snapshot.
 
 See [Section 7](#7-reproducing-the-project) for database setup and startup
-instructions, and [dashboard/README.md](dashboard/README.md) for API details.
+instructions.
 
 ## 5. Results and Validation
 

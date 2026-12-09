@@ -47,6 +47,7 @@ class ImportLinks(HTMLParser):
     """Extract the current import workbook link from the official CNE page."""
 
     def __init__(self):
+        """Start with an empty list of matching workbook links."""
         super().__init__()
         self.links = []
 
