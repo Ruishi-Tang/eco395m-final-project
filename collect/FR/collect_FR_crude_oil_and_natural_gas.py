@@ -15,6 +15,7 @@ API_URL = (
     "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/"
     f"datafiles/{DATAFILE_ID}"
 )
+DATASETS_URL = API_URL.split("datafiles/")[0] + "datasets/"
 SOURCE_URL = (
     "https://www.statistiques.developpement-durable.gouv.fr/catalogue"
     f"?page=datafile&datafileRid={DATAFILE_ID}"
@@ -84,8 +85,50 @@ def fetch_json(url):
     return content, json.loads(content.decode("utf-8-sig"))
 
 
+def is_open(release, now):
+    """Return whether an SDES release's diffusion date has already passed."""
+    diffusion = release.get("date_diffusion")
+    if not diffusion:
+        return True
+    return datetime.fromisoformat(diffusion.replace("Z", "+00:00")) <= now
+
+
+def open_release(folder, manifest, metadata, interval):
+    """Return metadata bytes and dict for the newest SDES release already open.
+
+    SDES lists a new release (millesime) before its data can be downloaded, and
+    requesting it early returns HTTP 400. In that window, use the newest release
+    of the same datafile whose diffusion date has passed.
+    """
+    now = datetime.now(timezone.utc)
+    dataset_url = DATASETS_URL + metadata["dataset"]["id"]
+    time.sleep(interval)
+    content, dataset = fetch_json(dataset_url)
+    (folder / "dataset.json").write_bytes(content)
+    manifest["snapshots"].append({"file": "dataset.json", "request_url": dataset_url})
+    datafiles = [f for f in dataset.get("datafiles", []) if f.get("rid") == DATAFILE_ID]
+    if not datafiles:
+        raise ValueError("SDES dataset listing does not contain the expected datafile.")
+    releases = [r for r in datafiles[0].get("millesimes", []) if is_open(r, now)]
+    if not releases:
+        raise ValueError("No listed SDES release of this datafile is open yet.")
+    millesime = max(release["millesime"] for release in releases)
+    manifest["skipped_millesime"] = {
+        "millesime": metadata["millesime"],
+        "date_diffusion": metadata["date_diffusion"],
+    }
+    print(
+        f"France SDES release {metadata['millesime']} opens "
+        f"{metadata['date_diffusion']}; using release {millesime}."
+    )
+    url = API_URL + "?" + urlencode({"millesime": millesime})
+    time.sleep(interval)
+    content, metadata = fetch_json(url)
+    return content, metadata, url
+
+
 def data_url(metadata, start):
-    """Build an unpaginated JSON export URL pinned to the latest discovered release."""
+    """Build an unpaginated JSON export URL pinned to the selected open release."""
     if metadata["rid"] != DATAFILE_ID:
         raise ValueError("Unexpected SDES datafile identifier.")
     parameters = {
@@ -121,8 +164,13 @@ def begin_run(start, end):
 def collect_release(folder, manifest, interval):
     """Save metadata and a JSON export pinned to that same official release."""
     content, metadata = fetch_json(API_URL)
+    metadata_url = API_URL
+    if not is_open(metadata, datetime.now(timezone.utc)):
+        content, metadata, metadata_url = open_release(
+            folder, manifest, metadata, interval
+        )
     (folder / "metadata.json").write_bytes(content)
-    manifest["snapshots"].append({"file": "metadata.json", "request_url": API_URL})
+    manifest["snapshots"].append({"file": "metadata.json", "request_url": metadata_url})
     url = data_url(metadata, manifest["start_month"])
     time.sleep(interval)
     content, rows = fetch_json(url)
