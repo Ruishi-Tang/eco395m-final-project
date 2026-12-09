@@ -5,94 +5,57 @@
 - [1. Introduction](#1-introduction)
 - [2. Data Sources and Coverage](#2-data-sources-and-coverage)
 - [3. Data Processing and Standardization](#3-data-processing-and-standardization)
-- [4. Database and Dashboard Architecture](#4-database-and-dashboard-architecture)
-- [5. Results and Validation](#5-results-and-validation)
-- [6. Limitations and Future Extensions](#6-limitations-and-future-extensions)
-- [7. Reproducing the Project](#7-reproducing-the-project)
+- [4. Database Architecture](#4-database-architecture)
+- [5. Dashboard](#5-dashboard)
+- [6. Online Deployment and Scheduled Updates](#6-online-deployment-and-scheduled-updates)
+- [7. Results and Validation](#7-results-and-validation)
+- [8. Limitations and Future Extensions](#8-limitations-and-future-extensions)
+- [9. Reproducing the Project](#9-reproducing-the-project)
+- [10. Team Members](#10-team-members)
 
 ## 1. Introduction
 
-### 1.1 Project Motivation and Objective
+This project aims to build an automatically updated energy price dashboard. It currently covers the United States, France, Japan, Chile and New Zealand, with data from 2021 onward where available. We collect data through APIs and automated downloads, store it in PostgreSQL, and display it through the dashboard.
 
-Energy price data are published across different websites, currencies, units, and
-reporting schedules, making them difficult to access and compare. This project
-develops a multi-country energy price dashboard supported by a reproducible Python
-and PostgreSQL pipeline that brings these sources together and supports regular
-data updates.
-
-### 1.2 Countries and Energy Products
-
-The project covers the United States, France, Japan, Chile, and New Zealand, using
-monthly observations from January 2021 onward where available. Data are organized
-into two levels:
-
-- **Crude oil and natural gas:** national import prices and relevant market benchmarks.
-- **Gasoline and natural gas derivatives:** countries' original gasoline grades,
-  including regular and premium categories, and propane (C3) and butanes (C4).
-
-Product availability varies by country. Original classifications and price
-definitions are retained because currency and unit conversion alone cannot make
-all products directly comparable.
-
-### 1.3 Project Workflow
-
-Python retrieves and processes the source data, then loads monthly prices into
-PostgreSQL. The database applies currency and unit conversions, and the dashboard
-displays price histories, sources, and coverage. A unified scheduled update workflow
-remains under development.
+The data have two levels: primary energy prices, including crude oil and natural gas, followed by prices of derived products, including gasoline, propane and butanes.
 
 ## 2. Data Sources and Coverage
 
 ### 2.1 Crude Oil and Natural Gas
 
-We collect national import prices and market benchmarks from the following sources:
+| Country | Data | Source |
+|---|---|---|
+| United States | WTI and Henry Hub spot prices; supplementary Brent benchmark | [EIA](https://www.eia.gov/opendata/) |
+| France | Crude import prices and PEG gas spot prices | [SDES](https://www.statistiques.developpement-durable.gouv.fr/) |
+| Japan | Crude oil and LNG import prices | [Japan Customs](https://www.customs.go.jp/toukei/info/index_e.htm), [World Bank](https://www.worldbank.org/en/research/commodity-markets) |
+| Chile | Crude oil and LNG import prices | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/) |
+| New Zealand | Dubai crude reference | [World Bank](https://www.worldbank.org/en/research/commodity-markets) |
 
-| Country | Data | Source | Access |
-|---|---|---|---|
-| United States | WTI crude oil and Henry Hub natural gas spot prices | [EIA](https://www.eia.gov/opendata/) | API |
-| France | Crude oil import prices and PEG natural gas spot prices | [SDES](https://www.statistiques.developpement-durable.gouv.fr/) | API |
-| Japan | Crude oil and LNG import prices | [Japan Customs](https://www.customs.go.jp/toukei/info/index_e.htm) and [World Bank](https://www.worldbank.org/en/research/commodity-markets) | CSV and Excel |
-| Chile | Crude oil and LNG import prices | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/) | Excel |
-| New Zealand | Dubai crude oil benchmark | [World Bank](https://www.worldbank.org/en/research/commodity-markets) | Excel |
-
-For New Zealand, we use Dubai crude as an international reference rather than a
-domestic price. The Reserve Bank of New Zealand identifies Dubai crude as a
-relevant benchmark for the country. No New Zealand-specific natural gas price
-is included. [RBNZ](https://www.rbnz.govt.nz/monetary-policy/monetary-policy-statement/monetary-policy-statements/2026/may-270/monetary-policy-statement-may-2026/web-version)
+Dubai is an international reference relevant to New Zealand, not a domestic
+price. No New Zealand-specific natural gas price is included.
+[RBNZ reference](https://www.rbnz.govt.nz/monetary-policy/monetary-policy-statement/monetary-policy-statements/2026/may-270/monetary-policy-statement-may-2026/web-version)
 
 ### 2.2 Gasoline Grades and Natural Gas Derivatives
 
-Gasoline data retain each source's original grade names, including regular and
-premium categories. Natural gas derivatives mainly cover propane (C3) and butanes
-(C4). Blank entries below are reserved for teammates.
-
-| Country | Gasoline source | C3/C4 source |
+| Country | Gasoline source and grades | Derivatives source |
 |---|---|---|
-| United States | | |
-| France | | |
-| Japan | | |
-| Chile | [CNE regional pump prices](https://www.cne.cl/estadisticas/hidrocarburo/), 93, 95 and 97 RON | [UN Comtrade](https://comtrade.un.org/en/api-docs), monthly imports of propane and butanes |
-| New Zealand | MBIE, downloaded through [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp) | [UN Comtrade](https://comtrade.un.org/en/api-docs) |
+| United States | [EIA](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_m.htm): Regular, Midgrade, Premium | [UN Comtrade](https://comtrade.un.org/en/api-docs): C1–C4 imports |
+| France | [DGEC](https://www.ecologie.gouv.fr/politiques-publiques/prix-produits-petroliers): SP95-E5, SP95-E10, SP98 | [Eurostat Comext](https://ec.europa.eu/eurostat/databrowser/view/DS-045409/default/table): C3/C4 imports |
+| Japan | [Gasoline-kakaku weekly CSV](https://raw.githubusercontent.com/velonica999/japan-gasoline-prices/main/data/national_weekly.csv): Regular, Premium | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
+| Chile | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/): 93, 95, 97 RON | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
+| New Zealand | MBIE via [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp): Regular, Premium 95R | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
 
-### 2.3 Collection Methods and Source Verification
+### 2.3 Collection 
 
-Most data come from official APIs or automated file downloads. Where direct
-access is restricted or unreliable, third-party websites provide an alternative.
+We primarily collect data from official sources through APIs and automated downloads. For gasoline in Japan and New Zealand, we use third-party platforms because frequent automated requests to the official websites were blocked during testing, although the data were available.
 
-Comparisons with official data found no differences or differences below **1%**
-for the third-party datasets checked. Each series is linked to its source
-information in the database.
+We manually downloaded the official data and compared them with the third-party versions. The differences in the checked observations were below 1%. 
 
-### 2.4 Key Variables, Coverage, and Missing Data
+For Japanese crude oil and LNG, the collectors automatically switch to verified backup sources if access to the official source fails.
 
-Each observation is linked to its country or market, product, original grade,
-month, price, currency, unit, and source.
+### 2.4 Variables and Missing Data
 
-Most requested data are available from January 2021 onward, with occasional
-missing months. Some sources have only been updated through certain months of
-2026. We will continue monitoring these sources and updating the database as
-new observations become available. Missing prices remain gaps rather than
-being filled with zeros.
+Each record includes the country or market, product, grade, month, price, currency, unit, price type and source. We collect data from January 2021 onward, leaving gaps where source data are missing. Some official sources publish with a delay; our automated update program retrieves newly available data as they are released.
 
 ## 3. Data Processing and Standardization
 
@@ -102,155 +65,170 @@ All price series use a monthly frequency. Data already published monthly are kep
 
 | Country | Data | Processing notes |
 |---|---|---|
-| United States | Crude oil and natural gas | |
-| France | Crude oil and natural gas | |
-| Japan | Crude oil and LNG | Crude prices are calculated from import value and volume; verified third-party backups are available |
-| Chile | Crude oil and LNG | |
-| Chile | Gasoline, 93, 95 and 97 RON | For each grade and month, average the public pump prices at all 16 monitored locations with equal weights. Prices are in CLP/litre with no tax adjustment. |
-| Chile | Propane and butanes | Divide monthly CIF import value in USD by net weight in kg for each product. Missing or invalid inputs produce a gap. [Chile methods and coverage](collect/CL/README.md) |
-| New Zealand | Gasoline | Weekly observations are averaged within each month; downloaded through Figure.NZ |
-| New Zealand | Propane and butanes | Monthly CIF import value divided by net weight |
-| New Zealand | Dubai crude reference | |
+| United States | Gasoline | Retain tax-inclusive prices; estimate tax from Regular's price and [EIA tax share](https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php), then deduct the same amount from each grade. Missing tax inputs leave gaps |
+| United States | C1–C4 | CIF value / net weight; ethane uses summed values and weights across applicable partner records |
+| France | Gasoline | Tax-exclusive SP95 averages E5/E10 equally, using one if the other is missing; SP98 stays separate |
+| France | C3/C4 | Import value / net mass, converting source mass from 100-kg units to kg |
+| Japan | Crude oil | Import value / volume |
+| Japan | Gasoline | Divide weekly prices by 1.10, deduct the configured per-litre tax, then average monthly |
+| Chile | Gasoline | Average 16 monitored locations equally, without tax adjustment; any missing or invalid location leaves that grade-month missing |
+| New Zealand | Gasoline | Convert cents to NZD/litre and average available weekly tax-exclusive prices monthly |
+| Japan, Chile, New Zealand | C3/C4 | Monthly CIF import value / net weight |
 
-### 3.2 Exchange Rates
+### 3.2 Currency and Units
 
-Exchange rates are obtained through [Frankfurter](https://frankfurter.dev/) using official central-bank sources. Monthly averages of published daily rates are used to convert prices into USD.
-
-### 3.3 Standardized Units
+[Frankfurter](https://frankfurter.dev/) supplies official central-bank daily rates;
+their monthly averages convert prices to USD. Original prices remain available.
 
 | Product | Standard unit |
 |---|---|
 | Gasoline | USD/litre |
 | Crude oil | USD/barrel |
-| Natural gas and LNG | USD/MMBtu |
-| Propane and butanes | USD/kg |
+| Natural gas benchmarks and Japan/Chile LNG prices | USD/MMBtu |
+| C1 import unit values and C2–C4 | USD/kg |
 
-Chile’s LNG prices require a mass-to-energy conversion. We use **52.54 MMBtu per tonne**, a reference factor published in Santos’ LNG conversion table. It is a reference value rather than a measured heating value for each Chilean shipment. [Santos, conversion factors, p. 19](https://announcements.asx.com.au/asxpdf/20261022/pdf/075mplb7bxbhld.pdf#page=19)
+Chile LNG uses **52.54 MMBtu/tonne**, a reference conversion rather than measured
+shipment heat content. [Santos conversion table, p. 19](https://announcements.asx.com.au/asxpdf/20261022/pdf/075mplb7bxbhld.pdf#page=19)
 
-## 4. Database and Dashboard Architecture
+## 4. Database Architecture
 
-### 4.1 Database Configuration
-
-Users need access to a PostgreSQL database to reproduce the project. Follow the [Reproducing the Project](#7-reproducing-the-project) instructions to configure the connection and load the data.
-
-### 4.2 Database Structure
-
-The database uses four tables in the `energy` schema:
+PostgreSQL uses four tables in the `energy` schema:
 
 | Table | Purpose | Primary key |
 |---|---|---|
-| `data_sources` | Stores source names, links, and access methods | `source_id` |
-| `price_series` | Defines each series, including country, product, original grade, currency, and unit | `series_id` |
-| `price_observations` | Stores monthly prices in their original currencies and units | `series_id`, `month` |
-| `exchange_rates` | Stores monthly average exchange rates to USD | `currency`, `rate_date` |
+| `data_sources` | Source names, links and access methods | `source_id` |
+| `price_series` | Product, grade, country, currency and unit definitions | `series_id` |
+| `price_observations` | Original monthly prices | `series_id`, `month` |
+| `exchange_rates` | Monthly mean rates to USD | `currency`, `rate_date` |
 
-Each price observation belongs to a series, and each series links to its data source.
+We connect Python to PostgreSQL using SQLAlchemy and psycopg2. `reproduce.py` collects and processes the data, then `setup_database.py` and `load_data.py` write the price records, source information and exchange rates into the four tables above.
 
-### 4.3 Unified Processing and Loading
+`create_views.py` creates `energy.v_monthly_prices`, which combines these tables and converts prices into USD and standard units while retaining the original values.
 
-Each country’s processing functions return the same three datasets: sources, series, and observations. `reproduce.py` collects fresh snapshots, calls `process_all()`, retrieves monthly exchange rates, and passes the prepared records to `setup_database(data)` for loading into PostgreSQL. `setup_database.py` is a loading module, not a standalone collection or processing command.
+The dashboard reads the stored data through query_data.py; its architecture and display features are described in Section 5.
 
-Existing records are updated rather than duplicated when the same series and month are loaded again.
+## 5. Dashboard
 
-### 4.4 Dashboard Architecture and Workflow
+[Open the online dashboard](https://eco395m-final-project.onrender.com/)
 
-Energy Atlas connects an interactive web interface to PostgreSQL through a
-read-only FastAPI service. The frontend uses HTML, CSS and JavaScript.
+### 5.1 Architecture and Workflow
+
+Energy Atlas uses an HTML/CSS/JavaScript frontend and a read-only FastAPI backend:
 
 ```text
-Source data → Collection → Monthly processing → PostgreSQL → FastAPI → Dashboard
+Sources → Collection → Monthly processing → PostgreSQL → FastAPI → Dashboard
 ```
 
-The backend uses `list_series()` and `query_prices()` from
-`database/query_data.py` to retrieve series information and monthly prices. The
-`energy.v_monthly_prices` view provides both original and standardized USD prices.
-FastAPI serves the webpage and exposes endpoints for the series catalog, country
-details, price histories and database status.
+The backend calls `list_series()` and `query_prices()` in
+`database/query_data.py`. It serves the webpage and API endpoints for the catalog,
+countries, price histories and database status. Prices come from the database;
+opening or refreshing a page does not run collection.
 
-### 4.5 Price Exploration and Comparison
+### 5.2 Price Exploration and Comparison
 
-Users can select a country on the map to explore its energy prices, historical
-coverage and sources. The comparison view allows users to choose products and
-country-specific series, adjust the date range, and compare trends or prices in
-a selected month.
+Select a country on the map to explore products, grades, sources and coverage.
+The comparison view supports multiple series, date ranges, historical trends and
+same-month comparisons.
 
-Three display modes are available:
-
-| Mode | Description |
+| Mode | Display |
 |---|---|
-| Original | Prices in their original currencies and units. |
-| USD | Prices converted to USD and standard units using the database conversions. |
-| Index | Each original price divided by its value in a selected base month, multiplied by 100. |
+| Original | Original currency and unit |
+| USD | USD and the product's standard unit |
+| Index | Original price / price in the selected base month × 100 |
 
-Charts group prices by currency and unit where needed. Index mode shows relative
-price movements from a common base month. Missing observations remain gaps,
-including in same-month comparisons.
+Charts separate incompatible currencies and units where needed. Index mode
+compares relative movements from a fixed base month, including when that month
+is outside the displayed range. Missing observations and missing base prices
+remain gaps. The index uses a **base month**, not a full-year average.
 
-### 4.6 Geographic Context and Updates
+### 5.3 Geographic Context
 
-The map includes global oil and gas fields and natural gas pipelines from Global
-Energy Monitor. These layers provide geographic context alongside the
-five-country price data.
+The map adds Global Energy Monitor oil and gas fields and natural gas pipelines.
+Prepared GeoJSON files are included in
+`dashboard/frontend/assets/infrastructure/`, with source versions, attribution
+and processing notes in `sources.json`. These layers are fixed snapshots,
+independent of the selected price month; only price data use the update workflow.
 
-The frontend reads the prepared GeoJSON files from
-`dashboard/frontend/assets/infrastructure/`. Source versions, attribution and
-processing details are recorded in `sources.json`. The map uses a fixed snapshot,
-independent of the selected price month.
+## 6. Online Deployment and Scheduled Updates
 
-Initial price collection and loading use `reproduce.py`; subsequent price and
-exchange-rate updates use `update_project.py`. Refreshing the dashboard after an
-update displays the latest database contents. Updates currently run on demand,
-while the geographic layers remain the bundled snapshot.
+The online platform uses three components:
 
-See [Section 7](#7-reproducing-the-project) for database setup and startup
-instructions.
+| Component | Role |
+|---|---|
+| Render | Hosts the FastAPI backend and webpage at a shareable URL |
+| PostgreSQL | Stores the prices, source metadata and exchange rates |
+| GitHub Actions | 	Automatically updates prices and exchange rates through the configured daily workflow |
 
-## 5. Results and Validation
+Render and the updater connect to the **same database**. After an update,
+refreshing the dashboard displays new data without redeploying the website.
+The updater adds months after each series' latest stored observation and refreshes
+required monthly exchange rates; earlier gaps and revisions are not revisited.
 
-### 5.1 Dashboard Validation
 
-Local validation on 8 December 2026 used 38 price series, 2,570 monthly price
-observations and 287 exchange-rate records, covering the five project countries
-and the Dubai crude benchmark used as a reference for New Zealand.
+## 7. Results and Validation
 
-Across the three display modes, 7,707 numeric outputs matched the database values
-and expected index calculations within the validation tolerance. Another 387
-positions correctly returned missing values. Checks also covered base months
-outside the displayed date range and missing base prices.
+### 7.1 Dashboard Validation
 
-## 6. Limitations and Future Extensions
+Documented local validation on **8 December 2026** used **38 series, 2,570 monthly
+prices and 287 exchange-rate records**, covering all five countries and the Dubai
+reference used for New Zealand.
 
-### 6.1 Limitations
+Across Original, USD and Index modes, **7,707 numeric outputs** matched database
+values and expected index calculations within the validation tolerance.
+**387 positions** correctly remained missing. Checks included base months outside
+the displayed range and missing base prices.
 
-- **Gasoline grades are not fully comparable.** Available octane information does not allow us to reliably convert all countries’ grades into a common standard. We therefore retain the original classifications, which limits cross-country comparisons.
-- **Price definitions vary.** Countries publish prices on different bases, so a consistent price definition is not available across all five countries. The dashboard combines retail prices, import unit prices, and market benchmarks. Import unit prices can reflect changes in shipment composition as well as prices.
-- **Exchange rates affect converted prices.** USD price movements reflect both energy prices and exchange-rate changes. Monthly average exchange rates may differ from the rates applied to individual transactions, limiting the precision of converted values.
-- **Coverage and updates depend on the sources.** Some months are missing, and publication delays vary. Access restrictions and third-party update schedules can delay new observations.
-- **Long historical downloads take time.** API quotas and request-rate limits require requests to be spaced out, making the initial collection of several years of data slower.
+These checks verify database-to-chart calculations, not uniform product definitions
+or complete source coverage. The limitations below still apply.
 
-- **Historical revisions are not tracked automatically.** The planned daily update workflow will add newly published months without rechecking historical observations. Later revisions to previously stored prices will therefore not be reflected automatically.
+## 8. Limitations and Future Extensions
 
-### 6.2 Future Extensions
+<a id="61-limitations"></a>
 
-Future work could add more countries and products, introduce scheduled updates, and display warnings when data become outdated. More consistent product and price definitions would improve cross-country comparisons.
+### 8.1 Limitations
 
-## 7. Reproducing the Project
+- **Comparability:** Octane information cannot reliably align every country's grades. Retail prices, CIF import unit values and spot benchmarks describe different markets; import mix, freight and insurance affect unit values. C1 mass-based imports differ from Henry Hub energy prices.
+- **Tax assumptions:** U.S. pre-tax estimates apply Regular-derived taxes to all grades. Japan's configured tax amounts and change date need official verification and create a series break. France's SP95 composite changes composition if a component is missing.
+- **Weighting:** Chile's 16-location average is not sales-weighted nationally. Japanese and New Zealand weekly means are not sales-weighted and may cover incomplete months.
+- **Precision:** USD prices reflect exchange-rate movements; monthly mean rates can differ from transaction rates. Some trade weights are estimates, and U.S. ethane is too sparse for a continuous series.
+- **Availability:** Missing inputs, publication lags and third-party schedules affect coverage. API limits slow historical downloads and can interrupt updates.
+- **Revisions:** Daily updates append later months; historical revisions and earlier gaps are not automatically revisited.
 
-### 7.1 What is included
+### 8.2 Future Extensions
 
-This delivery contains the collection, processing, database, update and dashboard code.
-The pipeline downloads source data and automatically creates `data/` locally.
-This generated directory is ignored by Git; no pre-downloaded data are required.
-The prepared map layers are included under `dashboard/frontend/` and do not need
-to be downloaded or rebuilt. Source versions, checksums and processing notes are
-preserved in `dashboard/frontend/assets/infrastructure/sources.json`.
+Priorities include verifying Japan's tax parameters, obtaining grade-specific U.S.
+taxes and sales weights, and using verified heating values for C1 energy-unit
+comparisons. Further work could expand product/country coverage, revisit historical
+revisions, and flag stale sources or incomplete periods more clearly.
 
-### 7.2 Prepare the environment
+<a id="7-reproducing-the-project"></a>
 
-Use Python 3.10 or later, a running PostgreSQL server, and internet access.
-The commands below are for Ubuntu/WSL and should be run from the repository root.
+## 9. Reproducing the Project
 
-**1. Install dependencies**
+### 9.1 Prerequisites
+
+Before reproducing this project, you need:
+
+1. **A running PostgreSQL database**
+
+   We recommend using **a remote database** for online deployment and scheduled updates, with Render and GitHub Actions connected to the same database.
+
+2. **A free [UN Comtrade account](https://comtrade.un.org/)** and an API key from [My API Portal](https://comtrade.un.org/en/api-portal). Follow the [official instructions](https://uncomtrade.org/docs/api-subscription-keys/) to obtain both. In our tests, the free daily quota covered approximately one full historical collection, excluding retries and other usage.
+
+3. **A [Render account](https://dashboard.render.com/register)** for online deployment.
+
+4. **A [GitHub account](https://github.com/signup)** to fork the repository and enable daily updates.
+
+5. **Python 3.10 or later.** Use macOS, Linux or Windows through WSL.
+
+**Optional — EIA API key:** If you need to reproduce the project multiple times in one day, we recommend obtaining a personal [EIA API key](https://www.eia.gov/opendata/register.php). Follow the official registration instructions. Otherwise, the program uses the shared public demonstration key, subject to its quota.
+
+### 9.2 Prepare the Environment
+Fork this repository, clone it to your computer, and open a terminal in the project root.
+
+Run these commands from the repository root.
+
+**Install dependencies:**
 
 ```bash
 python3 -m venv .venv
@@ -258,106 +236,72 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-**2. Create a database user and database**
 
-Set a password when prompted by the first command. Skip this step if you already
-have a suitable database; your user needs permission to create schemas and tables.
-
-```bash
-sudo -u postgres createuser --pwprompt energy_user
-sudo -u postgres createdb --owner=energy_user energy_prices
-```
-
-**3. Configure the connection and API keys**
-
-Copy `.env.example` to `.env` and fill in the following settings. Edit your
-existing `.env` directly if you already have one.
+Copy `.env.example` to `.env` (or edit your existing file) and configure:
 
 ```dotenv
-DB_HOST=localhost
+DB_HOST=your_database_host
 DB_PORT=5432
-DB_NAME=energy_prices
-DB_USER=energy_user
+DB_NAME=your_database_name
+DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 EIA_API_KEY=
 COMTRADE_API_KEY=your_comtrade_key
 ```
+Replace the example values with your own database settings. For online deployment, use a database address accessible from Render and GitHub Actions.
 
-- **Comtrade key required:** Register for a free account and obtain a key from
-  [My API Portal](https://comtrade.un.org/en/api-portal).
-- **Comtrade daily quota:** A free Comtrade key allows up to 500 API calls per
-  day. A full `reproduce.py` run makes about 355 Comtrade calls: one per month
-  from January 2021 for Chile, Japan and New Zealand, and two per month for the
-  United States. One key therefore covers one full run per day. If a run stops
-  with `HTTP Error 403: Quota Exceeded`, wait until the quota resets the next
-  day, or use another key, and run `python reproduce.py` again.
-- **EIA key optional:** Leaving it blank uses the public demo key, subject to its
-  quota limits.
-
-The program creates the required tables and views automatically. Keep `.env`
-local and do not commit it to GitHub.
-
-### 7.3 Run the full pipeline
-
-After configuring the environment, database and API keys, run:
+### 9.3 Run the Full Pipeline
 
 ```bash
 python reproduce.py
 ```
 
-This single command runs all 17 collection/processing pairs across the United
-States, France, Chile, Japan and New Zealand, from January 2021 through the
-previous completed month. It:
+This command collects data from January 2021 through the last completed month, processes the prices, gets monthly exchange rates, and saves the results to PostgreSQL. It also creates the price view used by the dashboard. Downloaded source files are saved in data/raw/. The first run may take some time because APIs limit how often data can be requested.
 
-1. Checks the PostgreSQL connection and downloads source data into `data/raw/`.
-2. Processes monthly prices and retrieves the required exchange rates.
-3. Loads the records into PostgreSQL and creates `energy.v_monthly_prices`.
 
-The data directories are created automatically, and raw downloads remain
-available locally. Initial historical collection can take time because of API
-request limits. This command covers data preparation and loading; the dashboard
-is launched separately.
+### 9.4 Run the Dashboard
 
-### 7.4 Update the data
-
-After the initial run, download newly available monthly observations and update
-exchange rates with:
-
-```bash
-python update_project.py
-```
-
-This runs the update once. Scheduled updates require an external scheduler.
-
-### 7.5 Run the dashboard
-
-Keep using the project's Ubuntu/WSL environment. With PostgreSQL running and
-the existing `.env` configured, run from the repository root:
+With the database loaded and `.env` configured:
 
 ```bash
 .venv/bin/python run_dashboard.py
 ```
 
-This starts the local server and opens the browser at <http://127.0.0.1:8000>.
-It reads the existing database and does not collect, reload or update prices.
-Keep the terminal open; press Ctrl+C to stop the server. If a browser does not
-open automatically, open the local address above manually.
+If the browser does not open automatically, open http://127.0.0.1:8000. Keep the terminal open while using the dashboard; press Ctrl+C to stop it.
 
-If dashboard packages are missing, the launcher installs the root requirements
-into the project virtual environment on the first run; this requires internet
-access. The PostgreSQL server, database account and `.env` must already be set up
-as described above.
+### 9.5 Deploy the Online Dashboard
 
-For a first full collection followed by the dashboard, use this explicit option:
+Create a **Web Service** on [Render](https://render.com/) connected to your fork:
 
-```bash
-.venv/bin/python run_dashboard.py --prepare-data
-```
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Runtime | Python 3 |
+| Root Directory | (Leave blank) |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `python -m uvicorn dashboard.backend.app:app --host 0.0.0.0 --port $PORT` |
 
-It runs the existing `reproduce.py` workflow before starting the server. Initial
-downloads can take time and require the API keys and internet access described
-above. A failed collection stops the launch rather than reporting success.
-Do not use this option for routine viewing of an already loaded database.
+Enter the database settings from your .env file under **Environment Variables**,
+using the loaded database accessible from Render. Click **Deploy web service**
+and open the generated URL.
 
-Use `--no-browser` to keep the browser closed or `--port 8001` to select another
-local port. After changing `.env`, restart the server so it reads the new settings.
+### 9.6 Enable Daily Updates
+
+The workflow is included; no code generation is needed.
+
+1. In your fork, open **Settings → Secrets and variables → Actions** and add the database and API settings from your .env file as repository secrets.
+2. Enable **Actions** if prompted.
+3. Select **Daily energy update → Run workflow** to run it once.
+
+GitHub then updates the dashboard's database daily according to the included schedule.
+
+
+## 10. Team Members
+
+| Name | GitHub username | Notes |
+|---|---|---|
+|Ruishi Tang | [Ruishi-Tang](https://github.com/Ruishi-Tang) | |
+|Xiaochun Yu | [yxcnina](https://github.com/yxcnina) | |
+|Yuantao Wu | [Victor5W](https://github.com/Victor5W) | |
+|Xiaoran Shen | [Xiaoran-4587](https://github.com/Xiaoran-4587) | |
+|Kunjie Chen | [gaiajay](https://github.com/gaiajay) | Commits under Kunjie Chen<br>belong to this contributor;<br>see [Issue #57](https://github.com/Ruishi-Tang/eco395m-final-project/issues/57). |
