@@ -211,7 +211,7 @@ Before reproducing this project, you need:
 
 1. **A running PostgreSQL database**
 
-   We recommend using **a remote database** for online deployment and scheduled updates, with Render and GitHub Actions connected to the same database.
+   We recommend using **a remote database** for online deployment and scheduled updates, with Render and GitHub Actions connected to the same database. Create the database before running the project. The database account must have permission to create tables and write data.
 
 2. **A free [UN Comtrade account](https://comtrade.un.org/)** and an API key from [My API Portal](https://comtrade.un.org/en/api-portal). Follow the [official instructions](https://uncomtrade.org/docs/api-subscription-keys/) to obtain both. In our tests, the free daily quota covered approximately one full historical collection, excluding retries and other usage.
 
@@ -286,6 +286,7 @@ using the loaded database accessible from Render. Click **Deploy web service**
 and open the generated URL.
 
 ### 9.6 Enable Daily Updates
+Complete the initial data load in Section 9.3 before enabling automatic updates. The updater uses the existing data to determine where to continue.
 
 The workflow is included; no code generation is needed.
 
