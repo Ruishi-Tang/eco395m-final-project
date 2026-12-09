@@ -152,17 +152,71 @@ Each country’s processing functions return the same three datasets: sources, s
 
 Existing records are updated rather than duplicated when the same series and month are loaded again.
 
-### 4.4 Dashboard Access
+### 4.4 Dashboard Architecture and Workflow
 
-The `energy.v_monthly_prices` view combines the tables and provides original prices alongside standardized USD prices. `query_prices()` returns prices for selected series and months, while `list_series()` returns the available series and their descriptions.
+Energy Atlas connects an interactive web interface to PostgreSQL through a
+read-only FastAPI service. The frontend uses HTML, CSS and JavaScript.
 
-The dashboard provides a country map, monthly price histories, original and
-standardized USD prices, fixed-base indices, and same-month comparisons.
-FastAPI serves the frontend and reads PostgreSQL through the existing query layer.
-The basemap and infrastructure layers are included as static frontend files.
-See [dashboard startup](#75-run-the-dashboard) and the [dashboard guide](dashboard/README.md).
+```text
+Source data → Collection → Monthly processing → PostgreSQL → FastAPI → Dashboard
+```
+
+The backend uses `list_series()` and `query_prices()` from
+`database/query_data.py` to retrieve series information and monthly prices. The
+`energy.v_monthly_prices` view provides both original and standardized USD prices.
+FastAPI serves the webpage and exposes endpoints for the series catalog, country
+details, price histories and database status.
+
+### 4.5 Price Exploration and Comparison
+
+Users can select a country on the map to explore its energy prices, historical
+coverage and sources. The comparison view allows users to choose products and
+country-specific series, adjust the date range, and compare trends or prices in
+a selected month.
+
+Three display modes are available:
+
+| Mode | Description |
+|---|---|
+| Original | Prices in their original currencies and units. |
+| USD | Prices converted to USD and standard units using the database conversions. |
+| Index | Each original price divided by its value in a selected base month, multiplied by 100. |
+
+Charts group prices by currency and unit where needed. Index mode shows relative
+price movements from a common base month. Missing observations remain gaps,
+including in same-month comparisons.
+
+### 4.6 Geographic Context and Updates
+
+The map includes global oil and gas fields and natural gas pipelines from Global
+Energy Monitor. These layers provide geographic context alongside the
+five-country price data.
+
+The frontend reads the prepared GeoJSON files from
+`dashboard/frontend/assets/infrastructure/`. Source versions, attribution and
+processing details are recorded in `sources.json`. The map uses a fixed snapshot,
+independent of the selected price month.
+
+Initial price collection and loading use `reproduce.py`; subsequent price and
+exchange-rate updates use `update_project.py`. Refreshing the dashboard after an
+update displays the latest database contents. Updates currently run on demand,
+while the geographic layers remain the bundled snapshot.
+
+See [Section 7](#7-reproducing-the-project) for database setup and startup
+instructions, and [dashboard/README.md](dashboard/README.md) for API details.
 
 ## 5. Results and Validation
+
+### 5.1 Dashboard Validation
+
+Local validation on 8 December 2026 used 38 price series, 2,570 monthly price
+observations and 287 exchange-rate records, covering the five project countries
+and the Dubai crude benchmark used as a reference for New Zealand.
+
+Across the three display modes, 7,707 numeric outputs matched the database values
+and expected index calculations within the validation tolerance. Another 387
+positions correctly returned missing values. Checks also covered base months
+outside the displayed date range and missing base prices.
 
 ## 6. Limitations and Future Extensions
 
