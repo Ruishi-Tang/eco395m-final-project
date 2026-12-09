@@ -156,7 +156,11 @@ Existing records are updated rather than duplicated when the same series and mon
 
 The `energy.v_monthly_prices` view combines the tables and provides original prices alongside standardized USD prices. `query_prices()` returns prices for selected series and months, while `list_series()` returns the available series and their descriptions.
 
-**Dashboard features:** To be completed by the dashboard team.
+The dashboard provides a country map, monthly price histories, original and
+standardized USD prices, fixed-base indices, and same-month comparisons.
+FastAPI serves the frontend and reads PostgreSQL through the existing query layer.
+The basemap and infrastructure layers are included as static frontend files.
+See [dashboard startup](#75-run-the-dashboard) and the [dashboard guide](dashboard/README.md).
 
 ## 5. Results and Validation
 
@@ -180,9 +184,12 @@ Future work could add more countries and products, introduce scheduled updates, 
 
 ### 7.1 What is included
 
-This delivery contains the collection, processing, database and update code.
+This delivery contains the collection, processing, database, update and dashboard code.
 The pipeline downloads source data and automatically creates `data/` locally.
 This generated directory is ignored by Git; no pre-downloaded data are required.
+The prepared map layers are included under `dashboard/frontend/` and do not need
+to be downloaded or rebuilt. Source versions, checksums and processing notes are
+preserved in `dashboard/frontend/assets/infrastructure/sources.json`.
 
 ### 7.2 Prepare the environment
 
@@ -261,3 +268,36 @@ python update_project.py
 ```
 
 This runs the update once. Scheduled updates require an external scheduler.
+
+### 7.5 Run the dashboard
+
+Keep using the project's Ubuntu/WSL environment. With PostgreSQL running and
+the existing `.env` configured, run from the repository root:
+
+```bash
+.venv/bin/python run_dashboard.py
+```
+
+This starts the local server and opens the browser at <http://127.0.0.1:8000>.
+It reads the existing database and does not collect, reload or update prices.
+Keep the terminal open; press Ctrl+C to stop the server. If a browser does not
+open automatically, open the local address above manually.
+
+If dashboard packages are missing, the launcher installs the root requirements
+into the project virtual environment on the first run; this requires internet
+access. The PostgreSQL server, database account and `.env` must already be set up
+as described above.
+
+For a first full collection followed by the dashboard, use this explicit option:
+
+```bash
+.venv/bin/python run_dashboard.py --prepare-data
+```
+
+It runs the existing `reproduce.py` workflow before starting the server. Initial
+downloads can take time and require the API keys and internet access described
+above. A failed collection stops the launch rather than reporting success.
+Do not use this option for routine viewing of an already loaded database.
+
+Use `--no-browser` to keep the browser closed or `--port 8001` to select another
+local port. After changing `.env`, restart the server so it reads the new settings.

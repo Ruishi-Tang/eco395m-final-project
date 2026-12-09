@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111e2a" />
+    <meta
+      name="description"
+      content="Energy Atlas: explore the map, compare energy prices, and discover the project's extensions."
+    />
+    <title>Energy Atlas · Energy prices</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" /><link
+      rel="stylesheet"
+      href="styles.css?v=english-type-1"
+    />
+    <script src="map.js" defer></script
+    ><script src="infrastructure.js?v=geo-static-2" defer></script
+    ><script src="month-picker.js?v=4" defer></script
+    ><script src="app.js?v=english-2" defer></script>
+  </head>
+  <body>
+    <section id="landing" class="landing">
+      <div class="landing-map" id="landing-map" aria-hidden="true"></div>
+      <div class="landing-shade"></div>
+      <header class="landing-header"
+        ><span class="brand"><span class="brand-mark">◈</span> Energy Atlas</span></header
+      >
+      <main class="landing-copy"
+        ><p class="eyebrow">ENERGY ATLAS</p><h1>Energy price map</h1
+        ><p class="intro">Start with a country.<br />Explore how energy prices change.</p
+        ><button id="enter" class="primary">Start exploring</button
+        ><div class="landing-countries" id="landing-countries"></div
+      ></main>
+      <footer class="landing-footer"
+        ><span>A map that keeps growing.</span
+        ><button class="text-button" data-sources>Map &amp; sources</button></footer
+      >
+    </section>
+    <div id="app" hidden>
+      <header class="app-header"
+        ><button class="brand home-button" id="home" aria-label="Return to the start page"
+          ><span class="brand-mark">◈</span> Energy Atlas</button
+        ><nav aria-label="Main navigation"
+          ><button class="nav-tab active" data-page="explore">Map</button
+          ><button class="nav-tab" data-page="compare">Compare</button
+          ><button class="nav-tab" data-page="about">About</button></nav
+        ></header
+      >
+      <div id="data-status" class="data-status" role="status"
+        ><span id="data-status-text">Connecting to data…</span
+        ><button id="retry-data" class="text-button" hidden>Retry</button></div
+      >
+      <main>
+        <section id="explore" class="page active">
+          <div class="explore-layout">
+            <div class="map-card">
+              <div class="map-toolbar"
+                ><div class="map-heading"
+                  ><h1>World map</h1><p>Select a highlighted country to explore its data</p></div
+                ><button id="exit-country-focus" aria-keyshortcuts="Escape" hidden
+                  ><span>Back to world</span><kbd>Esc</kbd></button
+                ></div
+              >
+              <div id="map-stage" class="map-stage"
+                ><div id="world-map"></div
+                ><div class="map-compass" aria-hidden="true"
+                  ><svg viewBox="0 0 32 64" xmlns="http://www.w3.org/2000/svg">
+                    <text x="16" y="10" text-anchor="middle">N</text>
+                    <circle cx="16" cy="38" r="14" class="compass-ring" />
+                    <path d="M16 20 22 38 16 35 10 38Z" class="compass-north" />
+                    <path d="m16 56-6-18 6 3 6-3Z" class="compass-south" />
+                    <circle cx="16" cy="38" r="1.7" class="compass-center" /></svg></div
+                ><div class="map-tools"
+                  ><button id="zoom-in" aria-label="Zoom in">+</button
+                  ><button id="zoom-out" aria-label="Zoom out">−</button></div
+                ><div class="map-caption"
+                  ><span class="map-key"></span>Countries with stored price data</div
+                ></div
+              >
+              <div class="map-bottom"
+                ><div class="map-legend"
+                  ><span><i class="legend-field" aria-hidden="true"></i>Oil &amp; gas fields</span
+                  ><span><i class="legend-pipeline" aria-hidden="true"></i>Gas pipelines</span></div
+                ><span id="infrastructure-status" role="status">Loading map layers…</span
+                ><button class="text-button" data-sources>Sources</button></div
+              >
+            </div>
+            <aside
+              class="country-panel"
+              id="country-panel"
+              aria-label="Country details"
+              hidden
+            ></aside>
+          </div>
+        </section>
+        <section id="compare" class="page" hidden>
+          <div class="section-heading"><h1>Price comparison</h1></div>
+          <div class="comparison-controls">
+            <div class="control-field"
+              ><div class="control-heading"
+                ><label for="compare-product">Product</label
+                ><button
+                  type="button"
+                  class="help-tip"
+                  data-help="Products are grouped into four categories; natural gas includes LNG. Different units are shown in separate charts."
+                  aria-label="About products"
+                  >?</button
+                ></div
+              ><select id="compare-product" disabled
+                ><option>Awaiting data</option></select
+              ></div
+            >
+            <div class="display-control"
+              ><div class="control-heading"
+                ><span id="display-mode-label">Display</span
+                ><button
+                  type="button"
+                  class="help-tip"
+                  data-help="Original prices retain their currency and unit; USD converts currencies and supported units; the index sets the selected base month to 100. Currency conversion and indexing do not harmonize tax treatment."
+                  aria-label="About display modes"
+                  >?</button
+                ></div
+              ><div
+                class="segmented"
+                id="display-mode"
+                role="group"
+                aria-labelledby="display-mode-label"
+                ><button data-mode="native">Original</button><button data-mode="usd">USD</button
+                ><button data-mode="index" class="active">Index</button></div
+              ></div
+            >
+            <div class="control-field"
+              ><div class="control-heading"><label for="start-date">From</label></div
+              ><input id="start-date" type="month" disabled
+            /></div>
+            <div class="control-field"
+              ><div class="control-heading"><label for="end-date">To</label></div
+              ><input id="end-date" type="month" disabled
+            /></div>
+            <div class="control-field" id="base-month-label"
+              ><div class="control-heading"
+                ><label for="base-month">Base month</label
+                ><button
+                  type="button"
+                  class="help-tip"
+                  data-help="Index = current-month original price ÷ base-month original price × 100. Series without a base-month price are not indexed."
+                  aria-label="About the index base month"
+                  >?</button
+                ></div
+              ><input id="base-month" type="month" value="2021-01" disabled
+            /></div>
+          </div>
+          <div class="series-picker" id="series-picker" aria-label="Select series to compare"></div>
+          <div id="chart-error" role="status"></div>
+          <div class="chart-panel"
+            ><div class="chart-heading"><h2>Price history</h2><span id="chart-unit"></span></div
+            ><div id="line-chart"><p class="empty-state">Awaiting data</p></div
+            ><div class="chart-footnote"><span id="mode-note"></span></div
+          ></div>
+          <div class="chart-panel bar-panel" id="bar-panel" hidden
+            ><div class="chart-heading"
+              ><div><h2>Same-month comparison</h2><p id="bar-unit"></p></div
+              ><span id="bar-month-label" aria-label="Selected month"></span></div
+            ><div id="bar-chart"></div
+          ></div>
+        </section>
+        <section id="about" class="page about-page" hidden>
+          <div class="section-heading"><h1>About</h1></div>
+          <section class="about-row data-entry" aria-labelledby="data-entry-heading">
+            <h3 id="data-entry-heading">Data pipeline</h3>
+            <figure
+              class="data-flow"
+              aria-label="Prices arrive through the API. The frontend combines the Natural Earth basemap and GEM facilities. Both paths feed the dashboard."
+            >
+              <div class="data-flow-grid">
+                <div class="flow-lane flow-prices"
+                  ><h4 class="flow-lane-name">Prices + exchange rates</h4
+                  ><ol class="flow-steps" aria-label="Price and exchange-rate pipeline"
+                    ><li><b>Public sources</b><span>Five-country prices + exchange rates</span></li
+                    ><li><b>Collect &amp; process</b><span>collect / process</span></li
+                    ><li><b>PostgreSQL</b><span>Monthly prices + exchange rates</span></li
+                    ><li><b>FastAPI</b><span>On-demand queries</span></li></ol
+                  ></div
+                >
+                <div class="flow-lane flow-geography"
+                  ><h4 class="flow-lane-name">Facilities</h4
+                  ><ol
+                    class="flow-steps"
+                    aria-label="Infrastructure pipeline feeding the frontend map"
+                    ><li><b>GEM</b><span>Global facilities</span></li
+                    ><li><b>Collect &amp; process</b><span>Filter and simplify</span></li
+                    ><li
+                      ><b>Static GeoJSON</b><span>Oil &amp; gas fields, gas pipelines</span></li
+                    ></ol
+                  ></div
+                >
+                <div class="flow-lane flow-basemap"
+                  ><h4 class="flow-lane-name">Basemap</h4
+                  ><ol
+                    class="flow-steps"
+                    aria-label="Natural Earth pipeline feeding the frontend map"
+                    ><li><b>Natural Earth</b><span>Country boundaries</span></li
+                    ><li><b>Preprocessing</b><span>Simplify and project</span></li
+                    ><li><b>Local basemap</b><span>map.js</span></li></ol
+                  ></div
+                >
+                <div class="flow-map-merge" aria-hidden="true"></div>
+                <div class="flow-map"><b>Frontend map</b><span>Basemap + facilities</span></div>
+                <div class="flow-merge" aria-hidden="true"></div>
+                <div class="flow-dashboard"
+                  ><b>Dashboard</b><span>Map exploration</span><span>Price comparison</span></div
+                >
+              </div>
+            </figure>
+          </section>
+          <section class="about-row" aria-labelledby="limitations-heading">
+            <div class="about-section-label"
+              ><h3 id="limitations-heading">Limitations</h3
+              ><a
+                class="project-doc-link"
+                href="https://github.com/Ruishi-Tang/eco395m-final-project/blob/main/README.md#61-limitations"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Project docs ↗</a
+              ></div
+            >
+            <dl class="limitations-list">
+              <div
+                ><dt>Comparability</dt
+                ><dd
+                  >Gasoline grades and retail, import and benchmark prices are not fully comparable.
+                  Average import prices also reflect shipment composition.</dd
+                ></div
+              >
+              <div
+                ><dt>Exchange rates</dt
+                ><dd
+                  >USD prices reflect both energy prices and exchange-rate movements. Monthly
+                  average rates may differ from those used in individual transactions.</dd
+                ></div
+              >
+              <div
+                ><dt>Coverage</dt
+                ><dd
+                  >Missing months, publication delays and API rate limits affect data completeness
+                  and collection speed.</dd
+                ></div
+              >
+              <div
+                ><dt>Revisions</dt
+                ><dd
+                  >Incremental updates add new months but do not automatically check for revisions
+                  to historical prices.</dd
+                ></div
+              >
+              <div
+                ><dt>Facility updates</dt
+                ><dd
+                  >Given time constraints, oil and gas fields and gas pipelines use a fixed
+                  snapshot; real-time updates are not yet implemented.</dd
+                ></div
+              >
+            </dl>
+          </section>
+          <section class="about-row" aria-labelledby="outlook-heading"
+            ><h3 id="outlook-heading">Extension</h3
+            ><ol class="outlook-steps"
+              ><li
+                ><span class="outlook-number" aria-hidden="true">01</span
+                ><p>Add countries and light up more of the map.</p></li
+              ><li
+                ><span class="outlook-number" aria-hidden="true">02</span
+                ><p>Add industries across upstream and downstream markets.</p></li
+              ><li
+                ><span class="outlook-number" aria-hidden="true">03</span
+                ><p>Study how infrastructure, geography and prices are related.</p></li
+              ></ol
+            ></section
+          >
+        </section>
+      </main>
+    </div>
+    <dialog id="sources-dialog" aria-labelledby="sources-heading">
+      <div class="dialog-heading"
+        ><h2 id="sources-heading">Map</h2
+        ><button id="close-sources" class="icon-button" aria-label="Close sources">×</button></div
+      >
+      <div class="map-source-links">
+        <a
+          href="https://www.naturalearthdata.com/about/terms-of-use/"
+          target="_blank"
+          rel="noopener"
+          >Natural Earth · Basemap</a
+        >
+        <a
+          href="https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+          target="_blank"
+          rel="noopener"
+          >GEM · Oil &amp; gas fields</a
+        >
+        <a
+          href="https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/"
+          target="_blank"
+          rel="noopener"
+          >GEM · Gas pipelines</a
+        >
+      </div>
+      <hr /><h3>Prices</h3><div id="price-sources"><p>Awaiting data</p></div>
+    </dialog>
+    <div id="chart-tooltip" role="status" hidden></div>
+    <div id="help-tooltip" role="tooltip" hidden></div> </body
+></html>
