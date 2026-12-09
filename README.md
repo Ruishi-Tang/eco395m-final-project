@@ -285,6 +285,12 @@ COMTRADE_API_KEY=your_comtrade_key
 
 - **Comtrade key required:** Register for a free account and obtain a key from
   [My API Portal](https://comtrade.un.org/en/api-portal).
+- **Comtrade daily quota:** A free Comtrade key allows up to 500 API calls per
+  day. A full `reproduce.py` run makes about 355 Comtrade calls: one per month
+  from January 2021 for Chile, Japan and New Zealand, and two per month for the
+  United States. One key therefore covers one full run per day. If a run stops
+  with `HTTP Error 403: Quota Exceeded`, wait until the quota resets the next
+  day, or use another key, and run `python reproduce.py` again.
 - **EIA key optional:** Leaving it blank uses the public demo key, subject to its
   quota limits.
 
