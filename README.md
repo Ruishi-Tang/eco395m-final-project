@@ -8,7 +8,7 @@
 - [4. Database Architecture](#4-database-architecture)
 - [5. Dashboard](#5-dashboard)
 - [6. Online Deployment and Scheduled Updates](#6-online-deployment-and-scheduled-updates)
-- [7. Results and Validation](#7-results-and-validation)
+- [7. Findings](#7-findings)
 - [8. Limitations and Future Extensions](#8-limitations-and-future-extensions)
 - [9. Reproducing the Project](#9-reproducing-the-project)
 - [10. Team Members](#10-team-members)
@@ -165,21 +165,82 @@ The updater adds months after each series' latest stored observation and refresh
 required monthly exchange rates; earlier gaps and revisions are not revisited.
 
 
-## 7. Results and Validation
+## 7. Findings
 
-### 7.1 Dashboard Validation
+### 7.1 Analysis Question
 
-Documented local validation on **8 December 2026** used **38 series, 2,570 monthly
-prices and 287 exchange-rate records**, covering all five countries and the Dubai
-reference used for New Zealand.
+How did the 2022 and 2026 energy shocks pass from international benchmarks to
+national import and pump prices, and how did market structure, exchange rates and
+policy change that pass-through?
 
-Across Original, USD and Index modes, **7,707 numeric outputs** matched database
-values and expected index calculations within the validation tolerance.
-**387 positions** correctly remained missing. Checks included base months outside
-the displayed range and missing base prices.
+### 7.2 Oil and Gas Shocks
 
-These checks verify database-to-chart calculations, not uniform product definitions
-or complete source coverage. The limitations below still apply.
+![Natural gas price index, January 2021 = 100](images/gas_index.png)
+
+*Natural gas, index (January 2021 = 100); bars show August 2022.*
+
+![Crude oil price index, January 2021 = 100](images/oil_index.png)
+
+*Crude oil, index (January 2021 = 100); bars show October 2026.*
+
+France's PEG gas index peaks at **759** in August 2022. It jumps again in 2026,
+from 148 in February to 252 in March, but its 2026 high is **358** (September),
+less than half the 2022 peak. Brent's index is 224 in June 2022 and reaches **226**
+in October 2026, slightly above its 2022 peak. Both episodes moved oil and gas; the
+difference is scale. Gas in 2026 stayed far below its 2022 extreme, while oil
+matched its 2022 high.
+
+**Context:** In 2022 Russia cut pipeline gas to Europe, and European gas prices set
+a record in late August
+([Euronews](https://www.euronews.com/2022/08/25/europes-gas-prices-have-broken-a-new-record-how-high-can-they-go)).
+In March 2026 the war with Iran effectively closed the Strait of Hormuz, cutting
+crude shipments and almost 20% of global LNG supply. Brent had its largest monthly
+rise on record, and European gas reached its highest level since the 2022/23 crisis
+([Profit](https://profit.pakistantoday.com.pk/2026/03/30/brent-heads-for-record-monthly-jump-as-iran-conflict-widens);
+[IEA](https://www.iea.org/reports/gas-market-report-q2-2026/executive-summary)).
+
+### 7.3 Exchange Rates and Import Lags
+
+![Japan and Brent crude oil index, January 2021 = 100](images/japan_crude_index.png)
+
+*Crude oil, index (January 2021 = 100); bars show June 2024.*
+
+![Japan and Brent crude oil in USD](images/japan_crude_usd.png)
+
+*Crude oil, USD/barrel; bars show June 2024.*
+
+![Japan and Brent crude oil, October 2025 to November 2026](images/japan_crude_lag.png)
+
+*Crude oil, USD/barrel, October 2025 to November 2026; bars show June 2026.*
+
+In index terms Japan's crude import price is **265** in June 2024 against **150**
+for Brent, but in USD the two are close (87.27 and 82.25 USD/barrel). Most of the
+gap is the currency: the yen fell from about 104 to 158 per US dollar. In 2026 Brent
+jumps from 70.89 in February to 103.13 in March, but Japan's import price stays at
+67.96 in March, rises to 102.02 in April and peaks at **116.46** in June, when Brent
+has fallen to 85.40.
+
+**Possible reason:** Customs values are recorded when cargoes arrive, and term
+contracts are often priced on earlier months; Middle East cargoes take several
+weeks to reach Japan.
+
+### 7.4 Policy and Pump Prices
+
+![Regular gasoline index, February 2026 = 100](images/gasoline_index.png)
+
+*Regular gasoline, index (February 2026 = 100); bars show May 2026.*
+
+With February 2026 = 100, by May the US is at **154**, New Zealand 145, France 138
+and Chile 137, but Japan only **110**. Japan's line is almost flat from April to
+November. Chile's line is flat in March and then jumps by about a third in April
+(1,200 to 1,601 CLP/litre).
+
+**Context:** Japan resumed fuel subsidies on 19 March 2026 with a pump-price target
+of about 170 yen per litre
+([Adnkronos](https://english.adnkronos.com/2026/04/01/japan-average-pump-price-falls-to-170-20-yen-as-subsidies-resume-2/)).
+Chile's MEPCO stabilization mechanism was neutralized at the end of March, causing a
+record increase
+([Reporte Minero](https://www.reporteminero.cl/noticia/noticias/2026/04/bencinas-alza-chile-abril-2026-mepco-diesel-precio)).
 
 ## 8. Limitations and Future Extensions
 
