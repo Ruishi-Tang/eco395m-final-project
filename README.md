@@ -45,6 +45,10 @@ price. No New Zealand-specific natural gas price is included.
 | Chile | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/): 93, 95, 97 RON | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
 | New Zealand | MBIE via [Figure.NZ](https://figure.nz/table/iojOhrNyYOwt9Syp): Regular, Premium 95R | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
 
+Source websites may occasionally be unavailable; for example, the French SDES
+website was under maintenance on December 9, 2026. If this happens, please wait
+and run the collection again later.
+
 ### 2.3 Collection 
 
 We primarily collect data from official sources through APIs and automated downloads. For gasoline in Japan and New Zealand, we use third-party platforms because frequent automated requests to the official websites were blocked during testing, although the data were available.
