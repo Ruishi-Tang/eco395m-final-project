@@ -3,7 +3,7 @@
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,12 +19,18 @@ from collect.process_all import (
     process_all,
     retry_request,
 )
+from database.collection_progress import HISTORY_RECHECK_DAYS
 from database.initialize_database import create_database_engine
 from database.setup_database import setup_database
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 PREPARED_PATH = PROJECT_ROOT / "data" / "processed" / "prepared_data.json"
 FIELD_TYPES = {
+    "collection_progress": {
+        "checked_through": date.fromisoformat,
+        "checked_at": datetime.fromisoformat,
+        "next_history_check": date.fromisoformat,
+    },
     "price_observations": {
         "month": date.fromisoformat,
         "value": Decimal,
@@ -81,7 +87,7 @@ def read_prepared(path):
     """Read the handoff file and restore database-ready dates and decimals."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     for table, fields in FIELD_TYPES.items():
-        for record in data[table]:
+        for record in data.get(table, []):
             for field, convert in fields.items():
                 if record[field] is not None:
                     record[field] = convert(record[field])
@@ -121,7 +127,17 @@ def prepare_data(
         interval,
         retries,
     )
+    checked_at = datetime.now(timezone.utc)
     data = {
+        "collection_progress": [
+            {
+                "pipeline": processor.__module__,
+                "checked_through": end,
+                "checked_at": checked_at,
+                "next_history_check": checked_at.date() + timedelta(days=HISTORY_RECHECK_DAYS),
+            }
+            for _, processor in pipelines
+        ],
         "countries": list(selected),
         **result,
         "data_sources": merge_sources(result["data_sources"], sources),

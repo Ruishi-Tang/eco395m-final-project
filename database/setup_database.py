@@ -15,6 +15,7 @@ def setup_database(data):
             price_series=data["price_series"],
             price_observations=data["price_observations"],
             exchange_rates=data["exchange_rates"],
+            collection_progress=data.get("collection_progress"),
         )
         create_views(engine)
     finally:

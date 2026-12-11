@@ -16,10 +16,16 @@ from collect.process_all import (
     discover_pipelines,
     retry_request,
 )
+from database.collection_progress import (
+    CREATE_PROGRESS_TABLE_SQL,
+    HISTORY_RECHECK_DAYS,
+    read_collection_progress,
+)
 from database.initialize_database import create_database_engine
 from database.load_data import load_data
 
 UPDATE_LOCK = 395056
+RECENT_MONTHS = 3
 
 
 def pipeline_series_ids(processor):
@@ -63,21 +69,22 @@ def latest_complete_month(end_month=None):
 
 
 def read_database_state(connection, series_ids):
-    """Return per-series latest months and existing monthly FX from PostgreSQL."""
+    """Return observed months per series and existing monthly FX from PostgreSQL."""
     exists = connection.execute(
         text("SELECT to_regclass('energy.price_series')")
     ).scalar_one()
     if exists is None:
         raise ValueError("Initialize the database with python reproduce.py first.")
     query = text("""
-        SELECT s.series_id, s.currency, MAX(p.month) AS latest_month
+        SELECT s.series_id, s.currency,
+               ARRAY_AGG(p.month) FILTER (WHERE p.month IS NOT NULL) AS months
         FROM energy.price_series AS s
         LEFT JOIN energy.price_observations AS p ON p.series_id = s.series_id
         WHERE s.series_id IN :series_ids
         GROUP BY s.series_id, s.currency
     """).bindparams(bindparam("series_ids", expanding=True))
     series = {
-        row["series_id"]: dict(row)
+        row["series_id"]: {**dict(row), "months": set(row["months"] or [])}
         for row in connection.execute(
             query, {"series_ids": sorted(series_ids)}
         ).mappings()
@@ -91,60 +98,98 @@ def read_database_state(connection, series_ids):
     return series, rates
 
 
-def pending_months(series_ids, stored, target):
-    """Return each initialized series' next month, omitting up-to-date series."""
-    uninitialized = sorted(
-        series_id
-        for series_id in series_ids
-        if series_id not in stored or stored[series_id]["latest_month"] is None
-    )
-    if uninitialized:
+def shift_month(month, offset):
+    """Move a first-of-month date by a signed number of calendar months."""
+    number = month.year * 12 + month.month - 1 + offset
+    return month.replace(year=number // 12, month=number % 12 + 1, day=1)
+
+
+def merge_ranges(ranges):
+    """Merge overlapping or adjacent request ranges without filling other gaps."""
+    merged = []
+    for start, end in sorted(ranges):
+        if merged and start <= next_month(merged[-1][1]):
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def collection_plan(series_ids, stored, progress, target, now):
+    """Check recent months daily and older missing months every thirty days.
+
+    Existing databases without checkpoints start with the recent window; their
+    first historical review is scheduled thirty days after a successful update.
+    A stale checkpoint also catches months missed while the scheduler was off.
+    """
+    missing = sorted(series_ids - stored.keys())
+    if missing:
         raise ValueError(
             "Initialize these series with python reproduce.py first: "
-            + ", ".join(uninitialized)
+            + ", ".join(missing)
         )
-    return {
-        series_id: next_month(stored[series_id]["latest_month"])
-        for series_id in sorted(series_ids)
-        if stored[series_id]["latest_month"] < target
+    today = now.date()
+    recent_start = shift_month(target, 1 - RECENT_MONTHS)
+    recent_due = (
+        progress is None
+        or progress["checked_at"].astimezone(timezone.utc).date() < today
+        or progress["checked_through"] < target
+    )
+    history_due = progress is not None and progress["next_history_check"] <= today
+    if not recent_due and not history_due:
+        return [], None
+    ranges = []
+    if recent_due:
+        start = recent_start
+        if progress is not None:
+            start = min(start, next_month(progress["checked_through"]))
+        ranges.append((start, target))
+    if history_due:
+        month = target.replace(year=2021, month=1, day=1)
+        while month < recent_start:
+            if any(month not in stored[series_id]["months"] for series_id in series_ids):
+                ranges.append((month, month))
+            month = next_month(month)
+    checkpoint = {
+        "checked_through": max(target, progress["checked_through"]) if progress else target,
+        "checked_at": now,
+        "next_history_check": (
+            today + timedelta(days=HISTORY_RECHECK_DAYS)
+            if progress is None or history_due else progress["next_history_check"]
+        ),
     }
+    return merge_ranges(ranges), checkpoint
 
 
-def request_groups(collector, pending):
-    """Group API requests by per-series start dates; download files only once."""
-    if "series_ids" not in inspect.signature(collector).parameters:
-        return [(min(pending.values()), sorted(pending))]
-    groups = defaultdict(list)
-    for series_id, month in pending.items():
-        groups[month].append(series_id)
-    return sorted(groups.items())
-
-
-def collect_new_records(pipeline, pending, target, interval, retries):
-    """Collect exact runs and keep only months beyond each series' stored end."""
+def collect_new_records(pipeline, series_ids, ranges, stored, interval, retries):
+    """Collect fresh request ranges and retain only previously missing prices."""
     collector, processor = pipeline
     combined = {"data_sources": {}, "price_series": {}, "price_observations": {}}
-    for index, (start, series_ids) in enumerate(request_groups(collector, pending)):
+    for index, (start, end) in enumerate(ranges):
         if index:
             time.sleep(interval)
         run_ids = collect_all(
             [pipeline],
             start,
-            target,
+            end,
             interval,
             retries,
             series_ids=series_ids,
-            refresh_all=False,
+            refresh_all=True,
         )
         result = processor(export_csv=False, run_id=run_ids[processor.__module__])
         for row in result["data_sources"]:
             combined["data_sources"][row["source_id"]] = row
         for row in result["price_series"]:
-            if row["series_id"] in pending:
+            if row["series_id"] in series_ids:
                 combined["price_series"][row["series_id"]] = row
         for row in result["price_observations"]:
             series_id = row["series_id"]
-            if series_id in series_ids and pending[series_id] <= row["month"] <= target:
+            if (
+                series_id in series_ids
+                and start <= row["month"] <= end
+                and row["month"] not in stored[series_id]["months"]
+            ):
                 key = (series_id, row["month"])
                 existing = combined["price_observations"].get(key)
                 if existing is not None and existing["value"] != row["value"]:
@@ -195,7 +240,7 @@ def record_failure(summary, source, error):
     print(f"Failed {source}: {error}", flush=True)
 
 
-def collect_updates(pipelines, stored, target, interval, retries, summary):
+def collect_updates(pipelines, stored, progress, target, interval, retries, summary):
     """Prepare incremental source results without requiring every source to succeed."""
     prepared = []
     requested = False
@@ -203,22 +248,26 @@ def collect_updates(pipelines, stored, target, interval, retries, summary):
         _, processor = pipeline
         name = processor.__module__
         try:
-            pending = pending_months(pipeline_series_ids(processor), stored, target)
-            if not pending:
+            series_ids = pipeline_series_ids(processor)
+            ranges, checkpoint = collection_plan(
+                series_ids, stored, progress.get(name), target,
+                datetime.now(timezone.utc),
+            )
+            if checkpoint is None:
                 print(f"Up to date: {name}", flush=True)
                 summary["up_to_date"].append(name)
                 continue
-            if requested:
+            if requested and ranges:
                 time.sleep(interval)
-            requested = True
-            print(
-                f"Updating {name}: {min(pending.values()):%Y-%m} to {target:%Y-%m}",
-                flush=True,
+            requested = requested or bool(ranges)
+            for start, end in ranges:
+                print(f"Checking {name}: {start:%Y-%m} to {end:%Y-%m}", flush=True)
+            data = collect_new_records(
+                pipeline, series_ids, ranges, stored, interval, retries
             )
-            data = collect_new_records(pipeline, pending, target, interval, retries)
-            if data["price_observations"]:
-                prepared.append((name, data))
-            else:
+            data["collection_progress"] = [{"pipeline": name, **checkpoint}]
+            prepared.append((name, data))
+            if not data["price_observations"]:
                 print(f"No new published prices: {name}", flush=True)
                 summary["no_new_data"].append(name)
         except Exception as error:
@@ -267,28 +316,11 @@ def store_new_prices(engine, prepared, rates, failed_pairs, summary):
             record_failure(summary, name, error)
 
 
-def preview_updates(pipelines, stored, target, summary):
-    """Print pending ranges and record initialization failures without API requests."""
-    for _, processor in pipelines:
-        name = processor.__module__
-        try:
-            pending = pending_months(pipeline_series_ids(processor), stored, target)
-            if pending:
-                print(
-                    f"Would update {name}: "
-                    f"{min(pending.values()):%Y-%m} to {target:%Y-%m}",
-                    flush=True,
-                )
-            else:
-                print(f"Up to date: {name}", flush=True)
-        except ValueError as error:
-            record_failure(summary, name, error)
-    print("Dry run: no source requests or database writes.", flush=True)
-
-
-def apply_updates(engine, pipelines, stored, rates, target, interval, retries, summary):
+def apply_updates(
+    engine, pipelines, stored, rates, progress, target, interval, retries, summary
+):
     """Collect pending prices, refresh required FX, and append successful sources."""
-    prepared = collect_updates(pipelines, stored, target, interval, retries, summary)
+    prepared = collect_updates(pipelines, stored, progress, target, interval, retries, summary)
     today = datetime.now(timezone.utc).date()
     plan = plan_fx_updates(stored, rates, prepared, today)
     if plan:
@@ -297,9 +329,7 @@ def apply_updates(engine, pipelines, stored, rates, target, interval, retries, s
     store_new_prices(engine, prepared, rates, failed_pairs, summary)
 
 
-def update_project(
-    countries=None, end_month=None, interval=10, retries=2, dry_run=False
-):
+def update_project(countries=None, end_month=None, interval=10, retries=2):
     """Update initialized series and monthly FX once; return a per-source summary."""
     if interval < 0 or retries < 0:
         raise ValueError("Request interval and retry count must be nonnegative.")
@@ -332,11 +362,11 @@ def update_project(
                 return summary
             try:
                 stored, rates = read_database_state(connection, series_ids)
-                if dry_run:
-                    preview_updates(pipelines, stored, target, summary)
-                    return summary
+                connection.execute(text(CREATE_PROGRESS_TABLE_SQL))
+                progress = read_collection_progress(connection)
                 apply_updates(
-                    engine, pipelines, stored, rates, target, interval, retries, summary
+                    engine, pipelines, stored, rates, progress, target,
+                    interval, retries, summary,
                 )
             finally:
                 connection.execute(

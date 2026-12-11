@@ -1,5 +1,7 @@
 from sqlalchemy import text
 
+from database.collection_progress import CREATE_PROGRESS_TABLE_SQL
+
 CREATE_TABLES_SQL = """
 CREATE SCHEMA IF NOT EXISTS energy;
 
@@ -61,6 +63,7 @@ CREATE TABLE IF NOT EXISTS energy.exchange_rates (
 
 
 def create_tables(engine):
-    """Create the four energy tables using the supplied engine."""
+    """Create price tables and durable collection checkpoints."""
     with engine.begin() as connection:
         connection.execute(text(CREATE_TABLES_SQL))
+        connection.execute(text(CREATE_PROGRESS_TABLE_SQL))

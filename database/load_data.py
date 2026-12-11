@@ -1,5 +1,7 @@
 from sqlalchemy import text
 
+from database.collection_progress import save_collection_progress
+
 TABLE_FIELDS = {
     "data_sources": [
         "source_id",
@@ -103,8 +105,9 @@ def load_data(
     price_observations,
     exchange_rates=None,
     new_prices_only=False,
+    collection_progress=None,
 ):
-    """Load records atomically; new_prices_only=True keeps existing prices."""
+    """Load prices and checkpoints atomically, optionally keeping existing prices."""
     datasets = {
         "data_sources": data_sources,
         "price_series": price_series,
@@ -116,3 +119,5 @@ def load_data(
         for table, records in datasets.items():
             update_existing = not (new_prices_only and table == "price_observations")
             upsert_records(connection, table, records, update_existing=update_existing)
+
+        save_collection_progress(connection, collection_progress)

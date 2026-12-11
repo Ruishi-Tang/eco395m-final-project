@@ -96,7 +96,7 @@ shipment heat content. [Santos conversion table, p. 19](https://announcements.as
 
 ## 4. Database Architecture
 
-PostgreSQL uses four tables in the `energy` schema:
+PostgreSQL uses four data tables in the `energy` schema:
 
 | Table | Purpose | Primary key |
 |---|---|---|
@@ -104,6 +104,8 @@ PostgreSQL uses four tables in the `energy` schema:
 | `price_series` | Product, grade, country, currency and unit definitions | `series_id` |
 | `price_observations` | Original monthly prices | `series_id`, `month` |
 | `exchange_rates` | Monthly mean rates to USD | `currency`, `rate_date` |
+
+`energy.collection_progress` additionally records successful collection coverage and the next historical gap check.
 
 We connect Python to PostgreSQL using SQLAlchemy and psycopg2. `reproduce.py` collects and processes the data, then `setup_database.py` and `load_data.py` write the price records, source information and exchange rates into the four tables above.
 
@@ -165,8 +167,10 @@ The online platform uses three components:
 
 Render and the updater connect to the **same database**. After an update,
 refreshing the dashboard displays new data without redeploying the website.
-The updater adds months after each series' latest stored observation and refreshes
-required monthly exchange rates; earlier gaps and revisions are not revisited.
+The updater checks the latest three complete months daily and older missing months
+every 30 days. Successful checks, including empty results, are recorded in the
+database. Newly published prices are inserted without overwriting existing prices;
+required exchange rates are also refreshed.
 
 
 ## 7. Findings
@@ -257,7 +261,7 @@ record increase
 - **Weighting:** Chile's 16-location average is not sales-weighted nationally. Japanese and New Zealand weekly means are not sales-weighted and may cover incomplete months.
 - **Precision:** USD prices reflect exchange-rate movements; monthly mean rates can differ from transaction rates. Some trade weights are estimates, and U.S. ethane is too sparse for a continuous series.
 - **Availability:** Missing inputs, publication lags and third-party schedules affect coverage. API limits slow historical downloads and can interrupt updates.
-- **Revisions:** Daily updates append later months; historical revisions and earlier gaps are not automatically revisited.
+- **Revisions:** Updates fill missing prices but do not overwrite previously stored prices.
 
 ### 8.2 Future Extensions
 
