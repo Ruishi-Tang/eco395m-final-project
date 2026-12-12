@@ -1,20 +1,10 @@
-import argparse
 import re
 from datetime import date
 
 from openpyxl import load_workbook
 
 from .collect_JP_natural_gas import SOURCE_URL
-from .crude_common import (
-    backup_values,
-    export_tables,
-    in_range,
-    metadata,
-    number,
-    observation,
-    print_coverage,
-    read_run,
-)
+from .crude_common import backup_values, in_range, metadata, number, observation, read_run
 
 HEADER = "Liquefied natural gas, Japan"
 SETTINGS = {
@@ -57,7 +47,7 @@ def prepare_observations(rows, manifest):
     return records
 
 
-def process_jp_natural_gas(export_csv=False, run_id=None):
+def process_jp_natural_gas(run_id=None):
     """Return three database-ready lists from a saved workbook; CSVs are optional."""
     folder, manifest = read_run("crude_gas", run_id)
     result = metadata(SETTINGS, SOURCE)
@@ -86,19 +76,4 @@ def process_jp_natural_gas(export_csv=False, run_id=None):
         finally:
             workbook.close()
         result["price_observations"] = prepare_observations(rows, manifest)
-    if export_csv:
-        export_tables("crude_gas", result)
     return result
-
-
-def main():
-    """Process a saved LNG run without making online requests."""
-    parser = argparse.ArgumentParser(description="Process Japan LNG import prices.")
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    print_coverage(process_jp_natural_gas(args.export_csv, args.run_id))
-
-
-if __name__ == "__main__":
-    main()

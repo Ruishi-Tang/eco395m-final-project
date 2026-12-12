@@ -1,12 +1,12 @@
 import calendar
 import json
-import time
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
+
+from reproduction_runtime import checkpoint, open_url, progress, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "exchange_rates"
@@ -139,7 +139,7 @@ def refresh_months(cached, fetched, months, today, currency="NZD"):
     )
     for group in month_ranges(months):
         if requests:
-            time.sleep(10)
+            wait(10)
         last = group[-1]
         end = min(
             last.replace(day=calendar.monthrange(last.year, last.month)[1]), today
@@ -156,7 +156,7 @@ def refresh_months(cached, fetched, months, today, currency="NZD"):
                 }
             )
         )
-        with urlopen(url, timeout=60) as response:
+        with open_url(url, timeout=60) as response:
             response_text = response.read().decode("utf-8")
         collected_at = datetime.now(timezone.utc).isoformat()
         received = defaultdict(dict)
@@ -319,14 +319,17 @@ def get_monthly_rates(months_by_currency, run_ids=None, fresh=False):
     sources = {}
     rates = []
     for index, currency in enumerate(currencies):
+        checkpoint()
+        progress("Exchange rates", index, len(currencies))
         if index:
-            time.sleep(10)
+            wait(10)
         currency_sources, currency_rates = get_currency_monthly_rates(
             currency, months_by_currency[currency], run_ids.get(currency), fresh=fresh
         )
         for source in currency_sources:
             sources[source["source_id"]] = source
         rates.extend(currency_rates)
+    progress("Exchange rates", len(currencies), len(currencies))
     return list(sources.values()), rates
 
 

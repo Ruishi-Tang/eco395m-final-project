@@ -1,14 +1,13 @@
-import argparse
 import json
 import os
-import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import urlopen
 
 from dotenv import load_dotenv
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "US" / "energy"
@@ -83,7 +82,7 @@ def request_page(endpoint, parameters, api_key):
     """Fetch an EIA page and return a credential-redacted JSON response string."""
     query = urlencode({**parameters, "api_key": api_key})
     try:
-        with urlopen(endpoint + "?" + query, timeout=60) as response:
+        with open_url(endpoint + "?" + query, timeout=60) as response:
             response_text = response.read().decode("utf-8")
     except HTTPError as error:
         raise RuntimeError(
@@ -124,7 +123,7 @@ def collect_series(code, folder, start, end, api_key, interval):
         offset += len(rows)
         if offset >= total:
             return pages
-        time.sleep(interval)
+        wait(interval)
 
 
 def get_api_key():
@@ -157,7 +156,7 @@ def collect_us_crude_oil_wti_and_natural_gas(start_month="2021-01", end_month=No
     save_json(folder / "manifest.json", manifest)
     for index, code in enumerate(SERIES):
         if index:
-            time.sleep(interval)
+            wait(interval)
         pages = collect_series(code, folder, start, end, api_key, interval)
         manifest["snapshots"].extend(pages)
         save_json(folder / "manifest.json", manifest)
@@ -169,31 +168,3 @@ def collect_us_crude_oil_wti_and_natural_gas(start_month="2021-01", end_month=No
     save_json(RAW_DIR / "latest_run.json", {"run_id": run_id})
     print(f"Raw run: {run_id}")
     return run_id
-
-
-def main():
-    """Collect the requested online range and optionally process that exact run."""
-    parser = argparse.ArgumentParser(
-        description="Collect EIA U.S. crude oil and natural gas prices."
-    )
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--process", action="store_true")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    if args.export_csv and not args.process:
-        parser.error("--export-csv requires --process")
-    run_id = collect_us_crude_oil_wti_and_natural_gas(args.start, args.end, args.interval)
-    if args.process:
-        from .process_US_crude_oil_WTI_and_natural_gas import (
-            process_us_crude_oil_wti_and_natural_gas,
-            print_coverage,
-        )
-
-        result = process_us_crude_oil_wti_and_natural_gas(run_id=run_id, export_csv=args.export_csv)
-        print_coverage(result, run_id)
-
-
-if __name__ == "__main__":
-    main()

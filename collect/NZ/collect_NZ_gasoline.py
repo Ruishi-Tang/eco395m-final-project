@@ -1,8 +1,8 @@
-import argparse
 import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.request import urlopen
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "NZ" / "oil"
@@ -59,7 +59,7 @@ def collect_nz_gasoline(start_month="2021-01", end_month=None):
 
     # Download the original CSV without processing or checking its contents.
     # HTTP and network errors propagate; the run remains incomplete.
-    with urlopen(DOWNLOAD_URL, timeout=60) as response:
+    with open_url(DOWNLOAD_URL, timeout=60) as response:
         csv_content = response.read()
 
     raw_path = run_dir / manifest["raw_file"]
@@ -77,27 +77,3 @@ def collect_nz_gasoline(start_month="2021-01", end_month=None):
     print(f"Raw file: {raw_path}")
 
     return run_id
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Download New Zealand gasoline data via Figure.NZ."
-    )
-
-    parser.add_argument(
-        "--start",
-        default="2021-01",
-        help="Starting month, for example 2021-01.",
-    )
-    parser.add_argument(
-        "--end",
-        default=None,
-        help="Ending month; defaults to the previous calendar month.",
-    )
-
-    args = parser.parse_args()
-
-    collect_nz_gasoline(
-        start_month=args.start,
-        end_month=args.end,
-    )

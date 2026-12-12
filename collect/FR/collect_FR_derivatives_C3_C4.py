@@ -1,10 +1,10 @@
-import argparse
 import hashlib
 import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -68,7 +68,7 @@ def collect_fr_derivatives_c3_c4(start_month="2021-01", end_month=None):
                 ("sinceTimePeriod", start_month),
             ]
             url = API_URL + "?" + urlencode(params)
-            with urlopen(url, timeout=60) as response:
+            with open_url(url, timeout=60) as response:
                 content = response.read()
                 source_url = response.geturl()
             fetched_at = datetime.now(timezone.utc).isoformat()
@@ -95,11 +95,3 @@ def collect_fr_derivatives_c3_c4(start_month="2021-01", end_month=None):
         save_json(run / "manifest.json", manifest)
         raise
     return manifest["run_id"]
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", help="Last month; defaults to the previous month.")
-    args = parser.parse_args()
-    print(collect_fr_derivatives_c3_c4(args.start, args.end))

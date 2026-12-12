@@ -1,65 +1,12 @@
 """Transform local Japan gasoline snapshots into monthly database records."""
 
-import argparse
 import csv
 import json
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
-from .collect_JP_gasoline import (
-    PRODUCTS,
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "gasoline"
-
-
-CSV_FIELDS = {
-    "data_sources": [
-        "source_id",
-        "source_name",
-        "source_url",
-        "access_method",
-    ],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-    "monthly_coverage": [
-        "series_id",
-        "month",
-        "weekly_observation_count",
-        "last_survey_date",
-        "coverage_status",
-    ],
-}
+from .collect_JP_gasoline import PRODUCTS, RAW_DIR, SOURCE_ID, SOURCE_URL
 
 
 def read_raw_snapshot(run_id=None):
@@ -231,30 +178,8 @@ def prepare_observations(manifest, rows):
     return observations, coverage
 
 
-def write_csv(output_dir, table, rows):
-    """Write a list of row dictionaries for table to output_dir; return None.
-
-    output_dir must be an existing Path. Use CSV_FIELDS[table] for column
-    order and UTF-8 with a byte-order mark for spreadsheet compatibility.
-    """
-
-    with (output_dir / f"{table}.csv").open(
-        "w", encoding="utf-8-sig", newline=""
-    ) as file:
-        writer = csv.DictWriter(file, fieldnames=CSV_FIELDS[table])
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def process_jp_gasoline(export_csv=False, run_id=None, export_json=False):
-    """Return source, series, and monthly price records for a local run_id.
-
-    A missing run_id selects the latest completed run. Read the raw CSV,
-    prepare metadata, and aggregate adjusted weekly prices without network
-    or database access. Return a dictionary containing data_sources,
-    price_series, and price_observations. When export_csv or export_json
-    is True, also export monthly coverage under that run ID.
-    """
+def process_jp_gasoline(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
 
     manifest, rows = read_raw_snapshot(run_id)
     sources, series = prepare_metadata()
@@ -279,47 +204,5 @@ def process_jp_gasoline(export_csv=False, run_id=None, export_json=False):
             + ", ".join(uncertain_months)
         )
 
-    if export_csv or export_json:
-        output_dir = OUTPUT_DIR / "runs" / manifest["run_id"]
-        output_dir.mkdir(parents=True, exist_ok=True)
-        export_data = {**result, "monthly_coverage": coverage}
-
-        if export_csv:
-            for table, records in export_data.items():
-                write_csv(output_dir, table, records)
-
-        if export_json:
-            (output_dir / "processed.json").write_text(
-                json.dumps(
-                    {
-                        "run_id": manifest["run_id"],
-                        "latest_survey_date": manifest["latest_survey_date"],
-                        **export_data,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                    default=str,
-                ),
-                encoding="utf-8",
-            )
-
-        print(f"Export directory: {output_dir}")
 
     return result
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--export-json", action="store_true")
-    args = parser.parse_args()
-
-    result = process_jp_gasoline(
-        export_csv=args.export_csv,
-        run_id=args.run_id,
-        export_json=args.export_json,
-    )
-
-    for table, records in result.items():
-        print(f"{table}: {len(records)} records")

@@ -1,16 +1,8 @@
 """Process the supplementary Brent series from an archived EIA table."""
 
-import argparse
 from datetime import datetime
 
-from ._common import (
-    OUTPUT_ROOT,
-    month_range,
-    observation,
-    result_records,
-    run_manifest,
-    series_record,
-)
+from ._common import month_range, observation, result_records, run_manifest, series_record
 from ._eia import read_history
 from .collect_US_crude_oil_Brent import BRENT_CODE, BRENT_TITLE, RAW_DIR
 
@@ -32,7 +24,7 @@ def read_brent_history(manifest):
     return values, release_date, datetime.fromisoformat(snapshot["fetched_at"])
 
 
-def process_us_crude_oil_brent(export_csv=False, run_id=None):
+def process_us_crude_oil_brent(run_id=None):
     """Return the supplementary Brent series from the selected EIA snapshot."""
     manifest = run_manifest(RAW_DIR, run_id)
     months = set(month_range(manifest["start_month"], manifest["end_month"]))
@@ -64,15 +56,4 @@ def process_us_crude_oil_brent(export_csv=False, run_id=None):
         for month, value in values.items()
         if month in months
     ]
-    return result_records(
-        sources, series, observations, OUTPUT_ROOT / "oil", export_csv
-    )
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id")
-    args = parser.parse_args()
-    for table, rows in process_us_crude_oil_brent(args.export_csv, args.run_id).items():
-        print(f"{table}: {len(rows)} records")
+    return result_records(sources, series, observations)

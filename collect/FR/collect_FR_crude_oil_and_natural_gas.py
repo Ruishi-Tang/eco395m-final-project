@@ -1,11 +1,11 @@
-import argparse
 import json
-import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "FR" / "crude_oil_and_gas"
@@ -73,7 +73,7 @@ def fetch_json(url):
     """Fetch one official JSON response; return raw bytes and decoded content."""
     request = Request(url, headers={"User-Agent": "EnergyPriceDashboard/1.0"})
     try:
-        with urlopen(request, timeout=60) as response:
+        with open_url(request, timeout=60) as response:
             content = response.read()
     except HTTPError as error:
         raise RuntimeError(
@@ -102,7 +102,7 @@ def open_release(folder, manifest, metadata, interval):
     """
     now = datetime.now(timezone.utc)
     dataset_url = DATASETS_URL + metadata["dataset"]["id"]
-    time.sleep(interval)
+    wait(interval)
     content, dataset = fetch_json(dataset_url)
     (folder / "dataset.json").write_bytes(content)
     manifest["snapshots"].append({"file": "dataset.json", "request_url": dataset_url})
@@ -122,7 +122,7 @@ def open_release(folder, manifest, metadata, interval):
         f"{metadata['date_diffusion']}; using release {millesime}."
     )
     url = API_URL + "?" + urlencode({"millesime": millesime})
-    time.sleep(interval)
+    wait(interval)
     content, metadata = fetch_json(url)
     return content, metadata, url
 
@@ -172,7 +172,7 @@ def collect_release(folder, manifest, interval):
     (folder / "metadata.json").write_bytes(content)
     manifest["snapshots"].append({"file": "metadata.json", "request_url": metadata_url})
     url = data_url(metadata, manifest["start_month"])
-    time.sleep(interval)
+    wait(interval)
     content, rows = fetch_json(url)
     if not isinstance(rows, list):
         raise ValueError("Expected the complete SDES JSON export as a list.")
@@ -213,30 +213,3 @@ def collect_fr_crude_oil_and_natural_gas(start_month="2021-01", end_month=None, 
     # A failed collection cannot replace the last successful run's pointer.
     save_json(RAW_DIR / "latest_run.json", {"run_id": manifest["run_id"]})
     return manifest["run_id"]
-
-
-def main():
-    """Collect online and optionally process that exact run without CSV exports."""
-    parser = argparse.ArgumentParser(description="Collect France crude oil and gas.")
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--process", action="store_true")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    if args.export_csv and not args.process:
-        parser.error("--export-csv requires --process")
-    run_id = collect_fr_crude_oil_and_natural_gas(args.start, args.end, args.interval)
-    print(f"Raw run: {run_id}")
-    if args.process:
-        from .process_FR_crude_oil_and_natural_gas import (
-            print_coverage,
-            process_fr_crude_oil_and_natural_gas,
-        )
-
-        result = process_fr_crude_oil_and_natural_gas(run_id=run_id, export_csv=args.export_csv)
-        print_coverage(result)
-
-
-if __name__ == "__main__":
-    main()

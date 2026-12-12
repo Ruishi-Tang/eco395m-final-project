@@ -1,12 +1,12 @@
 """Download the published Japan weekly gasoline CSV and record its source."""
 
-import argparse
 import csv
 import io
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "JP" / "gasoline"
@@ -58,7 +58,7 @@ def fetch_snapshot():
 
     snapshot_dir = RAW_DIR / "snapshots"
 
-    with urlopen(DOWNLOAD_URL, timeout=30) as response:
+    with open_url(DOWNLOAD_URL, timeout=30) as response:
         content = response.read()
 
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
@@ -137,13 +137,3 @@ def collect_jp_gasoline():
     print(f"Latest survey date: {metadata['latest_survey_date']}")
     print(f"Raw rows: {metadata['row_count']}")
     return run_id
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Collect Japan regular and premium gasoline prices."
-    )
-    parser.parse_args()
-
-    run_id = collect_jp_gasoline()
-    print(f"Collection completed. Run ID: {run_id}")

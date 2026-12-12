@@ -1,15 +1,15 @@
-import argparse
 import io
 import json
-import time
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from openpyxl import load_workbook
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "CL" / "crude_oil_and_gas"
@@ -82,7 +82,7 @@ def fetch_bytes(url):
     """Fetch one public URL and return its bytes plus the file-update header."""
     request = Request(url, headers={"User-Agent": "EnergyPriceDashboard/1.0"})
     try:
-        with urlopen(request, timeout=90) as response:
+        with open_url(request, timeout=90) as response:
             return response.read(), response.headers.get("Last-Modified")
     except HTTPError as error:
         raise RuntimeError(
@@ -138,7 +138,7 @@ def collect_workbook(folder, manifest, interval):
         {"file": "source_page.html", "request_url": SOURCE_URL}
     )
     url = discover_workbook_url(page)
-    time.sleep(interval)
+    wait(interval)
     content, last_modified = fetch_bytes(url)
     (folder / "imports.xlsx").write_bytes(content)
     workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -181,30 +181,3 @@ def collect_cl_crude_oil_and_natural_gas(start_month="2021-01", end_month=None, 
     # Only a successfully downloaded workbook can become the latest raw run.
     save_json(RAW_DIR / "latest_run.json", {"run_id": manifest["run_id"]})
     return manifest["run_id"]
-
-
-def main():
-    """Collect online and optionally process this run; CSV export is optional."""
-    parser = argparse.ArgumentParser(description="Collect Chile crude oil and LNG.")
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--process", action="store_true")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    if args.export_csv and not args.process:
-        parser.error("--export-csv requires --process")
-    run_id = collect_cl_crude_oil_and_natural_gas(args.start, args.end, args.interval)
-    print(f"Raw run: {run_id}")
-    if args.process:
-        from .process_CL_crude_oil_and_natural_gas import (
-            print_coverage,
-            process_cl_crude_oil_and_natural_gas,
-        )
-
-        result = process_cl_crude_oil_and_natural_gas(export_csv=args.export_csv, run_id=run_id)
-        print_coverage(result)
-
-
-if __name__ == "__main__":
-    main()

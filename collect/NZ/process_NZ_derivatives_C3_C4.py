@@ -1,54 +1,8 @@
-import argparse
-import csv
 import json
 from datetime import datetime
 from decimal import Decimal
 
-from .collect_NZ_derivatives_C3_C4 import (
-    PRODUCTS,
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "NZ" / "gas"
-
-CSV_FIELDS = {
-    "data_sources.csv": [
-        "source_id",
-        "source_name",
-        "source_url",
-        "access_method",
-    ],
-    "price_series.csv": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations.csv": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
+from .collect_NZ_derivatives_C3_C4 import PRODUCTS, RAW_DIR, SOURCE_ID, SOURCE_URL
 
 
 def read_raw_snapshots(run_id=None):
@@ -184,61 +138,17 @@ def prepare_observations(snapshots):
     )
 
 
-def write_csv(filename, rows):
-    """Write rows to filename using the agreed CSV fields."""
-
-    with (OUTPUT_DIR / filename).open(
-        "w",
-        encoding="utf-8-sig",
-        newline="",
-    ) as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=CSV_FIELDS[filename],
-        )
-
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def process_nz_derivatives_c3_c4(export_csv=False, run_id=None):
-    """Read run_id and return three record lists; export CSVs if requested."""
+def process_nz_derivatives_c3_c4(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
 
     snapshots = read_raw_snapshots(run_id=run_id)
 
     sources, series = prepare_metadata()
     observations = prepare_observations(snapshots)
 
-    if export_csv:
-        OUTPUT_DIR.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
-
-        write_csv("data_sources.csv", sources)
-        write_csv("price_series.csv", series)
-        write_csv("price_observations.csv", observations)
 
     return {
         "data_sources": sources,
         "price_series": series,
         "price_observations": observations,
     }
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id", default=None)
-    args = parser.parse_args()
-
-    result = process_nz_derivatives_c3_c4(
-        export_csv=args.export_csv,
-        run_id=args.run_id,
-    )
-
-    for table, records in result.items():
-        print(f"{table}: {len(records)} records")
-
-    if args.export_csv:
-        print(f"CSV directory: {OUTPUT_DIR}")

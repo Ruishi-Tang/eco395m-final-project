@@ -121,3 +121,37 @@ def load_data(
             upsert_records(connection, table, records, update_existing=update_existing)
 
         save_collection_progress(connection, collection_progress)
+
+
+def load_data_in_batches(engine, data, runtime, batch_size=100):
+    """Resume local loading at committed batches; interrupted batches replay safely.
+
+    Unlike the atomic scheduled updater, an interactive initial load commits each
+    batch so pausing never holds a transaction or database connection open.
+    Publish collection coverage only after every price and FX batch succeeds.
+    """
+    runtime.bind_database(engine.url)
+    datasets = {table: data.get(table, []) for table in TABLE_FIELDS}
+    offsets = runtime.state["loaded_rows"]
+    for table, rows in datasets.items():
+        if not 0 <= offsets.get(table, 0) <= len(rows):
+            raise ValueError(f"Invalid saved database position for {table}.")
+    total = sum(len(rows) for rows in datasets.values())
+    done = sum(offsets.get(table, 0) for table in datasets)
+    runtime.progress("Database: committed records", done, total)
+    for table, rows in datasets.items():
+        start = offsets.get(table, 0)
+        while start < len(rows):
+            runtime.checkpoint()
+            end = min(start + batch_size, len(rows))
+            with engine.begin() as connection:
+                upsert_records(connection, table, rows[start:end])
+            # Crash after commit but before saving replays at most this batch.
+            # Existing primary-key upserts prevent duplicate rows on that replay.
+            runtime.loaded(table, end)
+            done += end - start
+            start = end
+            runtime.progress("Database: committed records", done, total)
+    runtime.checkpoint()
+    with engine.begin() as connection:
+        save_collection_progress(connection, data.get("collection_progress"))

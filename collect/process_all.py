@@ -1,8 +1,9 @@
 import importlib
 import inspect
-import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+
+from reproduction_runtime import checkpoint, progress, wait
 
 COUNTRIES = ("US", "FR", "CL", "JP", "NZ")
 COLLECT_DIR = Path(__file__).resolve().parent
@@ -53,8 +54,11 @@ def discover_pipelines(countries=None):
 def process_all(countries=None, run_ids=None, start_month=None, end_month=None):
     """Merge processor records, optionally binding them to this collection run."""
     merged = {table: {} for table in PRIMARY_KEYS}
-    for processor in discover_processors(countries):
-        options = {"export_csv": False}
+    processors = discover_processors(countries)
+    for index, processor in enumerate(processors):
+        checkpoint()
+        progress("Processing", index, len(processors))
+        options = {}
         if run_ids is not None:
             options["run_id"] = run_ids[processor.__module__]
         try:
@@ -79,6 +83,7 @@ def process_all(countries=None, run_ids=None, start_month=None, end_month=None):
                         f"Encountered in {processor.__name__}."
                     )
                 merged[table][key] = record
+    progress("Processing", len(processors), len(processors))
     return {table: list(records.values()) for table, records in merged.items()}
 
 
@@ -125,14 +130,15 @@ def retry_request(function, options, interval, retries):
                 raise
         delay = max(interval, 10) * (attempt + 1)
         print(f"Temporary request failure; retrying in {delay:g}s.", flush=True)
-        time.sleep(delay)
+        wait(delay)
 
 
 def collect_all(
-    pipelines, start, end, interval, retries, series_ids=None, refresh_all=True
+    pipelines, start, end, interval, retries, series_ids=None, refresh_all=True,
+    completed=None, on_complete=None,
 ):
     """Collect each pipeline online and return its exact processor run ID."""
-    run_ids = {}
+    run_ids = dict(completed or {})
     options = {
         "start_month": start.strftime("%Y-%m"),
         "end_month": end.strftime("%Y-%m"),
@@ -144,8 +150,13 @@ def collect_all(
     if series_ids is not None:
         options["series_ids"] = series_ids
     for index, (collector, processor) in enumerate(pipelines):
+        checkpoint()
+        progress("Collection", index, len(pipelines))
+        if processor.__module__ in run_ids:
+            print(f"Restored completed collection: {processor.__module__}", flush=True)
+            continue
         if index:
-            time.sleep(interval)
+            wait(interval)
         print(f"Collecting {collector.__module__}", flush=True)
         parameters = inspect.signature(collector).parameters
         accepted = {key: value for key, value in options.items() if key in parameters}
@@ -158,4 +169,8 @@ def collect_all(
         if not run_id:
             raise ValueError(f"{collector.__module__} did not return a run ID.")
         run_ids[processor.__module__] = run_id
+        if on_complete is not None:
+            on_complete(processor.__module__, run_id)
+    checkpoint()
+    progress("Collection", len(pipelines), len(pipelines))
     return run_ids

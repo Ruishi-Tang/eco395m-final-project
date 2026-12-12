@@ -1,50 +1,10 @@
-import argparse
-import csv
 import hashlib
 import json
 from datetime import date, datetime
 from decimal import Decimal
 from math import prod
 
-from .collect_FR_derivatives_C3_C4 import (
-    PRODUCTS,
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "FR" / "gas"
-CSV_FIELDS = {
-    "data_sources": ["source_id", "source_name", "source_url", "access_method"],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
+from .collect_FR_derivatives_C3_C4 import PRODUCTS, RAW_DIR, SOURCE_ID, SOURCE_URL
 
 
 def month_sequence(start, end):
@@ -80,43 +40,6 @@ def read_run(raw_dir, run_id=None):
         if checksum != metadata["sha256"]:
             raise ValueError(f"France snapshot checksum changed: {name}")
     return run_dir, manifest
-
-
-def export_tables(output_dir, result, manifest, quality_flags=()):
-    """Write three record lists and their monthly coverage audit to output_dir."""
-    expected = set(month_sequence(manifest["start_month"], manifest["end_month"]))
-    coverage = {}
-    for series in result["price_series"]:
-        months = [
-            row["month"]
-            for row in result["price_observations"]
-            if row["series_id"] == series["series_id"]
-        ]
-        if len(months) != len(set(months)):
-            raise ValueError(f"Duplicate series/month: {series['series_id']}")
-        coverage[series["series_id"]] = {
-            "observations": len(months),
-            "first_month": min(months) if months else None,
-            "last_month": max(months) if months else None,
-            "missing_months": sorted(expected - set(months)),
-        }
-    output_dir.mkdir(parents=True, exist_ok=True)
-    for table, fields in CSV_FIELDS.items():
-        with (output_dir / f"{table}.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields)
-            writer.writeheader()
-            writer.writerows(result[table])
-    audit = {
-        "run_id": manifest["run_id"],
-        "coverage": coverage,
-        "quality_flags": list(quality_flags),
-        "original_currency": "EUR",
-    }
-    (output_dir / "audit.json").write_text(
-        json.dumps(audit, default=str, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
 
 
 def prepare_metadata():
@@ -261,15 +184,15 @@ def parse_eurostat(data, meta, code, start, end):
     return rows, flags
 
 
-def process_fr_derivatives_c3_c4(export_csv=False, run_id=None):
-    """Read run_id and return three record lists; export CSVs if requested."""
+def process_fr_derivatives_c3_c4(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     run, manifest = read_run(RAW_DIR, run_id)
     sources, series = prepare_metadata()
-    observations, quality = [], []
+    observations = []
     for code in PRODUCTS:
         name = f"eurostat_{code}.json"
         data = json.loads((run / name).read_text(encoding="utf-8"), parse_float=Decimal)
-        rows, flags = parse_eurostat(
+        rows, _ = parse_eurostat(
             data,
             manifest["files"][name],
             code,
@@ -277,7 +200,6 @@ def process_fr_derivatives_c3_c4(export_csv=False, run_id=None):
             manifest["end_month"],
         )
         observations.extend(rows)
-        quality.extend(flags)
     result = {
         "data_sources": sources,
         "price_series": series,
@@ -285,18 +207,4 @@ def process_fr_derivatives_c3_c4(export_csv=False, run_id=None):
             observations, key=lambda row: (row["series_id"], row["month"])
         ),
     }
-    if export_csv:
-        export_tables(OUTPUT_DIR, result, manifest, quality)
     return result
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id")
-    args = parser.parse_args()
-    result = process_fr_derivatives_c3_c4(args.export_csv, args.run_id)
-    for table, records in result.items():
-        print(f"{table}: {len(records)} records")
-    if args.export_csv:
-        print(f"CSV directory: {OUTPUT_DIR}")

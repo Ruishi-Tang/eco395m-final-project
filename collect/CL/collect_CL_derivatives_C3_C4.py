@@ -1,6 +1,5 @@
 """Archive monthly Chilean propane and butanes import records from UN Comtrade."""
 
-import argparse
 import json
 import os
 import time
@@ -10,9 +9,11 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from collect.comtrade import get_comtrade_key
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "CL" / "gas"
@@ -76,23 +77,25 @@ def download_response(request_url, period, headers=None):
     request = Request(request_url, headers=headers or {})
     for attempt in range(3):
         try:
-            with urlopen(request, timeout=60) as response:
+            with open_url(request, timeout=60) as response:
                 return response.read().decode("utf-8")
         except HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504):
                 raise
-            wait = error.headers.get("Retry-After", "")
-            wait_seconds = int(wait) if wait.isdigit() else 15 * (attempt + 1)
+            retry_after = error.headers.get("Retry-After", "")
+            wait_seconds = (
+                int(retry_after) if retry_after.isdigit() else 15 * (attempt + 1)
+            )
             if attempt == 2 or wait_seconds > 60:
                 raise RuntimeError(
                     f"UN Comtrade returned HTTP {error.code} for {period}. "
-                    f"Retry later; Retry-After: {wait or 'unspecified'}."
+                    f"Retry later; Retry-After: {retry_after or 'unspecified'}."
                 ) from error
-            time.sleep(max(1, wait_seconds))
+            wait(max(1, wait_seconds))
         except (TimeoutError, URLError):
             if attempt == 2:
                 raise
-            time.sleep(5 * (attempt + 1))
+            wait(5 * (attempt + 1))
 
 
 def fetch_month(period):
@@ -183,7 +186,7 @@ def collect_cl_derivatives_c3_c4(
             )
             if download_needed:
                 if last_request_at is not None:
-                    time.sleep(max(0, delay - (time.monotonic() - last_request_at)))
+                    wait(max(0, delay - (time.monotonic() - last_request_at)))
                 last_request_at = time.monotonic()
                 cached = fetch_month(period)
             manifest["snapshots"].append(
@@ -201,17 +204,3 @@ def collect_cl_derivatives_c3_c4(
     save_json(manifest_file, manifest)
     save_json(RAW_DIR / "latest_run.json", {"run_id": run_id})
     return run_id
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end")
-    parser.add_argument("--refresh-all", action="store_true")
-    args = parser.parse_args()
-    print(
-        "Completed run:",
-        collect_cl_derivatives_c3_c4(
-            args.start, args.end, args.refresh_all, verbose=True
-        ),
-    )

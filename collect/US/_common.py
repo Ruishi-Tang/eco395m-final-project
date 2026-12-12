@@ -1,19 +1,18 @@
 """Shared local snapshot and record helpers for the U.S. processors."""
 
-import csv
 import json
 import re
-import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from zoneinfo import ZoneInfo
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_ROOT = PROJECT_ROOT / "data" / "raw" / "US"
-OUTPUT_ROOT = PROJECT_ROOT / "data" / "processed" / "US"
 
 TABLE_FIELDS = {
     "data_sources": ("source_id", "source_name", "source_url", "access_method"),
@@ -152,7 +151,7 @@ def fetch_bytes(url, before_attempt=None, headers=None):
         if before_attempt is not None:
             before_attempt()
         try:
-            with urlopen(request, timeout=50) as response:
+            with open_url(request, timeout=50) as response:
                 return response.read()
         except HTTPError as error:
             if error.code not in {429, 500, 502, 503, 504} or attempt == 5:
@@ -165,7 +164,7 @@ def fetch_bytes(url, before_attempt=None, headers=None):
             if attempt == 5:
                 raise
             delay = 3 * 2**attempt
-        time.sleep(min(delay, 60))
+        wait(min(delay, 60))
     raise AssertionError("Unreachable retry state")
 
 
@@ -223,16 +222,8 @@ def observation(series_id, month, value, fetched_at, source_updated_at=None):
     }
 
 
-def write_csv(path, fields, rows):
-    """Write records in the specified CSV field order."""
-    with path.open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def result_records(sources, series, observations, output_dir, export_csv):
-    """Return the three shared record lists and optionally export them."""
+def result_records(sources, series, observations):
+    """Return shared record lists with prices sorted by series and month."""
     result = {
         "data_sources": sources,
         "price_series": series,
@@ -240,8 +231,4 @@ def result_records(sources, series, observations, output_dir, export_csv):
             observations, key=lambda row: (row["series_id"], row["month"])
         ),
     }
-    if export_csv:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        for table, rows in result.items():
-            write_csv(output_dir / f"{table}.csv", TABLE_FIELDS[table], rows)
     return result

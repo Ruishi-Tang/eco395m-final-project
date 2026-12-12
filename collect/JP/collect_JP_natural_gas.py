@@ -1,19 +1,12 @@
-import argparse
 import io
-import time
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
 from openpyxl import load_workbook
 
-from .crude_common import (
-    begin_run,
-    collect_backup,
-    download,
-    fail_run,
-    finish_run,
-    print_coverage,
-)
+from .crude_common import begin_run, collect_backup, download, fail_run, finish_run
+
+from reproduction_runtime import wait
 
 SOURCE_URL = "https://www.worldbank.org/en/research/commodity-markets"
 
@@ -60,10 +53,10 @@ def collect_jp_natural_gas(start_month="2021-01", end_month=None, interval=10):
             page = download(SOURCE_URL)
             (folder / "source_page.html").write_bytes(page)
             url = discover_monthly_url(page)
-            time.sleep(interval)
+            wait(interval)
             content = download(url)
         except RuntimeError as error:
-            time.sleep(interval)
+            wait(interval)
             return collect_backup("crude_gas", folder, manifest, error)
         manifest["provider"] = "official"
         workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -85,26 +78,3 @@ def collect_jp_natural_gas(start_month="2021-01", end_month=None, interval=10):
     except Exception as error:
         fail_run(folder, manifest, error)
         raise
-
-
-def main():
-    """Collect the latest online workbook and optionally process this exact run."""
-    parser = argparse.ArgumentParser(description="Collect Japan LNG import prices.")
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--process", action="store_true")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    if args.export_csv and not args.process:
-        parser.error("--export-csv requires --process")
-    run_id = collect_jp_natural_gas(args.start, args.end, args.interval)
-    print(f"Raw run: {run_id}")
-    if args.process:
-        from .process_JP_natural_gas import process_jp_natural_gas
-
-        print_coverage(process_jp_natural_gas(run_id=run_id, export_csv=args.export_csv))
-
-
-if __name__ == "__main__":
-    main()

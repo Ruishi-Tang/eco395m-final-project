@@ -1,6 +1,5 @@
 """Archive CNE's regional gasoline workbook and the catalogue page that links to it."""
 
-import argparse
 import hashlib
 import json
 import os
@@ -11,8 +10,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from zipfile import BadZipFile, ZipFile
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "CL" / "oil"
@@ -76,7 +77,7 @@ def _save_json(path, payload):
 def _archive_url(url, path):
     """Save the published response bytes and return its URL and SHA-256 digest."""
     request = Request(url, headers={"User-Agent": "ECO395M-Chile-energy/1.0"})
-    with urlopen(request, timeout=60) as response:
+    with open_url(request, timeout=60) as response:
         content = response.read()
     path.write_bytes(content)
     return {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
@@ -171,11 +172,3 @@ def read_oil_run(run_id=None):
         if actual != manifest["files"][name]["sha256"]:
             raise ValueError(f"Saved file differs from CNE snapshot {run_id}: {name}")
     return directory, manifest
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01", help="first month, YYYY-MM")
-    parser.add_argument("--end", help="last month, default: previous calendar month")
-    args = parser.parse_args()
-    print(collect_cl_gasoline(args.start, args.end))

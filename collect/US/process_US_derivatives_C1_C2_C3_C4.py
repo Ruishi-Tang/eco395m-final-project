@@ -1,19 +1,10 @@
 """Process archived U.S. import values and net weights offline."""
 
-import argparse
 import json
 from datetime import datetime
 from decimal import Decimal
 
-from ._common import (
-    OUTPUT_ROOT,
-    month_range,
-    observation,
-    read_json,
-    result_records,
-    run_manifest,
-    series_record,
-)
+from ._common import month_range, observation, read_json, result_records, run_manifest, series_record
 from .collect_US_derivatives_C1_C2_C3_C4 import (
     ETHANE_CODE,
     KINDS,
@@ -165,7 +156,7 @@ def read_us_derivatives(run_id=None):
     return observations, audit
 
 
-def process_us_derivatives_c1_c2_c3_c4(export_csv=False, run_id=None):
+def process_us_derivatives_c1_c2_c3_c4(run_id=None):
     """Read saved import observations and return the three project datasets."""
     sources = [
         {
@@ -190,17 +181,4 @@ def process_us_derivatives_c1_c2_c3_c4(export_csv=False, run_id=None):
         for code, (series_id, name, product, carbon_group) in PRODUCTS.items()
     ]
     observations, _ = read_us_derivatives(run_id)
-    return result_records(
-        sources, series, observations, OUTPUT_ROOT / "gas", export_csv
-    )
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id")
-    args = parser.parse_args()
-    for table, rows in process_us_derivatives_c1_c2_c3_c4(
-        args.export_csv, args.run_id
-    ).items():
-        print(f"{table}: {len(rows)} records")
+    return result_records(sources, series, observations)
