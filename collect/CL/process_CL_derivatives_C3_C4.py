@@ -1,23 +1,11 @@
 """Build Chile's monthly propane and butanes records from a saved Comtrade run."""
 
-import argparse
 import json
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
-from .collect_CL_derivatives_C3_C4 import (
-    PRODUCTS,
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-    month_sequence,
-    parse_response,
-)
-from .schema_CL import write_tables
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "CL" / "gas"
+from .collect_CL_derivatives_C3_C4 import PRODUCTS, RAW_DIR, SOURCE_ID, SOURCE_URL, month_sequence, parse_response
 
 
 def prepare_metadata():
@@ -144,12 +132,8 @@ def prepare_observations(snapshots):
     return sorted(observations, key=lambda row: (row["series_id"], row["month"]))
 
 
-def process_cl_derivatives_c3_c4(export_csv=False, run_id=None):
-    """Return a dictionary of source, series, and observation lists for a saved run.
-
-    Use the latest successful run when run_id is None. If export_csv is True,
-    also write the three tables to CSV. Processing reads only local snapshots.
-    """
+def process_cl_derivatives_c3_c4(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     sources, series = prepare_metadata()
     observations = prepare_observations(read_snapshots(run_id))
     result = {
@@ -157,17 +141,4 @@ def process_cl_derivatives_c3_c4(export_csv=False, run_id=None):
         "price_series": series,
         "price_observations": observations,
     }
-    if export_csv:
-        write_tables(OUTPUT_DIR, result, tables=result.keys())
     return result
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-id")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    for name, rows in process_cl_derivatives_c3_c4(
-        args.export_csv, args.run_id
-    ).items():
-        print(f"{name}: {len(rows)} records")

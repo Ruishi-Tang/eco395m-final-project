@@ -1,6 +1,5 @@
 """Archive EIA national gasoline retail price and pump tax component tables."""
 
-import argparse
 
 from ._common import RAW_ROOT
 from ._eia import HISTORY_URL, collect_html_run
@@ -21,11 +20,3 @@ def collect_us_gasoline(start_month="2021-01", end_month=None):
     sources = {code: HISTORY_URL + code for code in GRADES}
     sources[TAX_CODE] = TAX_HISTORY_URL
     return collect_html_run(RAW_DIR, sources, start_month, end_month)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end")
-    args = parser.parse_args()
-    print(f"Run ID: {collect_us_gasoline(args.start, args.end)}")

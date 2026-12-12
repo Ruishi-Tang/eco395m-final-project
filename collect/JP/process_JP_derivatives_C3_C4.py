@@ -1,57 +1,10 @@
 """Transform local Japan gas snapshots into database records."""
 
-import argparse
-import csv
 import json
 from datetime import datetime
 from decimal import Decimal
 
-from .collect_JP_derivatives_C3_C4 import (
-    PRODUCTS,
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "JP" / "gas"
-
-
-CSV_FIELDS = {
-    "data_sources": [
-        "source_id",
-        "source_name",
-        "source_url",
-        "access_method",
-    ],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
+from .collect_JP_derivatives_C3_C4 import PRODUCTS, RAW_DIR, SOURCE_ID, SOURCE_URL
 
 
 def read_raw_snapshots(run_id=None):
@@ -186,30 +139,8 @@ def prepare_observations(snapshots):
     )
 
 
-def write_csv(output_dir, table, rows):
-    """Write a list of row dictionaries for table to output_dir; return None.
-
-    output_dir must be an existing Path. Use CSV_FIELDS[table] for column
-    order and UTF-8 with a byte-order mark for spreadsheet compatibility.
-    """
-
-    with (output_dir / f"{table}.csv").open(
-        "w", encoding="utf-8-sig", newline=""
-    ) as file:
-        writer = csv.DictWriter(file, fieldnames=CSV_FIELDS[table])
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def process_jp_derivatives_c3_c4(export_csv=False, run_id=None, export_json=False):
-    """Return source, series, and monthly price records for a local run_id.
-
-    A missing run_id selects the latest completed run. Read raw snapshots,
-    prepare metadata, and calculate import unit values without network or
-    database access. Return a dictionary containing data_sources,
-    price_series, and price_observations. Write files under that run ID
-    only when export_csv or export_json is True.
-    """
+def process_jp_derivatives_c3_c4(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
 
     if run_id is None:
         run_id = json.loads((RAW_DIR / "latest_run.json").read_text(encoding="utf-8"))[
@@ -225,42 +156,5 @@ def process_jp_derivatives_c3_c4(export_csv=False, run_id=None, export_json=Fals
         "price_observations": prepare_observations(snapshots),
     }
 
-    if export_csv or export_json:
-        output_dir = OUTPUT_DIR / "runs" / run_id
-        output_dir.mkdir(parents=True, exist_ok=True)
-
-        if export_csv:
-            for table in CSV_FIELDS:
-                write_csv(output_dir, table, result[table])
-
-        if export_json:
-            (output_dir / "processed.json").write_text(
-                json.dumps(
-                    {"run_id": run_id, **result},
-                    ensure_ascii=False,
-                    indent=2,
-                    default=str,
-                ),
-                encoding="utf-8",
-            )
-
-        print(f"Export directory: {output_dir}")
 
     return result
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--export-json", action="store_true")
-    args = parser.parse_args()
-
-    result = process_jp_derivatives_c3_c4(
-        export_csv=args.export_csv,
-        run_id=args.run_id,
-        export_json=args.export_json,
-    )
-
-    for table, records in result.items():
-        print(f"{table}: {len(records)} records")

@@ -1,19 +1,10 @@
 """Process saved U.S. gasoline prices and estimate pre-tax prices, offline."""
 
-import argparse
 import re
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-from ._common import (
-    OUTPUT_ROOT,
-    month_range,
-    observation,
-    result_records,
-    run_manifest,
-    series_record,
-    write_csv,
-)
+from ._common import month_range, observation, result_records, run_manifest, series_record
 from ._eia import MISSING, HistoryTableParser, read_history
 from .collect_US_gasoline import (
     GRADES,
@@ -23,7 +14,6 @@ from .collect_US_gasoline import (
     TAX_HISTORY_URL,
 )
 
-OUTPUT_DIR = OUTPUT_ROOT / "gasoline"
 RETAIL_SOURCE_ID = "eia_us_gasoline_retail"
 ESTIMATE_SOURCE_ID = "us_gasoline_pretax_estimate"
 RETAIL_PRICE_TYPE = "retail_tax_inclusive"
@@ -31,15 +21,6 @@ ESTIMATE_PRICE_TYPE = "retail_pretax_estimated"
 LITRES_PER_US_GALLON = Decimal("3.785411784")
 PRICE_PRECISION = Decimal("0.001")
 MONTH_NAMES = "jan feb mar apr may jun jul aug sep oct nov dec".split()
-COMPARISON_FIELDS = (
-    "month",
-    "grade",
-    "retail_tax_inclusive_usd_per_us_gallon",
-    "estimated_tax_usd_per_us_gallon",
-    "retail_pretax_estimated_usd_per_us_gallon",
-    "retail_tax_inclusive_usd_per_litre",
-    "retail_pretax_estimated_usd_per_litre",
-)
 
 
 def read_tax_inputs(html, months):
@@ -170,7 +151,7 @@ def gasoline_metadata():
     return sources, series, series_ids
 
 
-def process_us_gasoline(export_csv=False, run_id=None):
+def process_us_gasoline(run_id=None):
     """Return official and estimated monthly prices from archived EIA inputs."""
     manifest = run_manifest(RAW_DIR, run_id)
     months = month_range(manifest["start_month"], manifest["end_month"])
@@ -182,13 +163,12 @@ def process_us_gasoline(export_csv=False, run_id=None):
         for month, (regular_price, percent) in tax_inputs.items()
     }
     sources, series, series_ids = gasoline_metadata()
-    observations, comparison = [], []
-    for code, (grade, _) in GRADES.items():
+    observations = []
+    for code in GRADES:
         retail_id, estimated_id = series_ids[code]
         for month in months:
             retail = prices[code].get(month)
             estimated_tax = tax_usd.get(month)
-            estimated = None
             if retail is not None:
                 observations.append(
                     observation(retail_id, month, retail, fetched_at[code])
@@ -203,38 +183,5 @@ def process_us_gasoline(export_csv=False, run_id=None):
                             max(fetched_at[code], fetched_at[TAX_CODE]),
                         )
                     )
-            if export_csv:
-                comparison.append(
-                    dict(
-                        zip(
-                            COMPARISON_FIELDS,
-                            (
-                                month,
-                                grade,
-                                retail,
-                                estimated_tax,
-                                estimated,
-                                None
-                                if retail is None
-                                else retail / LITRES_PER_US_GALLON,
-                                None
-                                if estimated is None
-                                else estimated / LITRES_PER_US_GALLON,
-                            ),
-                            strict=True,
-                        )
-                    )
-                )
-    result = result_records(sources, series, observations, OUTPUT_DIR, export_csv)
-    if export_csv:
-        write_csv(OUTPUT_DIR / "monthly_gasoline.csv", COMPARISON_FIELDS, comparison)
+    result = result_records(sources, series, observations)
     return result
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id")
-    args = parser.parse_args()
-    for table, rows in process_us_gasoline(args.export_csv, args.run_id).items():
-        print(f"{table}: {len(rows)} records")

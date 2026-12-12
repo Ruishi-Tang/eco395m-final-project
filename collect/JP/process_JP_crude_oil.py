@@ -1,20 +1,10 @@
-import argparse
 import csv
 import re
 from datetime import date
 from decimal import Decimal
 
 from .collect_JP_crude_oil import SOURCE_URL
-from .crude_common import (
-    backup_values,
-    export_tables,
-    in_range,
-    metadata,
-    number,
-    observation,
-    print_coverage,
-    read_run,
-)
+from .crude_common import backup_values, in_range, metadata, number, observation, read_run
 
 SETTINGS = {
     "series_id": "JP_crude_oil_import_CIF",
@@ -70,8 +60,8 @@ def prepare_observations(rows, manifest):
     return records
 
 
-def process_jp_crude_oil(export_csv=False, run_id=None):
-    """Return three database-ready lists from a saved run; optionally export CSVs."""
+def process_jp_crude_oil(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     folder, manifest = read_run("crude_oil", run_id)
     result = metadata(SETTINGS, SOURCE)
     if manifest.get("provider") == "third_party":
@@ -96,19 +86,4 @@ def process_jp_crude_oil(export_csv=False, run_id=None):
         with (folder / manifest["file"]).open(encoding="cp932", newline="") as stream:
             rows = list(csv.reader(stream))
         result["price_observations"] = prepare_observations(rows, manifest)
-    if export_csv:
-        export_tables("crude_oil", result)
     return result
-
-
-def main():
-    """Process a selected saved run without making online requests."""
-    parser = argparse.ArgumentParser(description="Process Japan crude-oil imports.")
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    print_coverage(process_jp_crude_oil(args.export_csv, args.run_id))
-
-
-if __name__ == "__main__":
-    main()

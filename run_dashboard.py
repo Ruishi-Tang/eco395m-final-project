@@ -1,6 +1,5 @@
-"""Start the local dashboard; use --prepare-data for an explicit first data load."""
+"""Start the local dashboard using the existing PostgreSQL data."""
 
-import argparse
 import importlib.util
 import os
 from pathlib import Path
@@ -15,9 +14,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 def project_environment():
-    """Use the project's Ubuntu virtual environment, creating it when needed."""
+    """Use the project's macOS/Linux virtual environment, creating it when needed."""
     if os.name == "nt":
-        raise RuntimeError("Run this script with Ubuntu/WSL Python.")
+        raise RuntimeError("Use macOS, Linux, or Windows through WSL.")
     environment = ROOT / ".venv"
     if Path(sys.prefix).resolve() == environment.resolve():
         return
@@ -25,10 +24,10 @@ def project_environment():
     if not executable.is_file():
         if environment.exists():
             raise RuntimeError(
-                ".venv is not a complete Ubuntu environment. "
-                "Prepare it with Ubuntu Python before starting the dashboard."
+                ".venv is not a complete macOS/Linux environment. "
+                "Recreate .venv with your current Python before starting the dashboard."
             )
-        print("Creating the project's Ubuntu .venv...", flush=True)
+        print("Creating the project's .venv...", flush=True)
         venv.EnvBuilder(with_pip=True).create(environment)
     result = subprocess.run(
         [str(executable), "-B", str(ROOT / "run_dashboard.py"), *sys.argv[1:]],
@@ -37,11 +36,9 @@ def project_environment():
     raise SystemExit(result.returncode)
 
 
-def install_missing_dependencies(prepare_data):
+def install_missing_dependencies():
     """Install root requirements in the active project environment if needed."""
     modules = ["fastapi", "uvicorn", "sqlalchemy", "psycopg2", "dotenv"]
-    if prepare_data:
-        modules.append("openpyxl")
     missing = [name for name in modules if importlib.util.find_spec(name) is None]
     if missing:
         print("Installing project dependencies for the first launch...", flush=True)
@@ -71,39 +68,18 @@ def open_when_ready(server, url):
 
 
 def main():
-    """Parse launch options, optionally load data, and serve the local dashboard."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--prepare-data",
-        action="store_true",
-        help="Download/process all five countries and load PostgreSQL before serving.",
-    )
-    parser.add_argument("--no-browser", action="store_true", help="Do not open a browser.")
-    parser.add_argument("--port", type=int, default=8000, help="Local port (default: 8000).")
-    args = parser.parse_args()
-    if not 1 <= args.port <= 65535:
-        parser.error("--port must be between 1 and 65535")
+    """Serve existing database prices at the standard local address."""
+    if len(sys.argv) != 1:
+        raise SystemExit("Run without arguments: python run_dashboard.py")
     if sys.version_info < (3, 10):
         raise RuntimeError("Use Python 3.10 or later.")
     os.chdir(ROOT)
     project_environment()
-    install_missing_dependencies(args.prepare_data)
-    if args.prepare_data:
-        from reproduce import run_project
-
-        print("Preparing fresh price data; this can take substantial time.", flush=True)
-        try:
-            run_project()
-        except Exception:
-            raise RuntimeError(
-                "Data preparation failed. Check PostgreSQL, .env/API keys, "
-                "and the reported source availability before retrying."
-            ) from None
-    else:
-        print("Using existing database prices; no collection or database load.", flush=True)
+    install_missing_dependencies()
+    print("Using existing database prices; no collection or database load.", flush=True)
     import uvicorn
 
-    url = f"http://127.0.0.1:{args.port}"
+    url = "http://127.0.0.1:8000"
     print(f"Dashboard: {url}\nKeep this terminal open; press Ctrl+C to stop.", flush=True)
     if not (ROOT / ".env").is_file():
         print(
@@ -112,10 +88,9 @@ def main():
             flush=True,
         )
     server = uvicorn.Server(
-        uvicorn.Config("dashboard.backend.app:app", host="127.0.0.1", port=args.port)
+        uvicorn.Config("dashboard.backend.app:app", host="127.0.0.1", port=8000)
     )
-    if not args.no_browser:
-        Thread(target=open_when_ready, args=(server, url), daemon=True).start()
+    Thread(target=open_when_ready, args=(server, url), daemon=True).start()
     server.run()
 
 

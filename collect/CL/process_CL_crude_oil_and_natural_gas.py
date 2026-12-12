@@ -1,5 +1,3 @@
-import argparse
-import csv
 import json
 from datetime import date, datetime
 from decimal import Decimal
@@ -7,45 +5,7 @@ from email.utils import parsedate_to_datetime
 
 from openpyxl import load_workbook
 
-from .collect_CL_crude_oil_and_natural_gas import (
-    PROJECT_ROOT,
-    RAW_DIR,
-    SERIES,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "CL" / "crude_oil_and_gas"
-CSV_FIELDS = {
-    "data_sources": ["source_id", "source_name", "source_url", "access_method"],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
+from .collect_CL_crude_oil_and_natural_gas import RAW_DIR, SERIES, SOURCE_ID, SOURCE_URL
 
 
 def read_run(run_id=None):
@@ -185,19 +145,7 @@ def prepare_observations(path, manifest):
         workbook.close()
 
 
-def export_tables(result):
-    """Export the three agreed CSVs only when explicitly requested."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for table, records in result.items():
-        with (OUTPUT_DIR / f"{table}.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as stream:
-            writer = csv.DictWriter(stream, fieldnames=CSV_FIELDS[table])
-            writer.writeheader()
-            writer.writerows(records)
-
-
-def process_cl_crude_oil_and_natural_gas(export_csv=False, run_id=None):
+def process_cl_crude_oil_and_natural_gas(run_id=None):
     """Return three database-ready lists; retain USD/tonne LNG without heat assumptions."""
     manifest, path = read_run(run_id)
     sources, series = prepare_metadata()
@@ -206,35 +154,4 @@ def process_cl_crude_oil_and_natural_gas(export_csv=False, run_id=None):
         "price_series": series,
         "price_observations": prepare_observations(path, manifest),
     }
-    if export_csv:
-        export_tables(result)
     return result
-
-
-def print_coverage(result):
-    """Print each series' actual month coverage and original unit."""
-    for series in result["price_series"]:
-        months = [
-            row["month"]
-            for row in result["price_observations"]
-            if row["series_id"] == series["series_id"]
-        ]
-        print(series["series_id"])
-        print(
-            f"  Months: {len(months)}; first: {min(months) if months else None}; "
-            f"last: {max(months) if months else None}; USD/{series['unit']}"
-        )
-
-
-def main():
-    """Process the selected raw run independently of collection or checks."""
-    parser = argparse.ArgumentParser(description="Process Chile crude oil and LNG.")
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    result = process_cl_crude_oil_and_natural_gas(args.export_csv, args.run_id)
-    print_coverage(result)
-
-
-if __name__ == "__main__":
-    main()

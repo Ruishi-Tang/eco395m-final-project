@@ -7,39 +7,11 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-FIELDS = {
-    "data_sources": ["source_id", "source_name", "source_url", "access_method"],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
 
 
 def save_json(path, content):
@@ -51,7 +23,7 @@ def download(url):
     """Download a public URL once, raising a clear error without retrying."""
     request = Request(url, headers={"User-Agent": "EnergyPriceDashboard/1.0"})
     try:
-        with urlopen(request, timeout=60) as response:
+        with open_url(request, timeout=60) as response:
             return response.read()
     except HTTPError as error:
         raise RuntimeError(
@@ -157,19 +129,6 @@ def in_range(month, manifest):
     return manifest["start_month"] <= month.strftime("%Y-%m") <= manifest["end_month"]
 
 
-def export_tables(kind, result):
-    """Optionally export the three database-ready lists as CSV files."""
-    folder = PROJECT_ROOT / "data" / "processed" / "JP" / kind
-    folder.mkdir(parents=True, exist_ok=True)
-    for table, records in result.items():
-        with (folder / f"{table}.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as stream:
-            writer = csv.DictWriter(stream, fieldnames=FIELDS[table])
-            writer.writeheader()
-            writer.writerows(records)
-
-
 def number(value):
     """Return a Decimal or None for a published missing-value marker."""
     text = str(value).strip().replace(",", "") if value is not None else ""
@@ -177,17 +136,6 @@ def number(value):
         return None
     result = Decimal(text)
     return result if result.is_finite() else None
-
-
-def print_coverage(result):
-    """Print the returned series' record count and observed month range."""
-    rows = result["price_observations"]
-    months = [row["month"] for row in rows]
-    print(result["price_series"][0]["series_id"])
-    print(
-        f"Months: {len(rows)}; first: {min(months) if months else None}; "
-        f"last: {max(months) if months else None}"
-    )
 
 
 class PriceTables(HTMLParser):

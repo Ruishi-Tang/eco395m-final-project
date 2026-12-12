@@ -1,14 +1,14 @@
 """Download Japan propane and butanes import data from UN Comtrade."""
 
-import argparse
 import json
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from collect.comtrade import get_comtrade_key
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,7 +98,7 @@ def fetch_month(period, delay=10):
     request_url = API_URL + "?" + urlencode(parameters)
     request = Request(request_url, headers=headers)
 
-    with urlopen(request, timeout=30) as response:
+    with open_url(request, timeout=30) as response:
         response_text = response.read().decode("utf-8")
 
     payload = json.loads(response_text)
@@ -121,7 +121,7 @@ def fetch_month(period, delay=10):
         },
     )
 
-    time.sleep(delay)
+    wait(delay)
     return snapshot_path
 
 
@@ -184,20 +184,3 @@ def collect_jp_derivatives_c3_c4(
     save_json(RAW_DIR / "latest_run.json", {"run_id": run_id})
 
     return run_id
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Collect Japan propane and butanes import data."
-    )
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--delay", type=float, default=10)
-    args = parser.parse_args()
-
-    run_id = collect_jp_derivatives_c3_c4(
-        start_month=args.start,
-        end_month=args.end,
-        delay=args.delay,
-    )
-    print(f"Collection completed. Run ID: {run_id}")

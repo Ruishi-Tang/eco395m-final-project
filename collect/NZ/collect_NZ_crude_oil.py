@@ -1,15 +1,15 @@
-import argparse
 import io
 import json
-import time
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from openpyxl import load_workbook
+
+from reproduction_runtime import open_url, wait
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "NZ" / "crude_oil"
@@ -53,7 +53,7 @@ def fetch_bytes(url):
     """Download a public URL once and return its bytes; do not retry on failure."""
     request = Request(url, headers={"User-Agent": "EnergyPriceDashboard/1.0"})
     try:
-        with urlopen(request, timeout=60) as response:
+        with open_url(request, timeout=60) as response:
             return response.read()
     except HTTPError as error:
         raise RuntimeError(
@@ -103,7 +103,7 @@ def collect_workbook(folder, manifest, interval):
     manifest["snapshots"].append(
         {"file": "source_page.html", "request_url": SOURCE_URL}
     )
-    time.sleep(interval)
+    wait(interval)
     content = fetch_bytes(url)
     (folder / "pink_sheet_monthly.xlsx").write_bytes(content)
     workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -144,27 +144,3 @@ def collect_nz_crude_oil(start_month="2021-01", end_month=None, interval=10):
     save_json(folder / "manifest.json", manifest)
     save_json(RAW_DIR / "latest_run.json", {"run_id": manifest["run_id"]})
     return manifest["run_id"]
-
-
-def main():
-    """Collect online and optionally process the same run, with optional CSV export."""
-    parser = argparse.ArgumentParser(description="Collect the Dubai crude benchmark.")
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    parser.add_argument("--interval", type=float, default=10)
-    parser.add_argument("--process", action="store_true")
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    if args.export_csv and not args.process:
-        parser.error("--export-csv requires --process")
-    run_id = collect_nz_crude_oil(args.start, args.end, args.interval)
-    print(f"Raw run: {run_id}")
-    if args.process:
-        from .process_NZ_crude_oil import print_coverage, process_nz_crude_oil
-
-        result = process_nz_crude_oil(export_csv=args.export_csv, run_id=run_id)
-        print_coverage(result)
-
-
-if __name__ == "__main__":
-    main()

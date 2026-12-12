@@ -1,5 +1,3 @@
-import argparse
-import csv
 import json
 import re
 from datetime import date, datetime
@@ -7,40 +5,9 @@ from decimal import Decimal
 
 from openpyxl import load_workbook
 
-from .collect_NZ_crude_oil import HEADER, PROJECT_ROOT, RAW_DIR, SOURCE_URL
+from .collect_NZ_crude_oil import HEADER, RAW_DIR, SOURCE_URL
 
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "NZ" / "crude_oil"
 SERIES_ID = "BENCHMARK_crude_oil_Dubai_spot"
-CSV_FIELDS = {
-    "data_sources": ["source_id", "source_name", "source_url", "access_method"],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
 
 
 def read_run(run_id=None):
@@ -124,20 +91,8 @@ def prepare_observations(rows, manifest):
     return [records[month] for month in sorted(records)]
 
 
-def export_tables(result):
-    """Export the three database-format CSVs only when explicitly requested."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for table, records in result.items():
-        with (OUTPUT_DIR / f"{table}.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as stream:
-            writer = csv.DictWriter(stream, fieldnames=CSV_FIELDS[table])
-            writer.writeheader()
-            writer.writerows(records)
-
-
-def process_nz_crude_oil(export_csv=False, run_id=None):
-    """Return Dubai benchmark records from a raw run, with optional CSV export."""
+def process_nz_crude_oil(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     manifest, path = read_run(run_id)
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
@@ -150,31 +105,4 @@ def process_nz_crude_oil(export_csv=False, run_id=None):
         "price_series": series,
         "price_observations": prepare_observations(rows, manifest),
     }
-    if export_csv:
-        export_tables(result)
     return result
-
-
-def print_coverage(result):
-    """Print the Dubai benchmark's actual monthly coverage."""
-    months = [row["month"] for row in result["price_observations"]]
-    print(SERIES_ID)
-    print(
-        f"  Months: {len(months)}; first: {min(months) if months else None}; "
-        f"last: {max(months) if months else None}; USD/barrel"
-    )
-    print("  International benchmark; not a New Zealand national crude price.")
-
-
-def main():
-    """Process a saved Dubai run independently of collection or check programs."""
-    parser = argparse.ArgumentParser(description="Process Dubai monthly crude prices.")
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    result = process_nz_crude_oil(args.export_csv, args.run_id)
-    print_coverage(result)
-
-
-if __name__ == "__main__":
-    main()

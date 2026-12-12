@@ -177,7 +177,7 @@ def collect_new_records(pipeline, series_ids, ranges, stored, interval, retries)
             series_ids=series_ids,
             refresh_all=True,
         )
-        result = processor(export_csv=False, run_id=run_ids[processor.__module__])
+        result = processor(run_id=run_ids[processor.__module__])
         for row in result["data_sources"]:
             combined["data_sources"][row["source_id"]] = row
         for row in result["price_series"]:

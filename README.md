@@ -258,9 +258,10 @@ record increase
 
 - **Comparability:** Octane information cannot reliably align every country's grades. Retail prices, CIF import unit values and spot benchmarks describe different markets; import mix, freight and insurance affect unit values. C1 mass-based imports differ from Henry Hub energy prices.
 - **Tax assumptions:** U.S. pre-tax estimates apply Regular-derived taxes to all grades. Japan's configured tax amounts and change date need official verification and create a series break. France's SP95 composite changes composition if a component is missing.
-- **Weighting:** Chile's 16-location average is not sales-weighted nationally. Japanese and New Zealand weekly means are not sales-weighted and may cover incomplete months.
+- **Averaging:** Chile's 16-location average is not sales-weighted nationally. Japan and New Zealand monthly prices are simple averages of available weekly national prices; some months may have incomplete weekly coverage.
 - **Precision:** USD prices reflect exchange-rate movements; monthly mean rates can differ from transaction rates. Some trade weights are estimates, and U.S. ethane is too sparse for a continuous series.
 - **Availability:** Missing inputs, publication lags and third-party schedules affect coverage. API limits slow historical downloads and can interrupt updates.
+- **Backfill delay:** Daily updates check only the latest three complete months. If a source releases a large block of previously missing historical data, older months wait for the next 30-day backfill check rather than appearing immediately.
 - **Revisions:** Updates fill missing prices but do not overwrite previously stored prices.
 
 ### 8.2 Future Extensions
@@ -325,7 +326,16 @@ Replace the example values with your own database settings. For online deploymen
 python reproduce.py
 ```
 
-This command collects data from January 2021 through the last completed month, processes the prices, gets monthly exchange rates, and saves the results to PostgreSQL. It also creates the price view used by the dashboard. Downloaded source files are saved in data/raw/. The first run may take some time because APIs limit how often data can be requested.
+This command collects data from January 2021 through the last completed month, processes the prices, gets monthly exchange rates, and saves the results to PostgreSQL. It also creates the price view used by the dashboard. Downloaded source files are saved in `data/raw/`.
+
+In our tests, collecting and processing the data and loading it into the database took
+approximately 1–1.5 hours. Progress is displayed in the terminal. Enter `Pause` followed
+by Enter to pause, and `Resume` followed by Enter to continue. If interrupted, run
+`python reproduce.py` again to resume from saved progress. Keep `data/` and the same
+database settings until completion; temporary recovery files are removed on success.
+
+Some source websites were temporarily under maintenance during our tests. If collection
+fails because a source website is temporarily unavailable, please try again later.
 
 
 ### 9.4 Run the Dashboard

@@ -1,48 +1,8 @@
-import argparse
-import csv
 import json
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
-from .collect_US_crude_oil_WTI_and_natural_gas import (
-    PROJECT_ROOT,
-    RAW_DIR,
-    SERIES,
-    SOURCE_ID,
-    SOURCE_URL,
-)
-
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "US" / "energy"
-CSV_FIELDS = {
-    "data_sources": ["source_id", "source_name", "source_url", "access_method"],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
-}
+from .collect_US_crude_oil_WTI_and_natural_gas import RAW_DIR, SERIES, SOURCE_ID, SOURCE_URL
 
 
 def read_run(run_id=None):
@@ -147,20 +107,8 @@ def prepare_observations(manifest, snapshots):
     return [records[key] for key in sorted(records)]
 
 
-def export_tables(datasets):
-    """Write the three record lists as optional CSVs under OUTPUT_DIR."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for table, records in datasets.items():
-        with (OUTPUT_DIR / f"{table}.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as file:
-            writer = csv.DictWriter(file, fieldnames=CSV_FIELDS[table])
-            writer.writeheader()
-            writer.writerows(records)
-
-
-def process_us_crude_oil_wti_and_natural_gas(export_csv=False, run_id=None):
-    """Return three database-ready lists from run_id, optionally exporting CSVs."""
+def process_us_crude_oil_wti_and_natural_gas(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     manifest, snapshots = read_run(run_id)
     sources, series = prepare_metadata()
     result = {
@@ -168,47 +116,4 @@ def process_us_crude_oil_wti_and_natural_gas(export_csv=False, run_id=None):
         "price_series": series,
         "price_observations": prepare_observations(manifest, snapshots),
     }
-    if export_csv:
-        export_tables(result)
     return result
-
-
-def print_coverage(result, run_id=None):
-    """Print per-series coverage and missing months for a processed run."""
-    manifest, _ = read_run(run_id)
-    start = date.fromisoformat(manifest["start_month"] + "-01")
-    end = date.fromisoformat(manifest["end_month"] + "-01")
-    first = start.year * 12 + start.month - 1
-    last = end.year * 12 + end.month - 1
-    expected = {
-        date(number // 12, number % 12 + 1, 1) for number in range(first, last + 1)
-    }
-    for series in result["price_series"]:
-        months = {
-            row["month"]
-            for row in result["price_observations"]
-            if row["series_id"] == series["series_id"]
-        }
-        print(series["series_name"])
-        print(f"  Months: {len(months)}; latest: {max(months) if months else None}")
-        print(
-            f"  Missing: {', '.join(str(month)[:7] for month in sorted(expected - months)) or 'none'}"
-        )
-
-
-def main():
-    """Process a saved run selected by CLI and display its monthly coverage."""
-    parser = argparse.ArgumentParser(
-        description="Process saved EIA crude oil and natural gas prices."
-    )
-    parser.add_argument("--run-id", default=None)
-    parser.add_argument("--export-csv", action="store_true")
-    args = parser.parse_args()
-    result = process_us_crude_oil_wti_and_natural_gas(
-        export_csv=args.export_csv, run_id=args.run_id
-    )
-    print_coverage(result, args.run_id)
-
-
-if __name__ == "__main__":
-    main()

@@ -1,6 +1,5 @@
 """Snapshot U.S. monthly imports from UN Comtrade endpoints."""
 
-import argparse
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -19,6 +18,8 @@ from ._common import (
     save_json,
     start_run,
 )
+
+from reproduction_runtime import wait
 
 RAW_DIR = RAW_ROOT / "gas"
 
@@ -59,7 +60,7 @@ def pace_requests():
     with _request_lock:
         remaining = _next_request_at - time.monotonic()
         if remaining > 0:
-            time.sleep(remaining)
+            wait(remaining)
         _next_request_at = time.monotonic() + 1.25
 
 
@@ -219,23 +220,3 @@ def collect_us_derivatives_c1_c2_c3_c4(
             "Successful responses are saved for the next run."
         )
     return finish_run(RAW_DIR, manifest)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end")
-    parser.add_argument("--refresh-all", action="store_true")
-    parser.add_argument(
-        "--cached-only",
-        action="store_true",
-        help="Assemble cached responses without the network.",
-    )
-    parser.add_argument("--jobs", type=int, default=3)
-    args = parser.parse_args()
-    if args.cached_only and args.refresh_all:
-        parser.error("--cached-only and --refresh-all are mutually exclusive.")
-    run_id = collect_us_derivatives_c1_c2_c3_c4(
-        args.start, args.end, args.refresh_all, args.jobs, cached_only=args.cached_only
-    )
-    print(f"Run ID: {run_id}")

@@ -2,12 +2,13 @@
 
 import json
 import sys
-import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import text
+
+from reproduction_runtime import ReproductionRuntime, checkpoint, wait
 
 from collect.collect_exchange_rates import get_monthly_rates
 from collect.process_all import (
@@ -101,6 +102,7 @@ def prepare_data(
     interval=10,
     retries=2,
     output=PREPARED_PATH,
+    runtime=None,
 ):
     """Collect, process, and fetch monthly FX, returning one prepared dataset."""
     if interval < 0 or retries < 0:
@@ -113,14 +115,17 @@ def prepare_data(
     output = Path(output)
     # An interrupted fresh preparation must not leave older data ready to load.
     output.unlink(missing_ok=True)
-    run_ids = collect_all(pipelines, start, end, interval, retries)
+    options = {}
+    if runtime is not None:
+        options = {"completed": runtime.state["run_ids"], "on_complete": runtime.collected}
+    run_ids = collect_all(pipelines, start, end, interval, retries, **options)
     result = process_all(selected, run_ids=run_ids, start_month=start, end_month=end)
     fx_months = prepare_fx_months(
         result["price_series"], result["price_observations"], selected
     )
     print("Retrieving monthly average exchange rates online.", flush=True)
     if fx_months:
-        time.sleep(interval)
+        wait(interval)
     sources, rates = retry_request(
         get_monthly_rates,
         {"months_by_currency": fx_months, "fresh": True},
@@ -144,6 +149,8 @@ def prepare_data(
         "exchange_rates": rates,
     }
     write_prepared(data, output)
+    if runtime is not None:
+        runtime.mark_prepared(output)
     print(
         f"Prepared {len(data['price_series'])} series, "
         f"{len(data['price_observations'])} prices, and {len(rates)} FX means.",
@@ -153,19 +160,22 @@ def prepare_data(
     return data
 
 
-def load_prepared(path=PREPARED_PATH):
+def load_prepared(path=PREPARED_PATH, runtime=None):
     """Load prepared records and delete the handoff only after database success."""
     path = Path(path)
     data = read_prepared(path)
-    summary = setup_database(data)
-    path.unlink()
+    summary = setup_database(data, runtime=runtime)
+    if runtime is None:
+        path.unlink()
     return summary
 
 
-def check_database_connection():
+def check_database_connection(runtime=None):
     """Confirm the configured database accepts a connection and a query."""
     engine = create_database_engine()
     try:
+        if runtime is not None:
+            runtime.bind_database(engine.url)
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     finally:
@@ -180,18 +190,27 @@ def run_project(
     interval=10,
     retries=2,
     output=PREPARED_PATH,
+    runtime=None,
 ):
     """Check PostgreSQL, prepare online prices and FX, then load the result."""
-    check_database_connection()
-    prepare_data(
-        start_month=start_month,
-        end_month=end_month,
-        countries=countries,
-        interval=interval,
-        retries=retries,
-        output=output,
-    )
-    return load_prepared(output)
+    checkpoint()
+    check_database_connection(runtime=runtime)
+    prepared = runtime.prepared_path() if runtime is not None else None
+    if prepared is not None:
+        print("Restored prepared data; collection, processing and FX already completed.", flush=True)
+        output = prepared
+    else:
+        prepare_data(
+            start_month=start_month,
+            end_month=end_month,
+            countries=countries,
+            interval=interval,
+            retries=retries,
+            output=output,
+            runtime=runtime,
+        )
+    checkpoint()
+    return load_prepared(output, runtime=runtime)
 
 
 def main():
@@ -199,7 +218,15 @@ def main():
     if len(sys.argv) != 1:
         raise SystemExit("Run this program without arguments: python reproduce.py")
     try:
-        run_project()
+        with ReproductionRuntime(PROJECT_ROOT) as runtime:
+            run_project(
+                start_month=runtime.state["start_month"],
+                end_month=runtime.state["end_month"],
+                runtime=runtime,
+            )
+            runtime.complete()
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None
     except Exception as error:
         raise SystemExit(f"Reproduction failed: {error}") from error
 

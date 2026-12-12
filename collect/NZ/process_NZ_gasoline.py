@@ -1,18 +1,11 @@
-import argparse
 import csv
 import json
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
-from .collect_NZ_gasoline import (
-    PROJECT_ROOT,
-    RAW_DIR,
-    SOURCE_ID,
-    SOURCE_URL,
-)
+from .collect_NZ_gasoline import RAW_DIR, SOURCE_ID, SOURCE_URL
 
-OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "NZ" / "oil"
 
 PRICE_VARIABLE = "Price excluding tax"
 
@@ -27,42 +20,6 @@ PRODUCTS = {
         "octane_value": 95,
         "octane_system": "RON",
     },
-}
-
-CSV_FIELDS = {
-    "data_sources": [
-        "source_id",
-        "source_name",
-        "source_url",
-        "access_method",
-    ],
-    "price_series": [
-        "series_id",
-        "series_name",
-        "source_id",
-        "source_series_id",
-        "country_code",
-        "market_name",
-        "market_scope",
-        "product_family",
-        "product",
-        "carbon_group",
-        "original_grade",
-        "octane_value",
-        "octane_system",
-        "ethanol_label",
-        "currency",
-        "unit",
-        "frequency",
-        "price_type",
-    ],
-    "price_observations": [
-        "series_id",
-        "month",
-        "value",
-        "source_updated_at",
-        "fetched_at",
-    ],
 }
 
 
@@ -183,25 +140,8 @@ def prepare_observations(manifest, rows):
     return observations
 
 
-def write_csv(name, records):
-    """Write records to the named CSV using the agreed field order."""
-    path = OUTPUT_DIR / f"{name}.csv"
-
-    with path.open(
-        "w",
-        encoding="utf-8-sig",
-        newline="",
-    ) as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=CSV_FIELDS[name],
-        )
-        writer.writeheader()
-        writer.writerows(records)
-
-
-def process_nz_gasoline(export_csv=False, run_id=None):
-    """Read run_id and return three record lists; export CSVs if requested."""
+def process_nz_gasoline(run_id=None):
+    """Return source, series and monthly price records from a saved run."""
     manifest, rows = read_raw_data(run_id=run_id)
 
     data_sources, price_series = prepare_metadata()
@@ -211,38 +151,9 @@ def process_nz_gasoline(export_csv=False, run_id=None):
         rows,
     )
 
-    if export_csv:
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-        datasets = {
-            "data_sources": data_sources,
-            "price_series": price_series,
-            "price_observations": price_observations,
-        }
-
-        for name, records in datasets.items():
-            write_csv(name, records)
 
     return {
         "data_sources": data_sources,
         "price_series": price_series,
         "price_observations": price_observations,
     }
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--export-csv", action="store_true")
-    parser.add_argument("--run-id", default=None)
-    args = parser.parse_args()
-
-    result = process_nz_gasoline(
-        export_csv=args.export_csv,
-        run_id=args.run_id,
-    )
-
-    for table, records in result.items():
-        print(f"{table}: {len(records)} records")
-
-    if args.export_csv:
-        print(f"CSV directory: {OUTPUT_DIR}")

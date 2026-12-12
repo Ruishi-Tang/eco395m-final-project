@@ -1,10 +1,10 @@
-import argparse
 import hashlib
 import json
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.request import urlopen
+
+from reproduction_runtime import open_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,7 +55,7 @@ def collect_fr_gasoline(start_month="2021-01", end_month=None):
     """Save a DGEC workbook for the requested months and return its run ID."""
     run_dir, manifest = start_run(start_month, end_month)
     try:
-        with urlopen(DOWNLOAD_URL, timeout=60) as response:
+        with open_url(DOWNLOAD_URL, timeout=60) as response:
             content = response.read()
             source_url = response.geturl()
             modified = response.headers.get("Last-Modified")
@@ -79,13 +79,3 @@ def collect_fr_gasoline(start_month="2021-01", end_month=None):
         save_json(run_dir / "manifest.json", manifest)
         raise
     return manifest["run_id"]
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2021-01")
-    parser.add_argument("--end", default=None)
-    args = parser.parse_args()
-
-    run_id = collect_fr_gasoline(start_month=args.start, end_month=args.end)
-    print(f"Collection completed. Run ID: {run_id}")
