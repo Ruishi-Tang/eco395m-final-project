@@ -2,7 +2,7 @@ name: Daily energy update
 
 on:
   schedule:
-    - cron: "17 12 * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
