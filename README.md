@@ -25,7 +25,7 @@ The data have two levels: primary energy prices, including crude oil and natural
 
 | Country | Data | Source |
 |---|---|---|
-| United States | WTI and Henry Hub spot prices; supplementary Brent benchmark | [EIA](https://www.eia.gov/opendata/) |
+| United States | WTI and Henry Hub spot prices; supplementary Brent benchmark | [EIA API](https://www.eia.gov/opendata/) |
 | France | Crude import prices and PEG gas spot prices | [SDES](https://www.statistiques.developpement-durable.gouv.fr/) |
 | Japan | Crude oil and LNG import prices | [Japan Customs](https://www.customs.go.jp/toukei/info/index_e.htm), [World Bank](https://www.worldbank.org/en/research/commodity-markets) |
 | Chile | Crude oil and LNG import prices | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/) |
@@ -39,7 +39,7 @@ price. No New Zealand-specific natural gas price is included.
 
 | Country | Gasoline source and grades | Derivatives source |
 |---|---|---|
-| United States | [EIA](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_m.htm): Regular, Midgrade, Premium | [UN Comtrade](https://comtrade.un.org/en/api-docs): C1–C4 imports |
+| United States | [EIA API](https://www.eia.gov/opendata/): Regular, Midgrade, Premium | [UN Comtrade](https://comtrade.un.org/en/api-docs): C1–C4 imports |
 | France | [DGEC](https://www.ecologie.gouv.fr/politiques-publiques/prix-produits-petroliers): SP95-E5, SP95-E10, SP98 | [Eurostat Comext](https://ec.europa.eu/eurostat/databrowser/view/DS-045409/default/table): C3/C4 imports |
 | Japan | [Gasoline-kakaku weekly CSV](https://raw.githubusercontent.com/velonica999/japan-gasoline-prices/main/data/national_weekly.csv): Regular, Premium | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
 | Chile | [CNE](https://www.cne.cl/estadisticas/hidrocarburo/): 93, 95, 97 RON | [UN Comtrade](https://comtrade.un.org/en/api-docs): C3/C4 imports |
@@ -69,7 +69,7 @@ All price series use a monthly frequency. Data already published monthly are kep
 
 | Country | Data | Processing notes |
 |---|---|---|
-| United States | Gasoline | Retain tax-inclusive prices; estimate tax from Regular's price and [EIA tax share](https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php), then deduct the same amount from each grade. Missing tax inputs leave gaps |
+| United States | Gasoline | Retail prices include taxes. We subtract the [EIA national average tax per gallon](https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx) to estimate pre-tax prices. EIA updates this figure only in January and July. |
 | United States | C1–C4 | CIF value / net weight; ethane uses summed values and weights across applicable partner records |
 | France | Gasoline | Tax-exclusive SP95 averages E5/E10 equally, using one if the other is missing; SP98 stays separate |
 | France | C3/C4 | Import value / net mass, converting source mass from 100-kg units to kg |
@@ -257,7 +257,7 @@ record increase
 ### 8.1 Limitations
 
 - **Comparability:** Octane information cannot reliably align every country's grades. Retail prices, CIF import unit values and spot benchmarks describe different markets; import mix, freight and insurance affect unit values. C1 mass-based imports differ from Henry Hub energy prices.
-- **Tax assumptions:** U.S. pre-tax estimates apply Regular-derived taxes to all grades. Japan's configured tax amounts and change date need official verification and create a series break. France's SP95 composite changes composition if a component is missing.
+- **Tax assumptions:** U.S. estimates apply the same tax per gallon to all gasoline grades for six months at a time, so they may miss tax changes between January and July or between July and the following January. Japan's configured tax amounts and change date need official verification and create a series break. France's SP95 composite changes composition if a component is missing.
 - **Averaging:** Chile's 16-location average is not sales-weighted nationally. Japan and New Zealand monthly prices are simple averages of available weekly national prices; some months may have incomplete weekly coverage.
 - **Precision:** USD prices reflect exchange-rate movements; monthly mean rates can differ from transaction rates. Some trade weights are estimates, and U.S. ethane is too sparse for a continuous series.
 - **Availability:** Missing inputs, publication lags and third-party schedules affect coverage. API limits slow historical downloads and can interrupt updates.
@@ -285,13 +285,13 @@ Before reproducing this project, you need:
 
 2. **A free [UN Comtrade account](https://comtrade.un.org/)** and an API key from [My API Portal](https://comtrade.un.org/en/api-portal). Follow the [official instructions](https://uncomtrade.org/docs/api-subscription-keys/) to obtain both. In our tests, the free daily quota covered approximately one full historical collection, excluding retries and other usage.
 
-3. **A [Render account](https://dashboard.render.com/register)** for online deployment.
+3. **A free EIA API key** for U.S. energy prices. [Register on the EIA website](https://www.eia.gov/opendata/register.php) with your email address. Set `EIA_API_KEY` in your local `.env` and GitHub Actions secrets.
 
-4. **A [GitHub account](https://github.com/signup)** to fork the repository and enable daily updates.
+4. **A [Render account](https://dashboard.render.com/register)** for online deployment.
 
-5. **Python 3.10 or later.** Use macOS, Linux or Windows through WSL.
+5. **A [GitHub account](https://github.com/signup)** to fork the repository and enable daily updates.
 
-**Optional — EIA API key:** If you need to reproduce the project multiple times in one day, we recommend obtaining a personal [EIA API key](https://www.eia.gov/opendata/register.php). Follow the official registration instructions. Otherwise, the program uses the shared public demonstration key, subject to its quota.
+6. **Python 3.10 or later.** Use macOS, Linux or Windows through WSL.
 
 ### 9.2 Prepare the Environment
 Fork this repository, clone it to your computer, and open a terminal in the project root.
@@ -315,7 +315,7 @@ DB_PORT=5432
 DB_NAME=your_database_name
 DB_USER=your_database_user
 DB_PASSWORD=your_database_password
-EIA_API_KEY=
+EIA_API_KEY=your_eia_key
 COMTRADE_API_KEY=your_comtrade_key
 ```
 Replace the example values with your own database settings. For online deployment, use a database address accessible from Render and GitHub Actions.
@@ -373,7 +373,7 @@ The workflow is included; no code generation is needed.
 2. Enable **Actions** if prompted.
 3. Select **Daily energy update → Run workflow** to run it once.
 
-GitHub then updates the dashboard's database daily according to the included schedule.
+GitHub Actions runs every six hours. It skips sources already checked successfully that UTC day and retries failed sources. The workflow reuses the EIA gasoline tax workbook for each January–June or July–December period. It downloads the workbook again if the cache is unavailable or the new tax figure has not yet been published. If the download fails, the updater saves available retail prices and retries the U.S. gasoline source on the next run.
 
 
 ## 10. Team Members

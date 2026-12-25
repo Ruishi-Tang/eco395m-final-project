@@ -33,7 +33,10 @@ def pipeline_series_ids(processor):
     module = importlib.import_module(processor.__module__)
     for name in ("prepare_metadata", "gasoline_metadata"):
         function = getattr(module, name, None)
-        if callable(function) and not inspect.signature(function).parameters:
+        if callable(function) and all(
+            parameter.default is not inspect.Parameter.empty
+            for parameter in inspect.signature(function).parameters.values()
+        ):
             metadata = function()
             series = (
                 metadata["price_series"] if isinstance(metadata, dict) else metadata[1]
@@ -165,6 +168,7 @@ def collect_new_records(pipeline, series_ids, ranges, stored, interval, retries)
     """Collect fresh request ranges and retain only previously missing prices."""
     collector, processor = pipeline
     combined = {"data_sources": {}, "price_series": {}, "price_observations": {}}
+    tax_error = None
     for index, (start, end) in enumerate(ranges):
         if index:
             time.sleep(interval)
@@ -176,8 +180,11 @@ def collect_new_records(pipeline, series_ids, ranges, stored, interval, retries)
             retries,
             series_ids=series_ids,
             refresh_all=True,
+            allow_partial=True,
         )
         result = processor(run_id=run_ids[processor.__module__])
+        if "tax_error" in result:
+            tax_error = result["tax_error"]
         for row in result["data_sources"]:
             combined["data_sources"][row["source_id"]] = row
         for row in result["price_series"]:
@@ -195,7 +202,10 @@ def collect_new_records(pipeline, series_ids, ranges, stored, interval, retries)
                 if existing is not None and existing["value"] != row["value"]:
                     raise ValueError(f"Conflicting new observations: {key}")
                 combined["price_observations"][key] = row
-    return {table: list(records.values()) for table, records in combined.items()}
+    data = {table: list(records.values()) for table, records in combined.items()}
+    if tax_error:
+        data["tax_error"] = tax_error
+    return data
 
 
 def required_fx(data):
@@ -265,7 +275,11 @@ def collect_updates(pipelines, stored, progress, target, interval, retries, summ
             data = collect_new_records(
                 pipeline, series_ids, ranges, stored, interval, retries
             )
-            data["collection_progress"] = [{"pipeline": name, **checkpoint}]
+            # Save retail prices but leave the checkpoint due for the next retry.
+            if "tax_error" in data:
+                record_failure(summary, name, data.pop("tax_error"))
+            else:
+                data["collection_progress"] = [{"pipeline": name, **checkpoint}]
             prepared.append((name, data))
             if not data["price_observations"]:
                 print(f"No new published prices: {name}", flush=True)

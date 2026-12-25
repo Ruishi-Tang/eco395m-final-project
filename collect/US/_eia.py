@@ -1,41 +1,92 @@
-"""Shared helpers for EIA HTML snapshots and monthly price history tables."""
+"""Shared helpers for monthly EIA API data and legacy HTML snapshots."""
 
+import json
+import os
 import re
 from datetime import date
 from decimal import Decimal
 from html.parser import HTMLParser
+from http.client import HTTPException
+from io import BytesIO
+from pathlib import Path
+from zipfile import is_zipfile
+
+from reproduction_runtime import open_url
 
 from ._common import (
     atomic_write,
     collection_months,
-    fetch_bytes,
     finish_run,
     now_utc,
     start_run,
 )
 
-HISTORY_URL = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s="
+from .collect_US_crude_oil_WTI_and_natural_gas import (
+    API_URL, get_api_key, request_page, request_parameters,
+)
+from .process_US_crude_oil_WTI_and_natural_gas import parse_value
+
 MISSING = {"", "-", "--", "NA", "N/A", "W"}
 
 
-def collect_html_run(raw_dir, sources, start_month, end_month):
-    """Archive each source and select the run after all downloads finish."""
-    manifest = start_run(raw_dir, collection_months(start_month, end_month))
+def tax_cache():
+    """Only scheduled runs set a tax period. Full reproductions fetch fresh data."""
+    period = os.getenv("EIA_TAX_PERIOD")
+    if period:
+        return Path("data/eia-taxes") / f"{date.fromisoformat(period)}.xlsx"
+
+
+def collect_prices(raw_dir, start, end, endpoint, codes, workbook_url=None, *, allow_partial=False):
+    """Fetch one bounded monthly page for all requested grades, without saving keys."""
+    key = get_api_key()
+    manifest = start_run(raw_dir, collection_months(start, end))
     folder = raw_dir / "runs" / manifest["run_id"]
-    for code, url in sources.items():
-        response = fetch_bytes(url)
-        fetched_at = now_utc()
-        path = folder / f"{code}.html"
-        atomic_write(path, response)
-        manifest["snapshots"].append(
-            {
-                "code": code,
-                "source_url": url,
-                "path": path.relative_to(raw_dir).as_posix(),
-                "fetched_at": fetched_at.isoformat(),
-            }
-        )
+    params = request_parameters(list(codes), manifest["start_month"], manifest["end_month"], 0)
+    payload = json.loads(request_page(endpoint, params, key))["response"]
+    if int(payload["total"]) != len(payload["data"]):
+        raise ValueError("Incomplete EIA monthly price response.")
+    path = folder / "prices.json"
+    atomic_write(path, json.dumps(payload["data"]).encode())
+    manifest["snapshots"].append({
+        "code": "prices", "source_url": endpoint, "path": path.relative_to(raw_dir).as_posix(),
+        "fetched_at": now_utc().isoformat(),
+    })
+    if workbook_url:
+        path = folder / "fueltaxes.xlsx"
+        try:
+            cache = tax_cache()
+            if cache and cache.is_file():
+                content = cache.read_bytes()
+            else:
+                with open_url(workbook_url, timeout=60) as response:
+                    content = response.read()
+            if not is_zipfile(BytesIO(content)):
+                raise ValueError("EIA tax download is not an Excel workbook.")
+        except (HTTPException, OSError, ValueError) as error:
+            if not allow_partial:
+                raise
+            manifest["tax_error"] = f"EIA tax workbook unavailable ({type(error).__name__})"
+            return finish_run(raw_dir, manifest)
+        atomic_write(path, content)
+        manifest["snapshots"].append({
+            "code": "fueltaxes", "source_url": workbook_url,
+            "path": path.relative_to(raw_dir).as_posix(), "fetched_at": now_utc().isoformat(),
+        })
     return finish_run(raw_dir, manifest)
+
+
+def read_prices(path, codes, unit):
+    """Validate units and keep only published monthly prices."""
+    prices = {code: {} for code in codes}
+    for row in json.loads(path.read_text()):
+        code = row["series"]
+        month = date.fromisoformat(row["period"] + "-01")
+        if code not in prices or row["units"].upper() != unit or month in prices[code]:
+            raise ValueError(f"Unexpected or duplicate EIA observation: {code} {month}")
+        value = parse_value(row["value"])
+        if value is not None:
+            prices[code][month] = value
+    return prices
 
 
 class HistoryTableParser(HTMLParser):

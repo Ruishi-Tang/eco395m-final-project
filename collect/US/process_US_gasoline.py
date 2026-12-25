@@ -4,8 +4,10 @@ import re
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-from ._common import month_range, observation, result_records, run_manifest, series_record
-from ._eia import MISSING, HistoryTableParser, read_history
+from openpyxl import load_workbook
+
+from ._common import atomic_write, month_range, observation, result_records, run_manifest, series_record
+from ._eia import MISSING, HistoryTableParser, read_history, read_prices, tax_cache
 from .collect_US_gasoline import (
     GRADES,
     PRICE_TABLE_URL,
@@ -96,22 +98,61 @@ def read_inputs(manifest, months):
     return prices, tax_inputs, fetched_at
 
 
-def gasoline_metadata():
+def read_fuel_taxes(path, months):
+    """Use the national State & Federal gasoline amount for each half-year."""
+    periods = {(m.year, 1 if m.month <= 6 else 7) for m in months}
+    rates = {}
+    workbook = load_workbook(path, read_only=True, data_only=True)
+    try:
+        for sheet in workbook:
+            match = re.match(r"(January|July)\s+(\d{4})", sheet.title.strip(), re.I)
+            if not match:
+                continue
+            period = (int(match[2]), 1 if match[1].lower() == "january" else 7)
+            if period not in periods:
+                continue
+            rows = list(sheet.iter_rows(max_row=20, values_only=True))
+            for i, row in enumerate(rows):
+                if str(row[0]).strip().lower() == "average state tax" and i:
+                    headers = [str(v).strip().lower() for v in rows[i - 1]]
+                    # Gasoline is the first fuel group, before diesel.
+                    column = headers.index("state & federal")
+                    if "gasoline" not in str(rows[1][1]).lower() or column != 4:
+                        raise ValueError(f"Unexpected gasoline columns in {sheet.title}")
+                    amount = Decimal(str(row[column]))
+                    if not amount.is_finite() or not 0 < amount < 2 or period in rates:
+                        raise ValueError(f"Invalid or duplicate EIA tax in {sheet.title}")
+                    rates[period] = amount.quantize(PRICE_PRECISION, rounding=ROUND_HALF_UP)
+                    break
+            else:
+                raise ValueError(f"Missing national tax row in {sheet.title}")
+    finally:
+        workbook.close()
+    result = {}
+    for month in months:
+        period = (month.year, 1 if month.month <= 6 else 7)
+        if period in rates:
+            result[month] = rates[period]
+    return result
+
+
+def gasoline_metadata(is_api=True):
     """Define six gasoline series and map grade codes to their series IDs."""
     sources = [
         {
             "source_id": RETAIL_SOURCE_ID,
             "source_name": "U.S. Energy Information Administration",
-            "source_url": PRICE_TABLE_URL,
-            "access_method": "html_download",
+            "source_url": PRICE_TABLE_URL if is_api else "https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_m.htm",
+            "access_method": "api" if is_api else "html_download",
         },
         {
             "source_id": ESTIMATE_SOURCE_ID,
             "source_name": (
-                "Project estimate using EIA retail and regular gasoline pump components"
+                "Project estimate using EIA retail prices and semiannual fuel taxes"
+                if is_api else "Project estimate using EIA retail and regular gasoline pump components"
             ),
-            "source_url": TAX_HISTORY_URL,
-            "access_method": "derived_from_html_snapshots",
+            "source_url": TAX_HISTORY_URL if is_api else "https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php",
+            "access_method": "derived_from_api_and_xlsx" if is_api else "derived_from_html_snapshots",
         },
     ]
     series, series_ids = [], {}
@@ -155,14 +196,33 @@ def process_us_gasoline(run_id=None):
     """Return official and estimated monthly prices from archived EIA inputs."""
     manifest = run_manifest(RAW_DIR, run_id)
     months = month_range(manifest["start_month"], manifest["end_month"])
-    prices, tax_inputs, fetched_at = read_inputs(manifest, set(months))
-    tax_usd = {
-        month: (regular_price * percent / 100).quantize(
-            PRICE_PRECISION, rounding=ROUND_HALF_UP
-        )
-        for month, (regular_price, percent) in tax_inputs.items()
-    }
-    sources, series, series_ids = gasoline_metadata()
+    snapshots = {item["code"]: item for item in manifest["snapshots"]}
+    if "prices" in snapshots:
+        price_file = snapshots["prices"]
+        prices = read_prices(RAW_DIR / price_file["path"], GRADES, "$/GAL")
+        fetched_at = {code: datetime.fromisoformat(price_file["fetched_at"]) for code in GRADES}
+        tax_usd = {}
+        if "tax_error" not in manifest:
+            tax_file = snapshots["fueltaxes"]
+            workbook = RAW_DIR / tax_file["path"]
+            cache = tax_cache()
+            # Only cache a workbook once it includes the current half-year.
+            if cache and not cache.exists():
+                period = date.fromisoformat(cache.stem)
+                tax_usd = read_fuel_taxes(workbook, set(months) | {period})
+                if period in tax_usd:
+                    atomic_write(cache, workbook.read_bytes())
+            else:
+                tax_usd = read_fuel_taxes(workbook, months)
+            fetched_at[TAX_CODE] = datetime.fromisoformat(tax_file["fetched_at"])
+    else:
+        # Resume runs that downloaded the original HTML before the API migration.
+        prices, tax_inputs, fetched_at = read_inputs(manifest, set(months))
+        tax_usd = {
+            month: (price * percent / 100).quantize(PRICE_PRECISION, rounding=ROUND_HALF_UP)
+            for month, (price, percent) in tax_inputs.items()
+        }
+    sources, series, series_ids = gasoline_metadata("prices" in snapshots)
     observations = []
     for code in GRADES:
         retail_id, estimated_id = series_ids[code]
@@ -184,4 +244,6 @@ def process_us_gasoline(run_id=None):
                         )
                     )
     result = result_records(sources, series, observations)
+    if "tax_error" in manifest:
+        result["tax_error"] = manifest["tax_error"]
     return result

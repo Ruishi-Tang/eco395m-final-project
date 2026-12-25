@@ -1,15 +1,17 @@
-"""Snapshot EIA's published monthly Brent FOB spot price table."""
+"""Snapshot EIA's monthly Brent FOB spot prices via API."""
 
 
 from ._common import RAW_ROOT
-from ._eia import HISTORY_URL, collect_html_run
+from ._eia import API_URL, collect_prices
 
 RAW_DIR = RAW_ROOT / "oil"
 BRENT_CODE = "RBRTE"
 BRENT_TITLE = "Europe Brent Spot Price FOB"
 
 
+BRENT_URL = API_URL + "petroleum/pri/spt/data/"
+
+
 def collect_us_crude_oil_brent(start_month="2021-01", end_month=None):
-    """Collect the supplementary Brent series, retaining the source table."""
-    sources = {BRENT_CODE: HISTORY_URL + BRENT_CODE}
-    return collect_html_run(RAW_DIR, sources, start_month, end_month)
+    """Archive monthly Brent prices from EIA Open Data."""
+    return collect_prices(RAW_DIR, start_month, end_month, BRENT_URL, [BRENT_CODE])

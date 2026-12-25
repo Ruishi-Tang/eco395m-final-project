@@ -135,7 +135,7 @@ def retry_request(function, options, interval, retries):
 
 def collect_all(
     pipelines, start, end, interval, retries, series_ids=None, refresh_all=True,
-    completed=None, on_complete=None,
+    completed=None, on_complete=None, allow_partial=False,
 ):
     """Collect each pipeline online and return its exact processor run ID."""
     run_ids = dict(completed or {})
@@ -145,6 +145,7 @@ def collect_all(
         "interval": interval,
         "delay": interval,
         "refresh_all": refresh_all,
+        "allow_partial": allow_partial,
         "jobs": 1,
     }
     if series_ids is not None:

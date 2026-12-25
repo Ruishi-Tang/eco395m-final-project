@@ -80,7 +80,7 @@ def request_parameters(code, start, end, offset):
 
 def request_page(endpoint, parameters, api_key):
     """Fetch an EIA page and return a credential-redacted JSON response string."""
-    query = urlencode({**parameters, "api_key": api_key})
+    query = urlencode({**parameters, "api_key": api_key}, doseq=True)
     try:
         with open_url(endpoint + "?" + query, timeout=60) as response:
             response_text = response.read().decode("utf-8")
@@ -127,9 +127,12 @@ def collect_series(code, folder, start, end, api_key, interval):
 
 
 def get_api_key():
-    """Return a configured personal EIA key, or the public demonstration key."""
+    """Require a personal EIA key before making any requests."""
     load_dotenv(PROJECT_ROOT / ".env")
-    return os.getenv("EIA_API_KEY", "").strip() or "DEMO_KEY"
+    key = os.getenv("EIA_API_KEY", "").strip()
+    if not key or key in {"DEMO_KEY", "your_eia_key"}:
+        raise ValueError("Set a personal EIA_API_KEY in .env or GitHub Actions secrets.")
+    return key
 
 
 def collect_us_crude_oil_wti_and_natural_gas(start_month="2021-01", end_month=None, interval=10):
@@ -149,7 +152,7 @@ def collect_us_crude_oil_wti_and_natural_gas(start_month="2021-01", end_month=No
         "end_month": end,
         "source_url": SOURCE_URL,
         "access_method": "api",
-        "key_type": "demo" if api_key == "DEMO_KEY" else "personal",
+        "key_type": "personal",
         "started_at": now.isoformat(),
         "snapshots": [],
     }
