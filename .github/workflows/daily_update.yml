@@ -28,6 +28,16 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
+      - name: Select January or July tax period
+        run: |
+          period=$(python -c "import time; t=time.gmtime(); print('%04d-%02d-01' % (t.tm_year, 1 if t.tm_mon <= 6 else 7))")
+          echo "EIA_TAX_PERIOD=$period" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          path: data/eia-taxes/${{ env.EIA_TAX_PERIOD }}.xlsx
+          key: eia-gasoline-tax-v1-${{ env.EIA_TAX_PERIOD }}
+
       - name: Update prices and exchange rates
         env:
           DB_HOST: ${{ secrets.DB_HOST }}

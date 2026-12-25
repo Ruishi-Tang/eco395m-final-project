@@ -1,12 +1,12 @@
-"""Archive EIA national gasoline retail price and pump tax component tables."""
+"""Archive EIA national gasoline retail price and semiannual fuel taxes."""
 
 
 from ._common import RAW_ROOT
-from ._eia import HISTORY_URL, collect_html_run
+from ._eia import API_URL, collect_prices
 
 RAW_DIR = RAW_ROOT / "gasoline"
-PRICE_TABLE_URL = "https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_m.htm"
-TAX_HISTORY_URL = "https://www.eia.gov/petroleum/gasdiesel/gaspump_hist.php"
+PRICE_TABLE_URL = API_URL + "petroleum/pri/gnd/data/"
+TAX_HISTORY_URL = "https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx"
 TAX_CODE = "pump_components"
 GRADES = {
     "EMM_EPMR_PTE_NUS_DPG": ("Regular", "85 <= AKI < 88"),
@@ -15,8 +15,9 @@ GRADES = {
 }
 
 
-def collect_us_gasoline(start_month="2021-01", end_month=None):
-    """Archive the three grade histories and the regular-grade tax inputs."""
-    sources = {code: HISTORY_URL + code for code in GRADES}
-    sources[TAX_CODE] = TAX_HISTORY_URL
-    return collect_html_run(RAW_DIR, sources, start_month, end_month)
+def collect_us_gasoline(start_month="2021-01", end_month=None, allow_partial=False):
+    """Archive all three grades in one request and the EIA tax workbook."""
+    return collect_prices(
+        RAW_DIR, start_month, end_month, PRICE_TABLE_URL, GRADES,
+        TAX_HISTORY_URL, allow_partial=allow_partial,
+    )
